@@ -98,6 +98,8 @@ import com.music.bitchord.playback.audio.bitperfect.usb.UsbDirectDevices
 import com.music.bitchord.playback.audio.bluetooth.BluetoothAudioTracker
 import com.music.bitchord.playback.audio.bluetooth.BluetoothTelemetry
 import com.music.bitchord.MainActivity
+import com.music.bitchord.audio.SomiAudioBridge
+import com.music.bitchord.MainActivity
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.listentogether.partyQueueIndexOf
 import com.music.bitchord.data.listentogether.partyUpcomingAfter
@@ -1933,6 +1935,7 @@ class PlaybackService : MediaLibraryService() {
         applyOutputRoute()
 
         AppSettings.audioSessionId.value = exoPlayer.audioSessionId
+        SomiAudioBridge.onAudioSessionId(this, exoPlayer.audioSessionId)
         applySettings(exoPlayer)
         applySettings(sparePlayer)
         observeSettings()
@@ -7956,6 +7959,7 @@ class PlaybackService : MediaLibraryService() {
         spare = newSpare
         newSpare.audioSessionId = newActive.audioSessionId
         AppSettings.audioSessionId.value = newActive.audioSessionId
+        SomiAudioBridge.onAudioSessionId(this, newActive.audioSessionId)
         applySettings(newActive)
         applySettings(newSpare)
         newActive.repeatMode = repeatMode
@@ -8668,6 +8672,7 @@ class PlaybackService : MediaLibraryService() {
         CastController.detach(castPlayback)
         castPlayback.release()
         closeAudioEffectSession()
+        SomiAudioBridge.release()
         bluetoothTracker.stop()
         audioManager?.unregisterAudioDeviceCallback(outputDeviceCallback)
         partySync?.stop()
