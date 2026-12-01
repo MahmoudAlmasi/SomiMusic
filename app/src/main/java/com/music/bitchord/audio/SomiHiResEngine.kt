@@ -5,10 +5,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.DynamicsProcessing
 import android.os.Build
-import androidx.annotation.OptIn
 import androidx.annotation.RequiresApi
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.audio.DefaultAudioSink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,13 +89,6 @@ class SomiHiResEngine(private val context: Context) {
 
     val isDspAttached: Boolean
         get() = dynamicsProcessing != null && currentSessionId > 0
-
-    @OptIn(UnstableApi::class)
-    fun createAudiophileAudioSink(): DefaultAudioSink {
-        return DefaultAudioSink.Builder(context)
-            .setEnableFloatOutput(true)
-            .build()
-    }
 
     fun detectOutputRoute(): AudioOutputRoute {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
