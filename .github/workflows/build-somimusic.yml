@@ -2,35 +2,45 @@ name: Build SomiMusic Android APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main" ]
   workflow_dispatch:
+
+concurrency:
+  group: somimusic-android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
+          java-version: '17'
           distribution: 'temurin'
-          java-version: '21'
+          cache: gradle
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Setup local.properties
+        run: |
+          cat << 'EOF' > local.properties
+          LASTFM_API_KEY=
+          LASTFM_SECRET=
+          LISTEN_TOGETHER_SERVER=
+          EOF
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Build SomiMusic Optimized APK (R8)
+        run: ./gradlew :app:assembleProdBenchmark -Pbitchord.bundleWear=false --stacktrace
 
       - name: Upload SomiMusic APK
         uses: actions/upload-artifact@v4
         with:
-          name: SomiMusic-Android-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: SomiMusic-arm64-APK
+          path: app/build/outputs/apk/prod/benchmark/*arm64-v8a*.apk
           if-no-files-found: error
