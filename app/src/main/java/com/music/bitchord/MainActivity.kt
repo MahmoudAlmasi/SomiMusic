@@ -379,6 +379,10 @@ import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.theme.BitChordTheme
+import androidx.compose.material.icons.rounded.AutoAwesome
+import com.music.bitchord.ai.SomiTasteStore
+import com.music.bitchord.audio.SomiAudioBridge
+import com.music.bitchord.ui.screens.SomiAiStudioSheet
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
 import com.music.bitchord.data.canvas.keyColors
@@ -1127,6 +1131,39 @@ private fun BitChordApp(
     }
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
+    var showSomiStudio by remember { mutableStateOf(false) }
+    val somiTasteStore = remember(context) { SomiTasteStore(context.applicationContext) }
+    LaunchedEffect(Unit) { SomiAudioBridge.init(context.applicationContext) }
+    var trackedSong by remember { mutableStateOf<Song?>(null) }
+    var trackedMaxPosMs by remember { mutableStateOf(0L) }
+    var trackedDurationMs by remember { mutableStateOf(0L) }
+    LaunchedEffect(player.song?.videoId, player.position.positionMs, player.durationMs) {
+        val current = player.song
+        val prev = trackedSong
+        if (prev != null && prev.videoId != current?.videoId) {
+            val dur = trackedDurationMs.takeIf { it > 0L } ?: prev.durationMillis()
+            if (dur > 0L && trackedMaxPosMs > 3_000L) {
+                somiTasteStore.recordEvent(
+                    trackId = prev.videoId,
+                    title = prev.title,
+                    artist = prev.artist,
+                    playedMs = trackedMaxPosMs,
+                    durationMs = dur,
+                )
+            }
+            trackedMaxPosMs = 0L
+            trackedDurationMs = 0L
+        }
+        trackedSong = current
+        if (current != null) {
+            if (player.position.positionMs > trackedMaxPosMs) {
+                trackedMaxPosMs = player.position.positionMs
+            }
+            if (player.durationMs > 0L) {
+                trackedDurationMs = player.durationMs
+            }
+        }
+    }
     val queueUndo by QueueScreenUndo.notice.collectAsStateWithLifecycle()
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
@@ -4316,6 +4353,13 @@ private fun BitChordApp(
                             // [TopBarDownloadButton], which decides that for
                             // itself rather than being told. Not on the page it
                             // opens, where it would only lead back to itself.
+                            IconButton(onClick = { showSomiStudio = true }) {
+                                Icon(
+                                    Icons.Rounded.AutoAwesome,
+                                    contentDescription = "SomiAI Studio",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             if (route != AppRoute.Downloads) {
                                 TopBarDownloadButton(onClick = { navigator.push(AppRoute.Downloads) })
                             }
@@ -6300,7 +6344,26 @@ private fun BitChordApp(
                 inOwnWindow = playerRaised || songActions != null || browseActions != null,
             )
         }
-
+if (showSomiStudio) {
+            SomiAiStudioSheet(
+                currentSong = player.song,
+                tasteStore = somiTasteStore,
+                onPlaySongs = { songs ->
+                    showSomiStudio = false
+                    playFrom(
+                        songs,
+                        0,
+                        QueueSource("SomiAI DJ", PlaybackSourceType.QUEUE, "somi:ai"),
+                    )
+                },
+                onAddSongsToQueue = { songs ->
+                    showSomiStudio = false
+                    addSongsToQueue(songs)
+                },
+                onNotice = showQueueNotice,
+                onDismiss = { showSomiStudio = false },
+            )
+        }
     }
 }
 
