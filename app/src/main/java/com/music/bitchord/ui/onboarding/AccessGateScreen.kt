@@ -51,7 +51,7 @@ import com.music.bitchord.ui.player.cyclingMeshPalette
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun AccessGateScreen(
+internal fun AccessGateScreen(
     status: AccessGateStatus,
     onSubmit: (String, String) -> Unit,
 ) {
