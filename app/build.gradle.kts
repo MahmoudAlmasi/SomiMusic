@@ -37,7 +37,7 @@ val lastfmSecret: String = (
 val cloudflareAuthUrl: String = (
     localProps.getProperty("CLOUDFLARE_AUTH_URL")
         ?: System.getenv("CLOUDFLARE_AUTH_URL")
-        ?: "https://somimusic-access.example.workers.dev"
+        ?: "https://somimusic-auth.somitv.workers.dev"
     ).trim().trimEnd('/')
 val bundledGeminiApiKey: String = (
     localProps.getProperty("GEMINI_API_KEY")

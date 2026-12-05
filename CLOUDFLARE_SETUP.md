@@ -38,18 +38,19 @@ logins.
    wrangler deploy
    ```
 
-   The deployed base URL is shown by Wrangler (for example,
-   `https://somimusic-access.<account>.workers.dev`).
+   The deployed base URL is shown by Wrangler. This project is configured for
+   `https://somimusic-auth.somitv.workers.dev`.
 
 5. Add the URL to the ignored root `local.properties` file:
 
    ```properties
-   CLOUDFLARE_AUTH_URL=https://somimusic-access.<account>.workers.dev
+   CLOUDFLARE_AUTH_URL=https://somimusic-auth.somitv.workers.dev
    ```
 
    The Android and TV clients append `/verify`. Both build configurations read
-   `CLOUDFLARE_AUTH_URL` from the root `local.properties`; configure the real
-   deployed URL before distributing either APK. The Wear OS app is a remote for
+   `CLOUDFLARE_AUTH_URL` from the root `local.properties`, with the configured
+   endpoint as the default. GitHub Actions supplies the same value when it
+   creates `local.properties`. The Wear OS app is a remote for
    the phone and relies on the phone's authenticated session rather than storing a
    separate access credential.
 

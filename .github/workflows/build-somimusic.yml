@@ -30,6 +30,7 @@ jobs:
           LASTFM_API_KEY=
           LASTFM_SECRET=
           LISTEN_TOGETHER_SERVER=
+          CLOUDFLARE_AUTH_URL=https://somimusic-auth.somitv.workers.dev
           EOF
 
       - name: Grant execute permission for gradlew
