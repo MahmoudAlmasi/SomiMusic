@@ -371,7 +371,9 @@ import com.music.bitchord.ui.screens.LibraryScreen
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.data.settings.SongSort
-import com.music.bitchord.ui.onboarding.OnboardingScreen
+import com.music.bitchord.auth.AccessGateStatus
+import com.music.bitchord.auth.CloudflareAccess
+import com.music.bitchord.ui.onboarding.AccessGateScreen
 import com.music.bitchord.ui.replay.ReplayScreen
 import com.music.bitchord.ui.replay.cards
 import com.music.bitchord.ui.replay.ReplayShareSheet
@@ -381,6 +383,7 @@ import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.theme.BitChordTheme
 import androidx.compose.material.icons.rounded.AutoAwesome
 import com.music.bitchord.ai.SomiTasteStore
+import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.audio.SomiAudioBridge
 import com.music.bitchord.ui.screens.SomiAiStudioSheet
 import com.music.bitchord.ui.theme.rememberArtworkPalette
@@ -843,12 +846,27 @@ private fun BitChordApp(
     // The modal player owns light status glyphs and its own contrast scrim.
     // Every other surface follows the theme; Replay's page and stories remain
     // dark artwork either way. So is the welcome, drawn over all of it.
-    val onboardingComplete by AppSettings.onboardingComplete.collectAsStateWithLifecycle()
-    // Held through the slide away as well, so the glyphs don't turn dark over
-    // the mesh while it is still on its way off the screen.
-    val onboardingShown = remember { MutableTransitionState(!onboardingComplete) }
-    onboardingShown.targetState = !onboardingComplete
-    val onboardingVisible = onboardingShown.currentState || onboardingShown.targetState
+    val cloudflareAccess = remember(context) { CloudflareAccess(context.applicationContext) }
+    DisposableEffect(cloudflareAccess) {
+        onDispose { cloudflareAccess.close() }
+    }
+    var accessGateStatus by remember { mutableStateOf<AccessGateStatus>(AccessGateStatus.Checking) }
+    LaunchedEffect(cloudflareAccess) {
+        accessGateStatus = cloudflareAccess.restore()
+    }
+    LaunchedEffect(accessGateStatus) {
+        if (accessGateStatus == AccessGateStatus.Authorized) {
+            while (true) {
+                delay(4 * 60 * 60 * 1000L)
+                val latest = cloudflareAccess.reverify()
+                if (latest != AccessGateStatus.Authorized) {
+                    accessGateStatus = latest
+                    break
+                }
+            }
+        }
+    }
+    val accessGateVisible = accessGateStatus != AccessGateStatus.Authorized
 
     // ---- Navigation ----
     // One back stack for every page: the routes pushed over the tabs, and the
@@ -879,7 +897,7 @@ private fun BitChordApp(
     }
 
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !onboardingVisible,
+        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !accessGateVisible,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -1023,6 +1041,7 @@ private fun BitChordApp(
     // it, and reset with the page so a filter never follows you to the next one.
     var detailSearching by rememberSaveable(topDetail?.browseId) { mutableStateOf(false) }
     val likeStatuses by viewModel.likeStatuses.collectAsStateWithLifecycle()
+    val somiTasteStore = remember(context) { SomiTasteStore(context.applicationContext) }
     // A device file's heart is the device's Liked playlist, not a YouTube
     // rating: the file has no identity there to rate. One rule for every
     // surface that draws a heart — the player and the track menu alike.
@@ -1037,7 +1056,17 @@ private fun BitChordApp(
         }
     }
     val toggleLikeOf: (Song) -> Unit = { song ->
+        val liked = likeStatusOf(song) != LikeStatus.LIKE
         if (song.localUri != null) OfflinePlaylists.toggleLike(song) else viewModel.toggleLike(song.videoId)
+        playerSheetScope.launch {
+            somiTasteStore.recordFavorite(
+                song.videoId,
+                song.title,
+                song.artist,
+                liked,
+                ArtistFacts.genresFor(song.artist),
+            )
+        }
     }
     // Which tracks are being held on YouTube's own upload, so the player's menu
     // offers the way back out of a revert rather than the revert again.
@@ -1132,7 +1161,6 @@ private fun BitChordApp(
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
     var showSomiStudio by remember { mutableStateOf(false) }
-    val somiTasteStore = remember(context) { SomiTasteStore(context.applicationContext) }
     LaunchedEffect(Unit) { SomiAudioBridge.init(context.applicationContext) }
     var trackedSong by remember { mutableStateOf<Song?>(null) }
     var trackedMaxPosMs by remember { mutableStateOf(0L) }
@@ -1142,13 +1170,14 @@ private fun BitChordApp(
         val prev = trackedSong
         if (prev != null && prev.videoId != current?.videoId) {
             val dur = trackedDurationMs.takeIf { it > 0L } ?: prev.durationMillis()
-            if (dur > 0L && trackedMaxPosMs > 3_000L) {
+            if (dur > 0L && trackedMaxPosMs > 0L) {
                 somiTasteStore.recordEvent(
                     trackId = prev.videoId,
                     title = prev.title,
                     artist = prev.artist,
                     playedMs = trackedMaxPosMs,
                     durationMs = dur,
+                    genres = ArtistFacts.genresFor(prev.artist),
                 )
             }
             trackedMaxPosMs = 0L
@@ -1766,6 +1795,7 @@ private fun BitChordApp(
                     existing = listOf(seed),
                     seedSong = seed,
                     limit = INITIAL_RADIO_TRACKS,
+                    tasteStore = somiTasteStore,
                 ).getOrElse {
                     if (request == playRequestGeneration) {
                         Toast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
@@ -2753,6 +2783,7 @@ private fun BitChordApp(
             repeatMode = player.repeatMode,
             shuffleEnabled = shuffleEnabled,
             autoplayEnabled = autoplayEnabled,
+            onToggleAutoplay = { controller?.toggleAutoplay() },
             signedIn = signedIn,
             likeStatus = likeStatusOf(song),
             onToggleLike = { toggleLikeOf(song) },
@@ -3290,10 +3321,6 @@ private fun BitChordApp(
                                     activeJamInviteCode = null
                                     activeJamInviteServer = null
                                 },
-                                onSignIn = {
-                                    navigator.clear()
-                                    webSession = WebSessionMode.SIGN_IN
-                                },
                                 contentPadding = listPadding,
                                 onEditServer = { editingPartyServer = true },
                             )
@@ -3600,8 +3627,6 @@ private fun BitChordApp(
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
                                 title = stringResource(R.string.listen_now),
-                                signedIn = signedIn,
-                                onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 onItemClick = { item, shelfTitle ->
                                     val song = shelfSong(item)
                                     // Hoisted because ShelfItem lives in :shared, and
@@ -3899,7 +3924,6 @@ private fun BitChordApp(
                                 },
                                 onItemLongPress = onShelfLongPress,
                                 onRetry = viewModel::loadMixes,
-                                onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 refreshing = MainViewModel.Feed.MIXES in refreshing,
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.MIXES) },
                                 pullState = mixesPull,
@@ -3930,7 +3954,6 @@ private fun BitChordApp(
                                         },
                                     )
                                 },
-                                onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 onRetry = viewModel::loadLibrary,
                                 refreshing = MainViewModel.Feed.LIBRARY in refreshing,
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.LIBRARY) },
@@ -5694,27 +5717,6 @@ private fun BitChordApp(
             }
         }
 
-        // ---- Welcome (once; under the sign-in WebView it can open) ----
-        // There from the first frame, so no way in; on the way out it drops
-        // like a dismissed sheet onto the app it was standing in front of.
-        AnimatedVisibility(
-            visibleState = onboardingShown,
-            enter = EnterTransition.None,
-            exit = slideOutVertically(
-                tween<IntOffset>(durationMillis = 560, easing = OnboardingDismissEasing),
-            ) { it },
-        ) {
-            OnboardingScreen(
-                signedIn = signedIn,
-                initialName = remember {
-                    ListenTogether.nickname().ifBlank { account?.name.orEmpty() }
-                },
-                onNameChosen = ListenTogether::setNickname,
-                onSignIn = { webSession = WebSessionMode.SIGN_IN },
-                onFinish = AppSettings::setOnboardingComplete,
-            )
-        }
-
         // ---- Google sign-in (full screen WebView) ----
         webSession?.let { mode ->
             BackHandler { webSession = null }
@@ -5808,7 +5810,7 @@ private fun BitChordApp(
         }
 
         // ---- Update available (once per launch; held until the welcome is done) ----
-        if (showUpdateDialog && onboardingComplete) {
+        if (showUpdateDialog && !accessGateVisible) {
             updateNotice?.let { update ->
                 UpdateAvailableDialog(
                     version = update.version,
@@ -6348,6 +6350,8 @@ if (showSomiStudio) {
             SomiAiStudioSheet(
                 currentSong = player.song,
                 tasteStore = somiTasteStore,
+                autoAiDjEnabled = autoplayEnabled,
+                onToggleAutoAiDj = { controller?.toggleAutoplay() },
                 onPlaySongs = { songs ->
                     showSomiStudio = false
                     playFrom(
@@ -6364,6 +6368,17 @@ if (showSomiStudio) {
                 onDismiss = { showSomiStudio = false },
             )
         }
+        if (accessGateVisible) {
+            AccessGateScreen(
+                status = accessGateStatus,
+                onSubmit = { username, password ->
+                    scope.launch {
+                        accessGateStatus = AccessGateStatus.Checking
+                        accessGateStatus = cloudflareAccess.login(username, password)
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -6375,8 +6390,6 @@ if (showSomiStudio) {
 private val explainedDownloadExclusions = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
 /** UIKit's sheet curve: leaves at once, settles long — a sheet let go of, not pushed. */
-private val OnboardingDismissEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
-
 private fun tween(durationMillis: Int) =
     androidx.compose.animation.core.tween<Float>(durationMillis)
 

@@ -11,6 +11,8 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="bitchord_auth.xml" />
     <exclude domain="sharedpref" path="bitchord_auth_plain.xml" />
+    <exclude domain="sharedpref" path="somimusic_access_session.xml" />
+    <exclude domain="sharedpref" path="somi_ai_secure_prefs.xml" />
     <exclude domain="sharedpref" path="bitchord_sources.xml" />
     <exclude domain="sharedpref" path="bitchord_sources_plain.xml" />
     <!-- Addon token and tester code: credentials for this phone's owner
@@ -35,4 +37,5 @@
     <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
     <exclude domain="file" path="listening-peers/" />
     <exclude domain="file" path="listening-synced/" />
+    <exclude domain="file" path="somi_taste_history.json" />
 </full-backup-content>

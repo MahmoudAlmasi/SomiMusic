@@ -105,9 +105,9 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             SpotifyToken.accessToken()?.let { SpotifyLibrary.Tokens(it, SpotifyToken.clientToken()) }
         }
         // The per-app language picker, which YouTube Music's `hl` follows.
-        // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
+        // App language is restricted to English and German; Innertube maps it to hl/gl.
         Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
-        migrateScriptOnlyAppLocale()
+        migrateUnsupportedAppLocale()
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
@@ -360,25 +360,20 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         lateinit var authStore: AuthStore
             private set
 
-        /**
-         * One-time move from region-less script tags to regional ones.
-         *
-         * Early builds of the Simplified/Traditional picker stored `zh-Hant` /
-         * `zh-Hans`. Android Views resolve those (script qualifiers), but the
-         * shared Compose resources only match language + region — so Settings
-         * read Traditional while the player read Simplified. Regional tags
-         * match on both systems. Bare `zh` is left alone: it historically
-         * meant Simplified.
-         */
-        private fun migrateScriptOnlyAppLocale() {
-            val current = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-            val replacement = when (current) {
-                "zh-Hant" -> "zh-TW"
-                "zh-Hans" -> "zh-CN"
-                else -> return
+        private fun migrateUnsupportedAppLocale() {
+            val current = AppCompatDelegate.getApplicationLocales().get(0) ?: return
+            val replacement = when (current.language.lowercase()) {
+                "en" -> "en"
+                "de" -> "de"
+                else -> ""
             }
+            if (current.toLanguageTag() == replacement) return
             AppCompatDelegate.setApplicationLocales(
-                androidx.core.os.LocaleListCompat.forLanguageTags(replacement),
+                if (replacement.isEmpty()) {
+                    androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+                } else {
+                    androidx.core.os.LocaleListCompat.forLanguageTags(replacement)
+                },
             )
         }
     }

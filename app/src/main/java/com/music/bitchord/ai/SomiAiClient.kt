@@ -40,6 +40,7 @@ class SomiAiClient(
         userPrompt: String? = null,
         seedTrack: String? = null,
         count: Int = 15,
+        languageCode: String = "en",
     ): Result<AiPlaylistResponse> = withContext(Dispatchers.IO) {
         val key = prefs.apiKey
         if (key.isBlank()) {
@@ -49,17 +50,18 @@ class SomiAiClient(
         }
 
         val tasteProfile = tasteStore.buildTasteSummary()
+        val languageName = if (languageCode == "de") "German" else "English"
         val systemInstruction = """
             You are SomiAI, an expert audiophile DJ and music curator inside SomiMusic.
             Analyze the user's real listening behavior, skipped tracks, BPM flow, and time of day.
             Return ONLY valid JSON matching this exact schema:
             {
-              "moodSummary": "short 1-sentence vibe description in the user's language",
+              "moodSummary": "one short DJ transition or vibe note, strictly in $languageName",
               "tracks": [
                 {
                   "title": "Exact Track Name",
                   "artist": "Exact Artist Name",
-                  "reason": "Brief reason why it matches",
+                  "reason": "Brief reason in $languageName",
                   "targetBpm": 126,
                   "energy": "low|medium|high"
                 }
@@ -69,6 +71,7 @@ class SomiAiClient(
             - Recommend $count real, searchable tracks on YouTube Music.
             - Order tracks for smooth BPM & energy transitions (Automix-friendly).
             - Never repeat skipped tracks. Mix familiar vibes with high-quality discoveries.
+            - Keep all explanatory text in $languageName; preserve original track and artist names.
         """.trimIndent()
 
         val prompt = buildString {
@@ -89,7 +92,15 @@ class SomiAiClient(
 
         runCatching {
             val rawJson = when (prefs.provider) {
-                AiProvider.GEMINI -> callGemini(key, prefs.activeModel(), systemInstruction, prompt)
+                AiProvider.GEMINI -> {
+                    val primaryModel = prefs.activeModel()
+                    runCatching {
+                        callGemini(key, primaryModel, systemInstruction, prompt)
+                    }.getOrElse { primaryFailure ->
+                        if (primaryModel == GEMINI_FALLBACK_MODEL) throw primaryFailure
+                        callGemini(key, GEMINI_FALLBACK_MODEL, systemInstruction, prompt)
+                    }
+                }
                 AiProvider.GROQ -> callGroq(key, prefs.activeModel(), systemInstruction, prompt)
             }
             val cleaned = rawJson
@@ -108,7 +119,7 @@ class SomiAiClient(
         systemInstruction: String,
         prompt: String,
     ): String {
-        val url = "[https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent](https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent)"
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
         val body = GeminiRequest(
             systemInstruction = GeminiContent(parts = listOf(GeminiPart(systemInstruction))),
             contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
@@ -143,7 +154,7 @@ class SomiAiClient(
         systemInstruction: String,
         prompt: String,
     ): String {
-        val url = "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)"
+        val url = "https://api.groq.com/openai/v1/chat/completions"
         val body = GroqRequest(
             model = model,
             messages = listOf(
@@ -204,4 +215,8 @@ class SomiAiClient(
 
     @Serializable
     private data class GroqResponseFormat(val type: String)
+
+    private companion object {
+        const val GEMINI_FALLBACK_MODEL = "gemini-2.5-pro"
+    }
 }

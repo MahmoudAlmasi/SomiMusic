@@ -33,6 +33,16 @@ val lastfmSecret: String = (
         ?: System.getenv("LASTFM_SECRET")
         ?: ""
     ).trim()
+val cloudflareAuthUrl: String = (
+    localProps.getProperty("CLOUDFLARE_AUTH_URL")
+        ?: System.getenv("CLOUDFLARE_AUTH_URL")
+        ?: "https://somimusic-access.example.workers.dev"
+    ).trim().trimEnd('/')
+val geminiApiKey: String = (
+    localProps.getProperty("GEMINI_API_KEY")
+        ?: System.getenv("GEMINI_API_KEY")
+        ?: ""
+    ).trim()
 
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
@@ -80,6 +90,7 @@ android {
     // default pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
+        localeFilters += listOf("en", "de")
     }
 
     defaultConfig {
@@ -98,6 +109,16 @@ android {
         // Last.fm credentials are supplied locally and never committed.
         buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField(
+            "String",
+            "CLOUDFLARE_AUTH_URL",
+            "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${geminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
         buildConfigField(
             "String",
             "LISTEN_TOGETHER_SERVER",

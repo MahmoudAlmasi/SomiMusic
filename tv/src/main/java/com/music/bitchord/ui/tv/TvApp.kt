@@ -32,12 +32,14 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,10 +56,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.media3.session.MediaController
 import com.music.bitchord.R
+import com.music.bitchord.auth.AccessGateStatus
+import com.music.bitchord.auth.CloudflareAccess
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.settings.TvSettings
 import com.music.bitchord.playback.PlayerState
@@ -81,7 +86,10 @@ import com.music.bitchord.ui.tv.screens.TvSearchScreen
 import com.music.bitchord.ui.tv.screens.TvSettingsScreen
 import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvThemeColors
+import com.music.bitchord.ui.onboarding.AccessGateScreen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /** The tabs of the top bar. Now Playing is a tab too, but it opens the player rather than a page. */
 enum class TvDestination(val label: String) {
@@ -110,6 +118,39 @@ fun TvApp(
     playerState: PlayerState,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val accessScope = rememberCoroutineScope()
+    val cloudflareAccess = remember(context) { CloudflareAccess(context.applicationContext) }
+    var accessStatus by remember { mutableStateOf<AccessGateStatus>(AccessGateStatus.Checking) }
+    LaunchedEffect(cloudflareAccess) {
+        accessStatus = cloudflareAccess.restore()
+    }
+    LaunchedEffect(accessStatus) {
+        if (accessStatus == AccessGateStatus.Authorized) {
+            while (isActive) {
+                delay(6L * 60L * 60L * 1000L)
+                val latest = cloudflareAccess.reverify()
+                accessStatus = latest
+                if (latest != AccessGateStatus.Authorized) break
+            }
+        }
+    }
+    DisposableEffect(cloudflareAccess) {
+        onDispose { cloudflareAccess.close() }
+    }
+    if (accessStatus != AccessGateStatus.Authorized) {
+        AccessGateScreen(
+            status = accessStatus,
+            onSubmit = { username, password ->
+                accessScope.launch {
+                    accessStatus = AccessGateStatus.Checking
+                    accessStatus = cloudflareAccess.login(username, password)
+                }
+            },
+        )
+        return
+    }
+
     val setupVersionCompleted by TvSettings.tvSetupVersionCompleted.collectAsState()
     var isRunningSetup by remember(setupVersionCompleted) { mutableStateOf(setupVersionCompleted == 0) }
     var isNowPlayingOpen by remember { mutableStateOf(false) }
@@ -199,7 +240,6 @@ fun TvApp(
         ) { setup ->
             if (setup) {
                 com.music.bitchord.ui.tv.onboarding.TvSetupScreen(
-                    viewModel = viewModel,
                     onComplete = { isRunningSetup = false },
                 )
             } else {
@@ -455,7 +495,6 @@ private fun TvMainShell(
                                 playerState = playerState,
                                 onNavigateToDetail = openDetail,
                                 onNavigateToNowPlaying = openNowPlaying,
-                                onOpenAccount = onOpenAccount,
                             )
                             TvDestination.SEARCH -> TvSearchScreen(
                                 viewModel = viewModel,
@@ -568,11 +607,13 @@ private fun TvTopBar(
                 .height(21.dp)
                 .aspectRatio(730f / 484f),
         )
-        TvAvatarButton(
-            imageUrl = if (signedIn) avatarUrl else null,
-            onClick = onOpenAccount,
-            modifier = Modifier.align(Alignment.CenterEnd).then(downToContent),
-        )
+        if (signedIn) {
+            TvAvatarButton(
+                imageUrl = avatarUrl,
+                onClick = onOpenAccount,
+                modifier = Modifier.align(Alignment.CenterEnd).then(downToContent),
+            )
+        }
         Row(
             modifier = Modifier
                 .align(Alignment.Center)

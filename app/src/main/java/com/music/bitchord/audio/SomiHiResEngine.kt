@@ -37,14 +37,14 @@ object SomiAudioPresets {
 
     val PURE_BIT_PERFECT = SomiSoundProfile(
         name = "Pure Bit-Perfect",
-        description = "خروجی خام بدون هیچ پردازش اضافه (ایده‌آل برای DAC اکسترنال)",
+        description = "",
         gainsDb = List(10) { 0f },
         bypassAllDsp = true,
     )
 
     val MICRO_DETAIL_REFERENCE = SomiSoundProfile(
         name = "Micro-Detail Reference",
-        description = "حداکثر جزئیات ریز، تفکیک سازها و هوای بالا بدون تیزی آزاردهنده",
+        description = "",
         gainsDb = listOf(
             1.5f,  // 32 Hz: deep sub-bass extension
             0.5f,  // 64 Hz: tight punch
@@ -62,7 +62,7 @@ object SomiAudioPresets {
 
     val SUB_BASS_AND_AIR = SomiSoundProfile(
         name = "Sub-Bass & Air",
-        description = "ساب‌بیس عمیق و کوبنده همراه با تفکیک بالای وکال و جزئیات ریز",
+        description = "",
         gainsDb = listOf(
             3.5f,  // 32 Hz: deep sub-bass rumble
             2.0f,  // 64 Hz: clean kick punch

@@ -8,6 +8,8 @@ import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.TrackMatcher
+import com.music.bitchord.ai.SomiTasteStore
+import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.playback.QueueCoordinator.asQueueEntry
 import kotlinx.coroutines.CancellationException
 
@@ -100,6 +102,10 @@ suspend fun loadAutoplayTracks(
     existing: List<Song>,
     seedSong: Song,
     limit: Int = MAX_QUEUED_AUTOPLAY,
+    tasteStore: SomiTasteStore? = null,
+    currentBpm: Float? = null,
+    currentEnergy: Float? = null,
+    trackFeatures: (String) -> Pair<Float?, Float?> = { null to null },
 ): Result<List<Song>> {
     val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
     // A music video plays on with music videos, as YouTube Music does — unless
@@ -108,8 +114,17 @@ suspend fun loadAutoplayTracks(
     val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
     val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
     if (extra.isEmpty()) return Result.success(emptyList())
+    val ranked = tasteStore?.rankCandidates(
+        candidates = extra,
+        currentTrackId = seedSong.videoId,
+        currentBpm = currentBpm,
+        currentEnergy = currentEnergy,
+        genresForArtist = ArtistFacts::genresFor,
+        trackFeatures = trackFeatures,
+        limit = limit,
+    ) ?: extra
 
-    return Result.success(extra.map {
+    return Result.success(ranked.map {
         it.copy(
             radioName = seedSong.radioName,
             playbackSource = seedSong.playbackSource,

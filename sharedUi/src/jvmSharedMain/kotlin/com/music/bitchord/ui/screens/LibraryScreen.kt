@@ -98,7 +98,6 @@ fun LibraryScreen(
      * their placeholders while the history is read, or nothing at all.
      */
     replay: @Composable () -> Unit,
-    onSignIn: () -> Unit,
     onRetry: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
@@ -171,9 +170,7 @@ fun LibraryScreen(
                 }
                 item {
                     MessageState(
-                        message = stringResource(Res.string.library_sign_in_description),
-                        actionLabel = stringResource(Res.string.sign_in),
-                        onAction = onSignIn,
+                        message = stringResource(Res.string.library_not_connected),
                     )
                 }
                 return@LazyColumn

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting">Verbindung wird hergestellt…</string>
+    <string name="no_phone_title">Telefon nicht verbunden</string>
+    <string name="no_phone_body">Öffne SomiMusic auf deinem Telefon und halte es in der Nähe deiner Uhr.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="nothing_playing">Keine Wiedergabe</string>
+    <string name="nothing_playing_body">Starte die Wiedergabe in SomiMusic auf deinem Telefon.</string>
+    <string name="resume">Fortsetzen</string>
+    <string name="up_next">Als Nächstes</string>
+    <string name="queue_empty">Nichts in der Warteschlange</string>
+    <string name="loading">Wird geladen…</string>
+    <string name="playing_now">Läuft gerade</string>
+    <string name="more">Mehr</string>
+    <string name="shuffle">Zufallswiedergabe</string>
+    <string name="repeat">Wiederholung</string>
+    <string name="repeat_off">Aus</string>
+    <string name="repeat_all">Alle</string>
+    <string name="repeat_one">Einzeltitel</string>
+    <string name="on">Ein</string>
+    <string name="off">Aus</string>
+    <string name="love">Gefällt mir</string>
+    <string name="loved">Gefällt mir</string>
+    <string name="volume">Lautstärke</string>
+    <string name="on_phone">Auf dem Telefon</string>
+    <string name="play">Wiedergabe</string>
+    <string name="pause">Pause</string>
+    <string name="next">Weiter</string>
+    <string name="previous">Zurück</string>
+    <string name="output">Audioausgabe</string>
+    <string name="this_watch">Diese Uhr</string>
+    <string name="watch_speaker">Uhrenlautsprecher oder Kopfhörer</string>
+    <string name="on_phone_output">Auf dem Telefon</string>
+    <string name="phone_speaker">Telefonlautsprecher</string>
+    <string name="wired_headphones">Kabelgebundene Kopfhörer</string>
+    <string name="usb_audio">USB-Audio</string>
+    <string name="hdmi">HDMI</string>
+    <string name="other_output">Andere Audioausgabe</string>
+    <string name="moving_to_watch">Wiedergabe wird auf die Uhr übertragen…</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_ready">SomiMusic-Update verfügbar</string>
+    <string name="update_tap">Tippe, um das Update von deinem Telefon zu installieren.</string>
+</resources>

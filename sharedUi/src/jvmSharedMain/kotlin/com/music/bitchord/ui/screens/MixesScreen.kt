@@ -52,7 +52,6 @@ import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.ShelfRow
-import com.music.bitchord.ui.components.SignInBanner
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.components.feedSkeleton
 import com.music.bitchord.ui.components.longPressMenuClickable
@@ -81,7 +80,6 @@ fun MixesScreen(
     listState: LazyListState,
     onItemClick: (ShelfItem) -> Unit,
     onRetry: () -> Unit,
-    onSignIn: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
     pullState: PullToRefreshState,
@@ -119,10 +117,10 @@ fun MixesScreen(
                     )
                 }
             }
-            // Every mix here is made from an account's listening; signed out
-            // there is nothing to show but the way in.
             if (!signedIn) {
-                item(key = "sign-in") { SignInBanner(onSignIn = onSignIn) }
+                item(key = "unavailable") {
+                    MessageState(stringResource(Res.string.mixes_not_connected))
+                }
                 return@LazyColumn
             }
             when (state) {

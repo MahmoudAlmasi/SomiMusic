@@ -52,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
@@ -93,6 +94,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -341,6 +344,7 @@ internal fun InlineQueue(
     queue: List<Song>,
     currentIndex: Int,
     autoplayEnabled: Boolean,
+    onToggleAutoplay: (() -> Unit)? = null,
     /**
      * Read-only: the party's running order is the host's while this is set, so
      * the queue is here to be looked at and scrolled, not worked.
@@ -632,10 +636,15 @@ internal fun InlineQueue(
                         swipesEnabled, reduceAnimation, canCommitSwipe, commitSwipe, selectionState)
                 }
                 queueHeadingItem(
-                    "autoplay-heading", autoplayEnabled || tracks.autoplay.isNotEmpty(), reduceAnimation,
+                    "autoplay-heading", onToggleAutoplay != null || autoplayEnabled || tracks.autoplay.isNotEmpty(), reduceAnimation,
                     hasPreviousSection = tracks.history.isNotEmpty() || tracks.user.isNotEmpty() || tracks.context.isNotEmpty(),
                 ) {
-                    AutoplayHeading(hasTracks = tracks.autoplay.isNotEmpty()) {
+                    AutoplayHeading(
+                        hasTracks = tracks.autoplay.isNotEmpty(),
+                        enabled = autoplayEnabled,
+                        locked = controlsLocked,
+                        onToggle = onToggleAutoplay,
+                    ) {
                         if (canAddAll && !selectionState.active && tracks.autoplay.isNotEmpty()) {
                             QueueAddAllButton(controlsLocked) { addAll(tracks.autoplay) }
                         }
@@ -871,9 +880,13 @@ private fun QueueClearButton(style: TextStyle, locked: Boolean, onClear: () -> U
 @Composable
 private fun AutoplayHeading(
     hasTracks: Boolean,
+    enabled: Boolean,
+    locked: Boolean,
+    onToggle: (() -> Unit)?,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
+    val toggleDescription = stringResource(if (enabled) Res.string.autoplay_on else Res.string.autoplay_off)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -901,7 +914,19 @@ private fun AutoplayHeading(
                 color = Color.White.copy(alpha = 0.55f),
             )
         }
-        QueueHeadingActions(content = trailing)
+        QueueHeadingActions {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onToggle != null) {
+                    Switch(
+                        checked = enabled,
+                        onCheckedChange = { onToggle() },
+                        enabled = !locked,
+                        modifier = Modifier.semantics { contentDescription = toggleDescription },
+                    )
+                }
+                trailing()
+            }
+        }
     }
 }
 

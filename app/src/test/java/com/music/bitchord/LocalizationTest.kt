@@ -3,7 +3,6 @@ package com.music.bitchord
 import com.music.bitchord.ui.components.SUPPORTED_LANGUAGES
 import com.music.bitchord.ui.components.languageDisplayNameRes
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -12,11 +11,12 @@ import javax.xml.parsers.DocumentBuilderFactory
 class LocalizationTest {
 
     @Test
-    fun supportedLanguages_containsVietnamese() {
-        val viLanguage = SUPPORTED_LANGUAGES.firstOrNull { it.tag == "vi" }
-        assertNotNull("Vietnamese language must be in SUPPORTED_LANGUAGES", viLanguage)
-        assertEquals(R.string.vietnamese, viLanguage?.nameRes)
-        assertEquals(R.string.vietnamese, languageDisplayNameRes("vi"))
+    fun supportedLanguages_areEnglishGermanAndSystemDefault() {
+        assertEquals(listOf("", "en", "de"), SUPPORTED_LANGUAGES.map { it.tag })
+        assertEquals(R.string.system_default, languageDisplayNameRes(""))
+        assertEquals(R.string.english, languageDisplayNameRes("en"))
+        assertEquals(R.string.german, languageDisplayNameRes("de"))
+        assertEquals(R.string.system_default, languageDisplayNameRes("fr"))
     }
 
     @Test
@@ -42,13 +42,12 @@ class LocalizationTest {
             if (name != null) configuredLocales.add(name)
         }
 
-        assertTrue("locales_config.xml must include 'vi'", configuredLocales.contains("vi"))
-
-        for (lang in SUPPORTED_LANGUAGES) {
+        for (lang in SUPPORTED_LANGUAGES.filter { it.tag.isNotEmpty() }) {
             assertTrue(
                 "locales_config.xml must include '${lang.tag}'",
                 configuredLocales.contains(lang.tag),
             )
         }
+        assertEquals(listOf("en", "de"), configuredLocales)
     }
 }

@@ -67,7 +67,7 @@ fun TvHomeScreen(
             if (state.data.isEmpty()) {
                 TvEmptyState(
                     title = "Nothing Here Yet",
-                    message = "Sign in from Settings, or check your connection, to see your recommendations.",
+                    message = "Recommendations are not available right now. Check your connection and try again.",
                     modifier = modifier,
                 )
             } else {

@@ -48,7 +48,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +77,7 @@ import com.music.bitchord.ai.SomiAiClient
 import com.music.bitchord.ai.SomiAiPreferences
 import com.music.bitchord.ai.SomiAiSoundTuner
 import com.music.bitchord.ai.SomiTasteStore
+import com.music.bitchord.R
 import com.music.bitchord.audio.AudioOutputRoute
 import com.music.bitchord.audio.SomiAudioBridge
 import com.music.bitchord.audio.SomiAudioPresets
@@ -82,13 +86,13 @@ import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.playback.loadAutoplayTracks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 private val OledSurface = Color(0xFF07070A)
 private val GlassCard = Color(0xFF12131A)
@@ -101,6 +105,8 @@ private val AccentViolet = Color(0xFFA855F7)
 fun SomiAiStudioSheet(
     currentSong: Song?,
     tasteStore: SomiTasteStore,
+    autoAiDjEnabled: Boolean,
+    onToggleAutoAiDj: () -> Unit,
     onPlaySongs: (List<Song>) -> Unit,
     onAddSongsToQueue: (List<Song>) -> Unit,
     onNotice: (String) -> Unit,
@@ -111,12 +117,15 @@ fun SomiAiStudioSheet(
     val prefs = remember(context) { SomiAiPreferences(context.applicationContext) }
     val aiClient = remember(prefs, tasteStore) { SomiAiClient(prefs, tasteStore) }
     val soundTuner = remember(prefs) { SomiAiSoundTuner(prefs) }
+    val languageCode = context.resources.configuration.locales[0]?.language
+        ?.takeIf { it == "de" } ?: "en"
 
     val activeProfile by SomiAudioBridge.profile.collectAsStateWithLifecycle()
     val attachedSession by SomiAudioBridge.sessionId.collectAsStateWithLifecycle()
     val outputRoute = remember(context) { SomiAudioBridge.detectOutputRoute(context) }
 
-    var selectedTab by remember { mutableIntStateOf(if (prefs.apiKey.isBlank()) 2 else 0) }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var advancedKeysExpanded by remember { mutableStateOf(false) }
 
     // AI DJ states
     var promptText by remember { mutableStateOf("") }
@@ -132,48 +141,81 @@ fun SomiAiStudioSheet(
 
     // Settings states
     var selectedProvider by remember { mutableStateOf(prefs.provider) }
-    var apiKeyInput by remember { mutableStateOf(prefs.apiKey) }
+    var apiKeyInput by remember { mutableStateOf(prefs.apiKeyFor(prefs.provider)) }
     var customModelInput by remember { mutableStateOf(prefs.customModel) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val localNote = stringResource(R.string.studio_local_note)
+    val promptNeedsKey = stringResource(R.string.studio_prompt_needs_key)
+    val startPlaybackMessage = stringResource(R.string.studio_start_playback)
+    val noMatchesMessage = stringResource(R.string.studio_no_matches)
+    val aiErrorMessage = stringResource(R.string.studio_ai_error)
 
     fun runAiDj(customPrompt: String?) {
         scope.launch {
             djLoading = true
             djError = null
             val seed = currentSong?.let { "${it.artist} - ${it.title}" }
-            val result = aiClient.generateRecommendations(
-                userPrompt = customPrompt?.takeIf { it.isNotBlank() },
-                seedTrack = seed,
-                count = 14,
-            )
-            result.fold(
-                onSuccess = { response ->
-                    djMoodSummary = response.moodSummary
-                    val resolved = withContext(Dispatchers.IO) {
-                        coroutineScope {
-                            response.tracks.map { rec ->
-                                async {
-                                    val query = "${rec.artist} ${rec.title}"
-                                    val hit = YtMusicRepository.search(query, SearchFilter.SONGS)
-                                        .getOrNull()
-                                        ?.filterIsInstance<SearchResult.Track>()
-                                        ?.firstOrNull()
-                                        ?.song
-                                    hit?.let { rec to it }
-                                }
-                            }.awaitAll().filterNotNull().distinctBy { it.second.videoId }
+            if (seed == null || currentSong == null) {
+                djError = startPlaybackMessage
+                djLoading = false
+                return@launch
+            }
+
+            val cloudKey = apiKeyInput.isNotBlank() || prefs.apiKeyFor(selectedProvider).isNotBlank()
+            if (!cloudKey) {
+                val localQueue = loadAutoplayTracks(
+                    existing = listOf(currentSong),
+                    seedSong = currentSong,
+                    limit = 14,
+                    tasteStore = tasteStore,
+                )
+                localQueue.fold(
+                    onSuccess = { songs ->
+                        matchedSongs = songs.map { song ->
+                            AiTrackRecommendation(
+                                title = song.title,
+                                artist = song.artist,
+                                reason = "",
+                            ) to song
                         }
-                    }
-                    matchedSongs = resolved
-                    if (resolved.isEmpty()) {
-                        djError = "آهنگی روی یوتیوب موزیک پیدا نشد؛ دوباره امتحان کن."
-                    }
-                },
-                onFailure = { err ->
-                    djError = err.message ?: "خطا در ارتباط با هوش مصنوعی"
-                },
-            )
+                        djMoodSummary = localNote
+                        if (songs.isEmpty()) djError = noMatchesMessage
+                        if (!customPrompt.isNullOrBlank()) djError = promptNeedsKey
+                    },
+                    onFailure = { djError = aiErrorMessage },
+                )
+            } else {
+                val result = aiClient.generateRecommendations(
+                    userPrompt = customPrompt?.takeIf { it.isNotBlank() },
+                    seedTrack = seed,
+                    count = 14,
+                    languageCode = languageCode,
+                )
+                result.fold(
+                    onSuccess = { response ->
+                        djMoodSummary = response.moodSummary
+                        val resolved = withContext(Dispatchers.IO) {
+                            coroutineScope {
+                                response.tracks.map { rec ->
+                                    async {
+                                        val query = "${rec.artist} ${rec.title}"
+                                        val hit = YtMusicRepository.search(query, SearchFilter.SONGS)
+                                            .getOrNull()
+                                            ?.filterIsInstance<SearchResult.Track>()
+                                            ?.firstOrNull()
+                                            ?.song
+                                        hit?.let { rec to it }
+                                    }
+                                }.awaitAll().filterNotNull().distinctBy { it.second.videoId }
+                            }
+                        }
+                        matchedSongs = resolved
+                        if (resolved.isEmpty()) djError = noMatchesMessage
+                    },
+                    onFailure = { djError = aiErrorMessage },
+                )
+            }
             djLoading = false
         }
     }
@@ -216,14 +258,14 @@ fun SomiAiStudioSheet(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "SomiAI & Hi-Res Studio",
+                        text = stringResource(R.string.studio_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                     )
                     Text(
                         text = currentSong?.let { "${it.artist} • ${it.title}" }
-                            ?: "موتور هوشمند سلیقه و شفافیت صدای Hi-Res",
+                            ?: stringResource(R.string.studio_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.65f),
                         maxLines = 1,
@@ -231,7 +273,11 @@ fun SomiAiStudioSheet(
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = Color.White.copy(alpha = 0.7f))
+                    Icon(
+                        Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.studio_close),
+                        tint = Color.White.copy(alpha = 0.7f),
+                    )
                 }
             }
 
@@ -248,21 +294,21 @@ fun SomiAiStudioSheet(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 StudioTabPill(
-                    label = "AI DJ",
+                    label = stringResource(R.string.studio_tab_dj),
                     icon = Icons.Rounded.AutoAwesome,
                     selected = selectedTab == 0,
                     modifier = Modifier.weight(1f),
                     onClick = { selectedTab = 0 },
                 )
                 StudioTabPill(
-                    label = "Hi-Res صدا",
+                    label = stringResource(R.string.studio_tab_hires),
                     icon = Icons.Rounded.GraphicEq,
                     selected = selectedTab == 1,
                     modifier = Modifier.weight(1f),
                     onClick = { selectedTab = 1 },
                 )
                 StudioTabPill(
-                    label = "کلید AI",
+                    label = stringResource(R.string.studio_tab_settings),
                     icon = Icons.Rounded.Key,
                     selected = selectedTab == 2,
                     modifier = Modifier.weight(1f),
@@ -274,12 +320,52 @@ fun SomiAiStudioSheet(
 
             when (selectedTab) {
                 0 -> {
+                    Surface(
+                        color = GlassCard,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, GlassBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.studio_auto_dj),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    stringResource(R.string.studio_auto_dj_description),
+                                    color = Color.White.copy(alpha = 0.65f),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            Switch(
+                                checked = autoAiDjEnabled,
+                                onCheckedChange = { onToggleAutoAiDj() },
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    if (apiKeyInput.isBlank() && prefs.apiKeyFor(selectedProvider).isBlank()) {
+                        Text(
+                            localNote,
+                            color = Color.White.copy(alpha = 0.6f),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+
                     // Quick mood presets
                     val quickPrompts = listOf(
-                        "ساب‌بیس سنگین، پرانرژی و مناسب Automix",
-                        "کشف آهنگ‌های جدید دقیقاً هم‌سلیقه من",
-                        "رانندگی شبانه با بیت مدرن و اتمسفریک",
-                        "تمرکز عمیق با جزئیات صوتی تمیز",
+                        stringResource(R.string.studio_prompt_bass),
+                        stringResource(R.string.studio_prompt_discover),
+                        stringResource(R.string.studio_prompt_night),
+                        stringResource(R.string.studio_prompt_focus),
                     )
                     Row(
                         modifier = Modifier
@@ -311,7 +397,7 @@ fun SomiAiStudioSheet(
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text(
-                                "حس‌وحال، سبک یا بیس دلخواهت را بنویس (فارسی یا انگلیسی)...",
+                                stringResource(R.string.studio_prompt_hint),
                                 color = Color.White.copy(alpha = 0.45f),
                             )
                         },
@@ -353,7 +439,11 @@ fun SomiAiStudioSheet(
                                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    if (promptText.isBlank()) "صف هوشمند (سلیقه من)" else "بساز با AI",
+                                    if (promptText.isBlank()) {
+                                        stringResource(R.string.studio_build_queue)
+                                    } else {
+                                        stringResource(R.string.studio_create_with_ai)
+                                    },
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
@@ -399,7 +489,10 @@ fun SomiAiStudioSheet(
                             ) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(4.dp))
-                                Text("پخش (${matchedSongs.size})", fontWeight = FontWeight.Bold)
+                                Text(
+                                    stringResource(R.string.studio_play_count, matchedSongs.size),
+                                    fontWeight = FontWeight.Bold,
+                                )
                             }
                             OutlinedButton(
                                 onClick = { onAddSongsToQueue(matchedSongs.map { it.second }) },
@@ -409,7 +502,7 @@ fun SomiAiStudioSheet(
                             ) {
                                 Icon(Icons.Rounded.QueueMusic, contentDescription = null, tint = Color.White)
                                 Spacer(Modifier.width(4.dp))
-                                Text("افزودن به صف", color = Color.White)
+                                Text(stringResource(R.string.studio_add_to_queue), color = Color.White)
                             }
                         }
 
@@ -458,10 +551,10 @@ fun SomiAiStudioSheet(
                         AudioOutputRoute.SPEAKER -> Icons.Rounded.Speaker
                     }
                     val routeLabel = when (outputRoute) {
-                        AudioOutputRoute.USB_DAC -> "USB DAC (ایده‌آل برای Bit-Perfect / 32-bit)"
-                        AudioOutputRoute.WIRED_HEADPHONES -> "هدفون سیمی (حداکثر جزئیات)"
-                        AudioOutputRoute.BLUETOOTH_AUDIO -> "بلوتوث (کدک UHQ / LDAC توصیه می‌شود)"
-                        AudioOutputRoute.SPEAKER -> "اسپیکر دستگاه"
+                        AudioOutputRoute.USB_DAC -> stringResource(R.string.studio_route_usb)
+                        AudioOutputRoute.WIRED_HEADPHONES -> stringResource(R.string.studio_route_wired)
+                        AudioOutputRoute.BLUETOOTH_AUDIO -> stringResource(R.string.studio_route_bluetooth)
+                        AudioOutputRoute.SPEAKER -> stringResource(R.string.studio_route_speaker)
                     }
 
                     Surface(
@@ -479,14 +572,13 @@ fun SomiAiStudioSheet(
                             Column(Modifier.weight(1f)) {
                                 Text(routeLabel, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                                 val preamp = SomiAudioBridge.preampDb(activeProfile)
-                                val sessionTag = if (attachedSession > 0) "Session #$attachedSession فعال" else "آماده اتصال به پخش‌کننده"
+                                val sessionTag = if (attachedSession > 0) {
+                                    stringResource(R.string.studio_session_active, attachedSession)
+                                } else {
+                                    stringResource(R.string.studio_session_ready)
+                                }
                                 Text(
-                                    text = String.format(
-                                        Locale.ROOT,
-                                        "Pre-Amp خودکار: %.1f dB • Limiter: -0.3 dB • %s",
-                                        preamp,
-                                        sessionTag,
-                                    ),
+                                    text = stringResource(R.string.studio_dsp_status, preamp, sessionTag),
                                     color = Color.White.copy(alpha = 0.6f),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
@@ -504,6 +596,16 @@ fun SomiAiStudioSheet(
                     // Presets
                     SomiAudioPresets.ALL.forEach { preset ->
                         val selected = activeProfile.name == preset.name
+                        val profileTitle = when (preset.name) {
+                            "Pure Bit-Perfect" -> stringResource(R.string.studio_profile_pure)
+                            "Micro-Detail Reference" -> stringResource(R.string.studio_profile_detail)
+                            else -> stringResource(R.string.studio_profile_bass)
+                        }
+                        val profileDescription = when (preset.name) {
+                            "Pure Bit-Perfect" -> stringResource(R.string.studio_profile_pure_description)
+                            "Micro-Detail Reference" -> stringResource(R.string.studio_profile_detail_description)
+                            else -> stringResource(R.string.studio_profile_bass_description)
+                        }
                         Surface(
                             color = if (selected) AccentCyan.copy(alpha = 0.14f) else GlassCard,
                             shape = RoundedCornerShape(14.dp),
@@ -513,7 +615,7 @@ fun SomiAiStudioSheet(
                                 .padding(bottom = 8.dp)
                                 .clickable {
                                     SomiAudioBridge.applyProfile(context, preset)
-                                    onNotice("پروفایل صدا: ${preset.name}")
+                                    onNotice(context.getString(R.string.studio_profile_applied, profileTitle))
                                 },
                         ) {
                             Row(
@@ -522,13 +624,13 @@ fun SomiAiStudioSheet(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        preset.name,
+                                        profileTitle,
                                         color = if (selected) AccentCyan else Color.White,
                                         fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.bodyMedium,
                                     )
                                     Text(
-                                        preset.description,
+                                        profileDescription,
                                         color = Color.White.copy(alpha = 0.65f),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
@@ -549,7 +651,7 @@ fun SomiAiStudioSheet(
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text(
-                                "هدف صوتی دلخواه (مثلاً: جزئیات ریز بیشتر و ساب‌بیس تمیزتر)",
+                                stringResource(R.string.studio_sound_goal_hint),
                                 color = Color.White.copy(alpha = 0.45f),
                             )
                         },
@@ -571,28 +673,27 @@ fun SomiAiStudioSheet(
                         onClick = {
                             val song = currentSong
                             if (song == null) {
-                                tuningError = "اول یک آهنگ پخش کن تا هوش مصنوعی دقیق برای همان آهنگ تنظیم کند."
+                                tuningError = context.getString(R.string.studio_play_track_first)
                                 return@Button
                             }
                             scope.launch {
                                 tuningLoading = true
                                 tuningError = null
                                 val goal = soundGoal.ifBlank {
-                                    "Maximum micro-detail, deep clean sub-bass, wide soundstage, zero harshness"
+                                    context.getString(R.string.studio_tune_default_goal)
                                 }
                                 soundTuner.tuneForTrack(
                                     trackTitle = song.title,
                                     artist = song.artist,
                                     outputRoute = outputRoute,
                                     userAcousticGoal = goal,
+                                    languageCode = languageCode,
                                 ).fold(
                                     onSuccess = { profile ->
                                         SomiAudioBridge.applyProfile(context, profile)
-                                        onNotice("تنظیم هوشمند اعمال شد: ${profile.name}")
+                                        onNotice(context.getString(R.string.studio_tuning_applied, profile.name))
                                     },
-                                    onFailure = { err ->
-                                        tuningError = err.message ?: "خطا در تنظیم هوشمند صدا"
-                                    },
+                                    onFailure = { tuningError = context.getString(R.string.studio_ai_error) },
                                 )
                                 tuningLoading = false
                             }
@@ -610,7 +711,10 @@ fun SomiAiStudioSheet(
                         } else {
                             Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("تنظیم هوشمند AI برای آهنگ فعلی", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(R.string.studio_tune_current_track),
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
                     }
 
@@ -622,108 +726,125 @@ fun SomiAiStudioSheet(
 
                 else -> {
                     Text(
-                        text = "ارائه‌دهنده هوش مصنوعی رایگان (کلید فقط رمزنگاری‌شده روی گوشی خودت ذخیره می‌شود):",
+                        text = stringResource(R.string.studio_ai_settings_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.7f),
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
+                    TextButton(onClick = { advancedKeysExpanded = !advancedKeysExpanded }) {
+                        Text(stringResource(R.string.studio_advanced_ai_keys), color = AccentCyan)
+                    }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        AiProvider.entries.forEach { provider ->
-                            val isSelected = selectedProvider == provider
-                            Surface(
-                                color = if (isSelected) AccentCyan.copy(alpha = 0.16f) else GlassCard,
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, if (isSelected) AccentCyan else GlassBorder),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { selectedProvider = provider },
-                            ) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(
-                                        text = if (provider == AiProvider.GEMINI) "Google Gemini" else "Groq (Llama 3.3)",
-                                        color = if (isSelected) AccentCyan else Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                    Text(
-                                        text = if (provider == AiProvider.GEMINI) "رایگان • AI Studio" else "رایگان • فوق‌سریع",
-                                        color = Color.White.copy(alpha = 0.6f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
+                    if (advancedKeysExpanded) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            AiProvider.entries.forEach { provider ->
+                                val isSelected = selectedProvider == provider
+                                Surface(
+                                    color = if (isSelected) AccentCyan.copy(alpha = 0.16f) else GlassCard,
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, if (isSelected) AccentCyan else GlassBorder),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            selectedProvider = provider
+                                            apiKeyInput = prefs.apiKeyFor(provider)
+                                        },
+                                ) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Text(
+                                            text = if (provider == AiProvider.GEMINI) "Google Gemini" else "Groq",
+                                            color = if (isSelected) AccentCyan else Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                if (provider == AiProvider.GEMINI) {
+                                                    R.string.studio_gemini_description
+                                                } else {
+                                                    R.string.studio_groq_description
+                                                },
+                                            ),
+                                            color = Color.White.copy(alpha = 0.6f),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = apiKeyInput,
+                            onValueChange = { apiKeyInput = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.studio_api_key)) },
+                            visualTransformation = PasswordVisualTransformation(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = AccentCyan,
+                                unfocusedBorderColor = GlassBorder,
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedContainerColor = GlassCard,
+                                unfocusedContainerColor = GlassCard,
+                            ),
+                        )
 
-                    OutlinedTextField(
-                        value = apiKeyInput,
-                        onValueChange = { apiKeyInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("API Key") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = GlassCard,
-                            unfocusedContainerColor = GlassCard,
-                        ),
-                    )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = customModelInput,
+                            onValueChange = { customModelInput = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.studio_custom_model)) },
+                            placeholder = {
+                                Text(
+                                    if (selectedProvider == AiProvider.GEMINI) {
+                                        "gemini-2.5-flash"
+                                    } else {
+                                        "llama-3.3-70b-versatile"
+                                    },
+                                    color = Color.White.copy(alpha = 0.4f),
+                                )
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = AccentCyan,
+                                unfocusedBorderColor = GlassBorder,
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedContainerColor = GlassCard,
+                                unfocusedContainerColor = GlassCard,
+                            ),
+                        )
 
-                    Spacer(Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = customModelInput,
-                        onValueChange = { customModelInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("مدل دلخواه (اختیاری)") },
-                        placeholder = {
-                            Text(
-                                if (selectedProvider == AiProvider.GEMINI) "gemini-2.5-flash" else "llama-3.3-70b-versatile",
-                                color = Color.White.copy(alpha = 0.4f),
-                            )
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = GlassCard,
-                            unfocusedContainerColor = GlassCard,
-                        ),
-                    )
-
-                    Spacer(Modifier.height(14.dp))
-
-                    Button(
-                        onClick = {
-                            prefs.provider = selectedProvider
-                            prefs.apiKey = apiKeyInput.trim()
-                            prefs.customModel = customModelInput.trim()
-                            onNotice("تنظیمات SomiAI با امنیت ذخیره شد")
-                            selectedTab = 0
-                        },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentCyan,
-                            contentColor = Color.Black,
-                        ),
-                    ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("ذخیره تنظیمات", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(14.dp))
+                        Button(
+                            onClick = {
+                                prefs.provider = selectedProvider
+                                prefs.setApiKeyFor(selectedProvider, apiKeyInput.trim())
+                                prefs.customModel = customModelInput.trim()
+                                onNotice(context.getString(R.string.studio_settings_saved))
+                                selectedTab = 0
+                                advancedKeysExpanded = false
+                            },
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentCyan,
+                                contentColor = Color.Black,
+                            ),
+                        ) {
+                            Icon(Icons.Rounded.Check, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.studio_save_settings), fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -770,6 +891,12 @@ private fun StudioTabPill(
 @Composable
 private fun SoundCurveVisualizer(profile: SomiSoundProfile) {
     val labels = listOf("32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
+    val profileTitle = when (profile.name) {
+        "Pure Bit-Perfect" -> stringResource(R.string.studio_profile_pure)
+        "Micro-Detail Reference" -> stringResource(R.string.studio_profile_detail)
+        "Sub-Bass & Air" -> stringResource(R.string.studio_profile_bass)
+        else -> profile.name
+    }
     Surface(
         color = GlassCard,
         shape = RoundedCornerShape(16.dp),
@@ -783,13 +910,15 @@ private fun SoundCurveVisualizer(profile: SomiSoundProfile) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = profile.name,
+                    text = profileTitle,
                     color = AccentCyan,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = if (profile.bypassAllDsp) "DSP OFF (Raw)" else "10-Band Hi-Res EQ",
+                    text = stringResource(
+                        if (profile.bypassAllDsp) R.string.studio_dsp_off_raw else R.string.studio_eq_10_band,
+                    ),
                     color = Color.White.copy(alpha = 0.55f),
                     style = MaterialTheme.typography.labelSmall,
                 )

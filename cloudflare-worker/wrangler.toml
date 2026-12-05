@@ -1,0 +1,15 @@
+name = "somimusic-access"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+
+[[kv_namespaces]]
+binding = "USERS_KV"
+id = "REPLACE_WITH_USERS_KV_NAMESPACE_ID"
+
+[[durable_objects.bindings]]
+name = "DEVICE_LOCKS"
+class_name = "DeviceLock"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DeviceLock"]

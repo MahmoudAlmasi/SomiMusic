@@ -135,6 +135,7 @@ import com.music.bitchord.data.discord.DiscordRPC
 import com.music.bitchord.data.discord.discordAudioQualityLine
 import com.music.bitchord.data.innertube.PlaybackTracker
 import com.music.bitchord.data.stats.ListeningRecorder
+import com.music.bitchord.ai.SomiTasteStore
 import com.music.bitchord.data.innertube.PlayerClient
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.LikeStatus
@@ -785,6 +786,7 @@ class PlaybackService : MediaLibraryService() {
     private var discordPresenceUp = false
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val somiTasteStore by lazy { SomiTasteStore(applicationContext) }
 
     /** Canonical context owner for the active local bounded album/playlist. */
     private val boundedContextRegistry = ContextRegistry { snapshot ->
@@ -2404,10 +2406,15 @@ class PlaybackService : MediaLibraryService() {
         stationActionJob?.cancel()
         stationActionJob = scope.launch {
             val radioSeed = seed.copy(radioName = seed.title)
+            val seedFeatures = tasteTrackFeatures(radioSeed.videoId)
             val related = loadAutoplayTracks(
                 existing = listOf(radioSeed),
                 seedSong = radioSeed,
                 limit = INITIAL_STATION_TRACKS,
+                tasteStore = somiTasteStore,
+                currentBpm = seedFeatures.first,
+                currentEnergy = seedFeatures.second,
+                trackFeatures = ::tasteTrackFeatures,
             ).getOrElse {
                 TrackLog.w(
                     "BitChord",
@@ -3927,7 +3934,16 @@ class PlaybackService : MediaLibraryService() {
                     val at = activePlayer.currentMediaItemIndex - seedBack
                     if (at >= 0) activePlayer.getMediaItemAt(at).toSong() else current
                 }
-                val result = loadAutoplayTracks(existing, seedSong, remaining)
+                val seedFeatures = tasteTrackFeatures(seedSong.videoId)
+                val result = loadAutoplayTracks(
+                    existing = existing,
+                    seedSong = seedSong,
+                    limit = remaining,
+                    tasteStore = somiTasteStore,
+                    currentBpm = seedFeatures.first,
+                    currentEnergy = seedFeatures.second,
+                    trackFeatures = ::tasteTrackFeatures,
+                )
                 val resolved = result.getOrElse {
                     TrackLog.w(
                         "BitChord",
@@ -4100,6 +4116,17 @@ class PlaybackService : MediaLibraryService() {
     /** @see autoplayEnabledFor — shared with the player, which draws the toggle. */
     private fun autoplayEnabled(party: ListenTogether.State): Boolean =
         autoplayEnabledFor(party, AppSettings.autoplay.value)
+
+    private fun tasteTrackFeatures(trackId: String): Pair<Float?, Float?> {
+        val analysis = trackAnalyzer.analysisFor(trackId)
+        val bpm = analysis.bpm.takeIf { it > 0.0 && it.isFinite() }?.toFloat()
+        val energy = analysis.energyCurve
+            .map { it.energy }
+            .average()
+            .takeIf { it.isFinite() && it > 0.0 }
+            ?.toFloat()
+        return bpm to energy
+    }
 
     /**
      * Takes back what AutoPlay queued and hasn't played yet — what switching

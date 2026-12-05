@@ -34,6 +34,16 @@ val lastfmSecret: String = (
         ?: System.getenv("LASTFM_SECRET")
         ?: ""
     ).trim()
+val cloudflareAuthUrl: String = (
+    localProps.getProperty("CLOUDFLARE_AUTH_URL")
+        ?: System.getenv("CLOUDFLARE_AUTH_URL")
+        ?: "https://somimusic-access.example.workers.dev"
+    ).trim().trimEnd('/')
+val bundledGeminiApiKey: String = (
+    localProps.getProperty("GEMINI_API_KEY")
+        ?: System.getenv("GEMINI_API_KEY")
+        ?: ""
+    ).trim()
 
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
@@ -79,6 +89,7 @@ android {
     // default pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
+        localeFilters += listOf("en", "de")
     }
 
     defaultConfig {
@@ -104,6 +115,16 @@ android {
             "String",
             "ADDON_AUTH_URL",
             "\"${addonAuthServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
+        buildConfigField(
+            "String",
+            "CLOUDFLARE_AUTH_URL",
+            "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${bundledGeminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"SomiMusic-\"")
     }

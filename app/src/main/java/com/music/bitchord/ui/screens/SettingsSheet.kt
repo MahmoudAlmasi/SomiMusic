@@ -1927,8 +1927,7 @@ fun SettingsScreen(
         if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language)) {
             val appLanguageTitle = stringResource(R.string.app_language)
             row(appLanguageTitle, "locale", "translate") {
-                val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
-                    ?: Locale.getDefault().toLanguageTag()
+                val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
                 SettingsRow(
                     icon = SfIcons.Language,
                     title = appLanguageTitle,

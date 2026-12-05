@@ -70,7 +70,6 @@ fun TvLibraryScreen(
     playerState: PlayerState,
     onNavigateToDetail: (browseId: String, title: String, subtitle: String, thumbnailUrl: String?, type: BrowseType) -> Unit,
     onNavigateToNowPlaying: () -> Unit,
-    onOpenAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TvChromePinned()
@@ -133,15 +132,6 @@ fun TvLibraryScreen(
                     trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     onClick = { onNavigateToDetail("local:all", "On This Device", "", null, BrowseType.PLAYLIST) },
                 )
-            }
-            if (!signedIn) {
-                item(key = "signin") {
-                    TvListRow(
-                        title = "Sign In…",
-                        resting = Color.Transparent,
-                        onClick = onOpenAccount,
-                    )
-                }
             }
         }
 

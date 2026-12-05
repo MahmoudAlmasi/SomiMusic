@@ -41,6 +41,7 @@ class SomiAiSoundTuner(
         outputRoute: AudioOutputRoute,
         bpm: Float? = null,
         userAcousticGoal: String = "Maximum micro-detail, deep clean sub-bass, wide soundstage, zero harshness",
+        languageCode: String = "en",
     ): Result<SomiSoundProfile> = withContext(Dispatchers.IO) {
         val key = prefs.apiKey
         if (key.isBlank()) {
@@ -49,6 +50,7 @@ class SomiAiSoundTuner(
             )
         }
 
+        val languageName = if (languageCode == "de") "German" else "English"
         val systemPrompt = """
             You are a mastering-grade acoustic engineer inside SomiMusic.
             Design a subtle, audiophile 10-band EQ curve for maximum micro-detail, separation, and zero distortion.
@@ -56,7 +58,7 @@ class SomiAiSoundTuner(
             Return ONLY valid JSON:
             {
               "name": "Short Profile Name",
-              "description": "1-sentence acoustic explanation in Persian",
+              "description": "1-sentence acoustic explanation in $languageName",
               "gainsDb": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
               "bypassAllDsp": false
             }
@@ -77,7 +79,15 @@ class SomiAiSoundTuner(
 
         runCatching {
             val raw = when (prefs.provider) {
-                AiProvider.GEMINI -> requestGemini(key, prefs.activeModel(), systemPrompt, userPrompt)
+                AiProvider.GEMINI -> {
+                    val primaryModel = prefs.activeModel()
+                    runCatching {
+                        requestGemini(key, primaryModel, systemPrompt, userPrompt)
+                    }.getOrElse { primaryFailure ->
+                        if (primaryModel == GEMINI_FALLBACK_MODEL) throw primaryFailure
+                        requestGemini(key, GEMINI_FALLBACK_MODEL, systemPrompt, userPrompt)
+                    }
+                }
                 AiProvider.GROQ -> requestGroq(key, prefs.activeModel(), systemPrompt, userPrompt)
             }
             val cleaned = raw.trim()
@@ -97,7 +107,7 @@ class SomiAiSoundTuner(
         systemInstruction: String,
         prompt: String,
     ): String {
-        val url = "[https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent](https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent)"
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
         val response = http.post(url) {
             header("x-goog-api-key", apiKey)
             contentType(ContentType.Application.Json)
@@ -125,7 +135,7 @@ class SomiAiSoundTuner(
         systemInstruction: String,
         prompt: String,
     ): String {
-        val url = "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)"
+        val url = "https://api.groq.com/openai/v1/chat/completions"
         val response = http.post(url) {
             header(HttpHeaders.Authorization, "Bearer $apiKey")
             contentType(ContentType.Application.Json)
@@ -179,4 +189,8 @@ class SomiAiSoundTuner(
 
     @Serializable
     private data class GroqFmt(val type: String)
+
+    private companion object {
+        const val GEMINI_FALLBACK_MODEL = "gemini-2.5-pro"
+    }
 }
