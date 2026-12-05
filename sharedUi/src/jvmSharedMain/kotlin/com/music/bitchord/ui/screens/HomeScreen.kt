@@ -437,10 +437,10 @@ fun CompactTrackRow(
 }
 
 /**
- * Listen now's large heading, with the wordmark stacked above it.
+ * Listen now's large heading, with the brand portrait stacked above it.
  *
  * Only the home tab carries it — the top bar no longer shows the logo, so this
- * is where the app's mark lives. Its height is taken from the heading's own
+ * is where the app's mark lives. Its size is taken from the heading's own
  * font size rather than a fixed dp, so the two keep their proportion under the
  * system font scale.
  */
@@ -453,20 +453,20 @@ private fun HomeTitle(
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
     Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
-        // The wordmark, and the year story's button right after it when there
-        // is a year to tell. Sized off the wordmark so the two keep their
+        // The brand portrait, and the year story's button right after it when
+        // there is a year to tell. Sized off the heading so the two keep their
         // proportion under the system font scale.
         Row(
             modifier = Modifier.padding(bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
+            Image(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT),
+                    .size(logoHeight)
+                    .clip(CircleShape),
             )
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
@@ -482,11 +482,8 @@ private fun HomeTitle(
     }
 }
 
-/** The wordmark's height against the heading's font size. */
+/** The brand portrait's size against the heading's font size. */
 private const val LOGO_TO_FONT = 0.9f
-
-/** ic_logo's viewport, 730 x 484. */
-private const val LOGO_ASPECT = 730f / 484f
 
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.
