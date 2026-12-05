@@ -150,7 +150,7 @@ fun HomeScreen(
     onMoodsShowAll: () -> Unit = {},
     /** Whether the Top Picks and mood artwork may animate — see [LocalArtworkMotion]. */
     artworkMotion: Boolean = true,
-    /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
+    /** The Replay year story's button beside the brand portrait, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
 ) {
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
@@ -473,7 +473,7 @@ private fun HomeTitle(
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
             }
         }
-        // "Listen now" is hidden for now; the wordmark above stays.
+        // "Listen now" is hidden for now; the brand portrait above stays.
         // Text(
         //     text = title,
         //     style = style,
