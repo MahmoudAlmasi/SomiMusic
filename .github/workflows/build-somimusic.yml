@@ -36,7 +36,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build SomiMusic Optimized APK (R8)
-        run: ./gradlew :app:assembleProdBenchmark -Pbitchord.bundleWear=false --stacktrace
+        run: ./gradlew :app:assembleProdBenchmark -Psomimusic.bundleWear=false --stacktrace
 
       - name: Upload SomiMusic APK
         uses: actions/upload-artifact@v4
