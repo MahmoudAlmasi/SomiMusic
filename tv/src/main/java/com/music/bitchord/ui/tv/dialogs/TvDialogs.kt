@@ -1212,10 +1212,6 @@ fun TvScrobbleDialog(onDismiss: () -> Unit) {
 fun TvAboutDialog(onDismiss: () -> Unit) {
     TvDialog(title = "SomiMusic", message = "Version ${BuildConfig.VERSION_NAME}", onDismissRequest = onDismiss) {
         TvAppMark(size = 77.dp, modifier = Modifier.padding(bottom = 21.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            TvListRow(title = "Kushagra Singh", value = "Creator", enabled = false, onClick = {})
-            TvListRow(title = "Nithyanantha", value = "TV App", enabled = false, onClick = {})
-        }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = "Free software under the GNU GPL v3. Not affiliated with YouTube or Google.",
