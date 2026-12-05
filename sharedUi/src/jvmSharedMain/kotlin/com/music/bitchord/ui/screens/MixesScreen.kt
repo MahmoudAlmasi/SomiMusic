@@ -119,7 +119,7 @@ fun MixesScreen(
             }
             if (!signedIn) {
                 item(key = "unavailable") {
-                    MessageState(stringResource(Res.string.mixes_not_connected))
+                    MessageState(stringResource(Res.string.mixes_none))
                 }
                 return@LazyColumn
             }
