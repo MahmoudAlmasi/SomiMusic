@@ -43,7 +43,7 @@ adb uninstall "$package"
 adb install -g app/build/outputs/apk/dev/debug/*arm64-v8a*.apk
 adb install -g app/build/outputs/apk/androidTest/dev/debug/*.apk
 adb shell am instrument -w \
-  -e class com.music.bitchord.AccessGateDeviceTest \
+  -e class com.mahmoud.somimusic.AccessGateDeviceTest \
   com.mahmoud.somimusic.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "$results/tests.txt"
 adb pull /sdcard/Android/data/com.mahmoud.somimusic.dev/files/device-tests/. "$results/" || true
 

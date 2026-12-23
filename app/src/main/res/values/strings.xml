@@ -654,7 +654,7 @@
     <string name="integrate_spotify_canvas">Set up Spotify Canvas</string>
     <string name="lastfm_login">Last.fm login</string>
     <string name="lastfm_login_description">Sign in with your Last.fm account to enable scrobbling.</string>
-    <string name="lastfm_waiting_for_approval">Allow BitChord on the Last.fm page, then come back here. This finishes on its own.</string>
+    <string name="lastfm_waiting_for_approval">Allow SomiMusic on the Last.fm page, then come back here. This finishes on its own.</string>
     <string name="lastfm_continue_in_browser">Continue to Last.fm</string>
     <string name="lastfm_open_again">Open Last.fm again</string>
     <string name="lastfm_sign_in_expired">That sign-in expired. Tap Continue to Last.fm to try again.</string>
@@ -962,7 +962,7 @@
     </plurals>
     <string name="no_local_albums">Nothing here belongs to an album or playlist yet. Download a complete album or playlist and it will appear here.</string>
     <string name="play_your_replay">Play your Replay</string>
-    <string name="counted_on_device_with_bitchord">Counted on this device with SomiMusic</string>
+    <string name="counted_on_device_with_somimusic">Counted on this device with SomiMusic</string>
     <string name="this_month">This month</string>
     <string name="replay_this_week">This week</string>
     <string name="replay_period_weekly">Weekly</string>
@@ -1046,7 +1046,7 @@
     <string name="listen_together_leave">Leave the party</string>
     <string name="auto_party_leave_confirm">Tap again to leave</string>
     <string name="auto_local_permission_title">Allow access to music on your phone</string>
-    <string name="auto_local_permission_subtitle">Open BitChord on your phone to allow it</string>
+    <string name="auto_local_permission_subtitle">Open SomiMusic on your phone to allow it</string>
     <string name="auto_party_ended">The party has ended</string>
     <string name="listen_together_leave_subtitle">The others carry on listening</string>
     <string name="listen_together_reconnecting">Reconnecting…</string>
@@ -1196,7 +1196,7 @@
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="access_gate_title">Sign in to SomiMusic</string>
     <string name="access_gate_description">Use the username and password you were given.</string>
-    <string name="based_on_bitchord">Based on BitChord by Kushagra Singh</string>
+    <string name="based_on_somimusic">Based on BitChord by Kushagra Singh</string>
     <string name="access_checking">Checking your access…</string>
     <string name="access_username">Username</string>
     <string name="access_password">Password</string>
@@ -1394,12 +1394,12 @@
     <string name="replay_year_unmute">Unmute the story</string>
     <string name="network">Network</string>
     <string name="proxy">Proxy</string>
-    <string name="proxy_subtitle">Route BitChord through an HTTP, HTTPS or SOCKS5 proxy.</string>
+    <string name="proxy_subtitle">Route SomiMusic through an HTTP, HTTPS or SOCKS5 proxy.</string>
     <string name="proxy_off">Off - using a direct connection</string>
     <string name="proxy_not_configured">Enabled, but no endpoint is set</string>
     <string name="proxy_on">On</string>
     <string name="proxy_enable">Use a proxy</string>
-    <string name="proxy_enable_subtitle">Send BitChord\'s network requests through the proxy below.</string>
+    <string name="proxy_enable_subtitle">Send SomiMusic\'s network requests through the proxy below.</string>
     <string name="proxy_protocol">Protocol</string>
     <string name="proxy_host">Host</string>
     <string name="proxy_host_hint">proxy.example.com or 192.0.2.10</string>

@@ -400,7 +400,7 @@
     <string name="integrate_spotify_canvas">Spotify Canvas einrichten</string>
     <string name="lastfm_login">Last.fm-Anmeldung</string>
     <string name="lastfm_login_description">Melde dich mit deinem Last.fm-Konto an, um Scrobbling zu aktivieren.</string>
-    <string name="lastfm_waiting_for_approval">Erlaube BitChord auf der Last.fm-Seite und kehre dann hierher zurück. Der Rest geschieht automatisch.</string>
+    <string name="lastfm_waiting_for_approval">Erlaube SomiMusic auf der Last.fm-Seite und kehre dann hierher zurück. Der Rest geschieht automatisch.</string>
     <string name="lastfm_continue_in_browser">Weiter zu Last.fm</string>
     <string name="lastfm_open_again">Last.fm erneut öffnen</string>
     <string name="lastfm_sign_in_expired">Diese Anmeldung ist abgelaufen. Tippe auf „Weiter zu Last.fm“, um es erneut zu versuchen.</string>
@@ -689,7 +689,7 @@
     </plurals>
     <string name="no_local_albums">Hier gehört noch nichts zu einem Album oder einer Playlist. Lade ein vollständiges Album oder eine Playlist herunter, dann erscheint es hier.</string>
     <string name="play_your_replay">Dein Replay abspielen</string>
-    <string name="counted_on_device_with_bitchord">Auf diesem Gerät mit SomiMusic gezählt</string>
+    <string name="counted_on_device_with_somimusic">Auf diesem Gerät mit SomiMusic gezählt</string>
     <string name="this_month">Dieser Monat</string>
     <string name="this_year">Dieses Jahr</string>
     <string name="all_time">Gesamt</string>
@@ -754,7 +754,7 @@
     <string name="listen_together_leave">Party verlassen</string>
     <string name="auto_party_leave_confirm">Zum Verlassen erneut tippen</string>
     <string name="auto_local_permission_title">Zugriff auf Musik auf deinem Handy erlauben</string>
-    <string name="auto_local_permission_subtitle">Öffne BitChord auf deinem Handy, um ihn zu erlauben</string>
+    <string name="auto_local_permission_subtitle">Öffne SomiMusic auf deinem Handy, um ihn zu erlauben</string>
     <string name="auto_party_ended">Die Party ist vorbei</string>
     <string name="listen_together_leave_subtitle">Die anderen hören weiter</string>
     <string name="listen_together_reconnecting">Neu verbinden…</string>
@@ -1295,7 +1295,7 @@
     <string name="replay_period_lifetime">Gesamt</string>
     <string name="access_gate_title">Bei SomiMusic anmelden</string>
     <string name="access_gate_description">Verwende den Benutzernamen und das Passwort, die du erhalten hast.</string>
-    <string name="based_on_bitchord">Basiert auf BitChord von Kushagra Singh</string>
+    <string name="based_on_somimusic">Basiert auf SomiMusic von Kushagra Singh</string>
     <string name="access_checking">Dein Zugang wird geprüft…</string>
     <string name="access_username">Benutzername</string>
     <string name="access_password">Passwort</string>

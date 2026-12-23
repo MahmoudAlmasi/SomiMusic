@@ -39,7 +39,7 @@ extern "C" {
 // because the caller decodes at whatever rate the container carries and only
 // then knows what conversion is needed.
 JNIEXPORT jfloatArray JNICALL
-Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeResample(
+Java_com_mahmoud_somimusic_playback_smart_MelSpectrogram_nativeResample(
     JNIEnv* env,
     jclass /* clazz */,
     jfloatArray samples,
@@ -57,7 +57,7 @@ Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeResample(
   }
 
   const std::vector<float> resampled =
-      bitchord::smart::Resample(input, input_rate, output_rate);
+      somimusic::smart::Resample(input, input_rate, output_rate);
 
   const jsize produced = static_cast<jsize>(resampled.size());
   jfloatArray result = env->NewFloatArray(produced);
@@ -75,7 +75,7 @@ Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeResample(
 // than one padded frame). The caller derives the frame count by dividing, so
 // no second return value is needed.
 JNIEXPORT jfloatArray JNICALL
-Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeCompute(
+Java_com_mahmoud_somimusic_playback_smart_MelSpectrogram_nativeCompute(
     JNIEnv* env,
     jclass /* clazz */,
     jfloatArray samples,
@@ -87,8 +87,8 @@ Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeCompute(
     env->GetFloatArrayRegion(samples, 0, count, input.data());
   }
 
-  const bitchord::smart::BeatSpectrogram spectrogram =
-      bitchord::smart::ComputeBeatSpectrogram(input, sample_rate);
+  const somimusic::smart::BeatSpectrogram spectrogram =
+      somimusic::smart::ComputeBeatSpectrogram(input, sample_rate);
 
   const jsize produced = static_cast<jsize>(spectrogram.values.size());
   jfloatArray result = env->NewFloatArray(produced);
@@ -104,24 +104,24 @@ Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeCompute(
 // The mel band count is part of the model contract rather than a choice, so
 // it is read from the header instead of being duplicated in Kotlin.
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeMelCount(
+Java_com_mahmoud_somimusic_playback_smart_MelSpectrogram_nativeMelCount(
     JNIEnv* /* env */,
     jclass /* clazz */) {
-  return static_cast<jint>(bitchord::smart::kBeatSpectrogramMels);
+  return static_cast<jint>(somimusic::smart::kBeatSpectrogramMels);
 }
 
 JNIEXPORT jdouble JNICALL
-Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeSampleRate(
+Java_com_mahmoud_somimusic_playback_smart_MelSpectrogram_nativeSampleRate(
     JNIEnv* /* env */,
     jclass /* clazz */) {
-  return bitchord::smart::kBeatSpectrogramSampleRate;
+  return somimusic::smart::kBeatSpectrogramSampleRate;
 }
 
 JNIEXPORT jint JNICALL
-Java_com_music_bitchord_playback_smart_MelSpectrogram_nativeHop(
+Java_com_mahmoud_somimusic_playback_smart_MelSpectrogram_nativeHop(
     JNIEnv* /* env */,
     jclass /* clazz */) {
-  return static_cast<jint>(bitchord::smart::kBeatSpectrogramHop);
+  return static_cast<jint>(somimusic::smart::kBeatSpectrogramHop);
 }
 
 }  // extern "C"
