@@ -425,12 +425,17 @@ private fun TvTransportButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val ink = when {
+        focused -> TvGlass.OnPlatter
+        active -> TvGlass.Lit
+        else -> TvGlass.TextPrimary
+    }
     Box(
         modifier = Modifier
             .size(size)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .tvLift(interaction, CircleShape, focusedScale = 1.1f, elevation = 10.dp)
-            .tvPlatter(interaction, resting = if (active) TvGlass.FillSelected else TvGlass.Fill)
+            .tvPlatter(interaction, resting = if (active) TvGlass.Lit.copy(alpha = 0.24f) else TvGlass.Fill)
             .tvClick(interaction, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -438,7 +443,7 @@ private fun TvTransportButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (focused) TvGlass.OnPlatter else TvGlass.TextPrimary,
+                tint = ink,
                 modifier = Modifier.size(size * 0.46f),
             )
         } else if (badge != null) {
@@ -446,7 +451,7 @@ private fun TvTransportButton(
             Text(
                 text = badge,
                 style = TvType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.W700),
-                color = if (focused) TvGlass.OnPlatter else TvGlass.TextPrimary,
+                color = ink,
             )
         }
     }
