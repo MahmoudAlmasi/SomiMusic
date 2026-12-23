@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.replay.year
 
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.snapshotFlow
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -443,11 +445,11 @@ private fun YearChrome(
                 color = Color.White,
                 modifier = Modifier.weight(1f),
             )
-            Icon(
-                painter = painterResource(R.drawable.ic_logo),
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_portrait),
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier.size(width = 26.dp, height = 17.dp),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(24.dp).clip(CircleShape),
             )
             Spacer(Modifier.width(7.dp))
             Text(

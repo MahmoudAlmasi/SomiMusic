@@ -2,6 +2,7 @@ package com.music.bitchord.ui.replay
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
@@ -692,22 +693,25 @@ private fun drawRuns(
 }
 
 /**
- * The SomiMusic mark, baseline-aligned with the word beside it.
- *
- * The same vector the app draws everywhere, tinted and given bounds rather than
- * rasterised to a PNG first — a vector drawable renders into an ordinary canvas
- * on every version this app supports, so there is nothing to be gained by
- * keeping a second copy of the logo around at a fixed size.
+ * SomiMusic's portrait in a circle, ending at [right] and centred on the
+ * capitals of the word that stands beside it on [baseline]. The same picture
+ * the app itself carries, so a card in somebody else's chat is recognisable.
  */
-internal fun drawLogo(canvas: Canvas, context: Context, right: Float, baseline: Float) {
-    val logo = runCatching {
-        ResourcesCompat.getDrawable(context.resources, R.drawable.ic_logo, null)
+internal fun drawLogo(canvas: Canvas, context: Context, right: Float, baseline: Float, size: Float = LOGO_SIZE) {
+    // Read at a fraction of its size: a shader samples too few pixels to shrink
+    // a large picture this far without tearing its edges.
+    val options = BitmapFactory.Options().apply { inSampleSize = 4 }
+    val portrait = runCatching {
+        BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher_portrait, options)
     }.getOrNull() ?: return
-    val left = right - LOGO_W
-    val top = baseline - LOGO_H
-    logo.setTint(0xE6FFFFFF.toInt())
-    logo.setBounds(left.toInt(), top.toInt(), (left + LOGO_W).toInt(), (top + LOGO_H).toInt())
-    logo.draw(canvas)
+    val centre = baseline - size * LOGO_LIFT
+    val circle = RectF(right - size, centre - size / 2f, right, centre + size / 2f)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    paint.shader = BitmapShader(portrait, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+        val whole = RectF(0f, 0f, portrait.width.toFloat(), portrait.height.toFloat())
+        setLocalMatrix(Matrix().apply { setRectToRect(whole, circle, Matrix.ScaleToFit.FILL) })
+    }
+    canvas.drawOval(circle, paint)
 }
 
 /** Trims [text] to [width], with an ellipsis, the way a single-line row would. */
@@ -767,10 +771,12 @@ private const val POSTER_H = 1920
 
 private const val MARGIN = 72f
 
-/** The mark's drawn size. 730×484 in the vector, so this keeps its proportions. */
-private const val LOGO_W = 66f
-private const val LOGO_H = 44f
+/** The portrait's size beside a word set at 46. */
+private const val LOGO_SIZE = 56f
 private const val LOGO_GAP = 20f
+
+/** How far above the baseline its middle sits, against its own size: half the height of a capital. */
+private const val LOGO_LIFT = 0.29f
 
 /** The width type and artwork are laid out in. */
 private const val CONTENT_W = POSTER_W - MARGIN * 2

@@ -20,7 +20,7 @@ import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * Automix's two ONNX models, fetched once from a GitHub release instead of
+ * Automix's two ONNX models, fetched once from this repository instead of
  * riding in every APK.
  *
  * They are 31 MB between them, and most installs never turn Automix on, so
@@ -38,16 +38,13 @@ object AutomixModels {
     class Model(val fileName: String, val bytes: Long, val sha256: String)
 
     /**
-     * The weights come from the latest app release, attached as
-     * `model_<file>` so they list below the APKs. Every release must attach
-     * both files under those names, or Automix cannot download them until one
-     * does (the update checker only picks up `.apk` assets, so they never
-     * confuse it). A copy is only kept if it matches the size and SHA-256
-     * below, so new weights need a new app version, not just new assets. On
-     * disk they keep the plain names.
+     * The weights as they are at one commit of this repository, which is there
+     * whether or not anything has been released since. A copy is only kept if it
+     * matches the size and SHA-256 below, so new weights mean a new commit here
+     * and new numbers there.
      */
-    private const val RELEASE_URL =
-        "https://github.com/MahmoudAlmasi/SomiMusic/releases/latest/download/model_"
+    private const val WEIGHTS_URL =
+        "https://raw.githubusercontent.com/MahmoudAlmasi/SomiMusic/57d9639c3207287d33b864d9881da98c53907e5f/app/src/main/assets/"
 
     val BEAT = Model(
         BeatTracker.MODEL_ASSET,
@@ -191,7 +188,7 @@ object AutomixModels {
     private fun fetch(model: Model, progress: (Long) -> Unit) {
         val target = fileFor(model) ?: return
         val part = File(target.parentFile, "${model.fileName}.part")
-        val url = RELEASE_URL + model.fileName
+        val url = WEIGHTS_URL + model.fileName
         val request = Request.Builder().url(url).build()
         Log.i(TAG, "Fetching $url")
         Http.client.newCall(request).execute().use { response ->

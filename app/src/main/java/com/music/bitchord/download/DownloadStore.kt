@@ -57,7 +57,10 @@ object DownloadStore {
     private const val TAG = "BitChord"
 
     /** The subfolder of Music that everything lands in. */
-    const val FOLDER = "BitChord"
+    const val FOLDER = "SomiMusic"
+
+    /** [FOLDER], and the one earlier versions saved to, whose files are still the listener's. */
+    val FOLDERS = listOf(FOLDER, "BitChord")
 
     private val relativePath = "${Environment.DIRECTORY_MUSIC}/$FOLDER"
 
@@ -269,7 +272,7 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             mediaStoreEntry(context, name)
         } else {
-            legacyFile(name).takeIf { it.exists() }?.let(Uri::fromFile)
+            FOLDERS.map { legacyFile(name, it) }.firstOrNull { it.exists() }?.let(Uri::fromFile)
         }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -277,9 +280,8 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.MediaColumns._ID),
-            "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND " +
-                "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
-            arrayOf(name, "%$FOLDER%"),
+            "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND $inFolders",
+            arrayOf(name) + inFoldersArgs(),
             null,
         )?.use { cursor ->
             if (!cursor.moveToFirst()) return@use null
@@ -440,11 +442,21 @@ internal fun nextAvailableName(name: String, taken: (String) -> Boolean): String
         return Pending(context, Uri.fromFile(target), name, part = part, target = target)
     }
 
+    /** A folder of ours in Music as a plain path, which is how it is reached below API 29. */
     @Suppress("DEPRECATION")
-    private fun legacyFile(name: String) = File(
-        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), FOLDER),
-        name,
-    )
+    fun legacyFolder(folder: String = FOLDER) =
+        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), folder)
+
+    private fun legacyFile(name: String, folder: String = FOLDER) = File(legacyFolder(folder), name)
+
+    /** Selects what the media store holds in any of [FOLDERS]; [inFoldersArgs] are its arguments. */
+    val inFolders: String = FOLDERS.joinToString(" OR ", "(", ")") { "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }
+
+    fun inFoldersArgs(): Array<String> = Array(FOLDERS.size) { "${Environment.DIRECTORY_MUSIC}/${FOLDERS[it]}%" }
+
+    /** Whether a saved file sits in Music, where other apps see it, rather than in this app's own storage. */
+    fun isInMusic(uri: String?): Boolean =
+        uri != null && (uri.startsWith("content://media/") || "/${Environment.DIRECTORY_MUSIC}/$FOLDER/" in uri)
 
     /**
      * The volume a download is about to be written to.

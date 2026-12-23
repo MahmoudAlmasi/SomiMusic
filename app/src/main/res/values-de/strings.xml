@@ -59,7 +59,7 @@
     <string name="studio_save_settings">Einstellungen speichern</string>
     <string name="playback_channel_name">Wird wiedergegeben</string>
     <string name="download_channel_name">Downloads</string>
-    <string name="download_channel_description">Songs, die in deinem Musikordner gespeichert werden</string>
+    <string name="download_channel_description">Songs, die auf diesem Gerät gespeichert werden</string>
     <string name="download_notification_title">Wird heruntergeladen</string>
     <string name="download_notification_starting">Wird gestartet</string>
     <string name="download_notification_queued">%1$s · %2$d weitere in Warteschlange</string>
@@ -377,7 +377,7 @@
     <string name="downloads_finished">Downloads · fertig</string>
     <string name="downloading_progress">Wird heruntergeladen · %1$d%%</string>
     <string name="starting">Wird gestartet</string>
-    <string name="saved_to_bitchord_folder">In Music/BitChord gespeichert</string>
+    <string name="saved_to_folder">In %1$s gespeichert</string>
     <string name="nothing_downloading">Nichts wird heruntergeladen</string>
     <string name="nothing_to_explore">Gerade nichts zu entdecken</string>
     <string name="no_youtube_music_results">Keine Ergebnisse von YouTube Music</string>
@@ -1402,6 +1402,7 @@
     <string name="replay_period_lifetime">Gesamt</string>
     <string name="access_gate_title">Bei SomiMusic anmelden</string>
     <string name="access_gate_description">Verwende den Benutzernamen und das Passwort, die du erhalten hast.</string>
+    <string name="based_on_bitchord">Basiert auf BitChord von Kushagra Singh</string>
     <string name="access_checking">Dein Zugang wird geprüft…</string>
     <string name="access_username">Benutzername</string>
     <string name="access_password">Passwort</string>

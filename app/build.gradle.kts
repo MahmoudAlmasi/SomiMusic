@@ -84,10 +84,10 @@ android {
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
 
-    // Automix's models stay in src/main/assets (the desktop build and the
-    // release that hosts them read them from there) but are not packaged: the
-    // app downloads them on first use, see AutomixModels. The rest is AGP's
-    // default pattern, which setting this replaces.
+    // Automix's models stay in src/main/assets (the desktop build reads them
+    // from there) but are not packaged: the app downloads them from this
+    // repository on first use, see AutomixModels. The rest is AGP's default
+    // pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
         localeFilters += listOf("en", "de")

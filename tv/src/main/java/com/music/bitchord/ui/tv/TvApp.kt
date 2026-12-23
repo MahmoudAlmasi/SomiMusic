@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -569,15 +571,15 @@ private fun TvTopBar(
             .fillMaxWidth()
             .padding(top = 18.dp, start = 38.dp, end = 38.dp),
     ) {
-        // The mark only, as the phone's Home heading shows it.
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
+        // The portrait only, as the phone's Home heading shows it.
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_portrait),
             contentDescription = "SomiMusic",
-            tint = TvGlass.TextPrimary,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .height(21.dp)
-                .aspectRatio(730f / 484f),
+                .size(30.dp)
+                .clip(CircleShape),
         )
         if (signedIn) {
             TvAvatarButton(
@@ -667,23 +669,15 @@ private fun TvAvatarButton(
     }
 }
 
-/** The SomiMusic mark, for the few places that show the app itself. */
+/** The SomiMusic icon, for the few places that show the app itself. */
 @Composable
 fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 96.dp) {
-    Box(
+    Image(
+        painter = painterResource(R.drawable.ic_launcher_portrait),
+        contentDescription = "SomiMusic",
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFFFF5468), Color(0xFFE3173A))),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = "SomiMusic",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.52f),
-        )
-    }
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f)),
+    )
 }
