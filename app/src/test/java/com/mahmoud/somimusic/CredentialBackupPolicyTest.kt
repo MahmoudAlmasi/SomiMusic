@@ -12,10 +12,11 @@ class CredentialBackupPolicyTest {
 
     /** Every credential or Keystore-bound store, and the party identity. */
     private val excluded = listOf(
-        "somimusic_tester.xml",
-        "somimusic_tester_secure.xml",
-        "somimusic_addon_auth.xml",
-        "somimusic_addon_auth_secure.xml",
+        "somimusic_auth.xml",
+        "somimusic_auth_plain.xml",
+        "somimusic_sources.xml",
+        "somimusic_sources_plain.xml",
+        "somimusic_drive_backup.xml",
         "somimusic_listen_together.xml",
         "somimusic_party_secret.xml",
         "somimusic_party_secret_plain.xml",
@@ -26,7 +27,7 @@ class CredentialBackupPolicyTest {
     )
 
     @Test
-    fun `addon token and tester credentials are excluded from backups`() {
+    fun `credentials are excluded from backups`() {
         val backup = rules("backup_rules.xml")
         excluded.forEach { name ->
             assertTrue("$name missing from backup_rules", backup.contains("path=\"$name\""))
@@ -34,9 +35,9 @@ class CredentialBackupPolicyTest {
     }
 
     @Test
-    fun `legacy and current extraction rules exclude addon credentials`() {
+    fun `credentials are excluded from cloud backups and transfers to a new phone`() {
         val extraction = rules("data_extraction_rules.xml")
-        // Once for cloud backups and once for a transfer to a new phone.
+        // Once for each of the two.
         excluded.forEach { name ->
             assertEquals("$name in data_extraction_rules", 2, extraction.split("path=\"$name\"").size - 1)
         }
