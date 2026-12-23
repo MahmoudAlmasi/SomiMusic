@@ -27,12 +27,13 @@ for attempt in $(seq 1 30); do
   sleep 3
   adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || true
   window=$(adb shell cat /sdcard/window.xml 2> /dev/null || true)
-  if [[ $window == *'Sign in to SomiMusic'* ]]; then
+  if [[ $window == *'Use the username and password you were given.'* ]]; then
     echo "The R8 build opens with its sign-in after $((attempt * 3)) seconds."
     break
   fi
   if [ "$attempt" = 30 ]; then
     adb exec-out screencap -p > "$results/r8-build.png"
+    adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION" | tail -n 40 || true
     echo "::error::The R8 build did not get as far as its sign-in."
     exit 1
   fi
