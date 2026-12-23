@@ -42,7 +42,7 @@ import com.mahmoud.somimusic.data.backup.DriveAuth
 import com.mahmoud.somimusic.data.backup.DriveBackup
 import com.mahmoud.somimusic.data.backup.RemoteDevice
 import com.mahmoud.somimusic.data.backup.ReplaySync
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -309,7 +309,7 @@ fun DriveBackupScreen(
                 subtitle = stringResource(R.string.drive_over_cellular_subtitle),
                 enabled = ready,
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = settings.overCellular,
                         onCheckedChange = DriveBackup::setOverCellular,
                         enabled = ready,

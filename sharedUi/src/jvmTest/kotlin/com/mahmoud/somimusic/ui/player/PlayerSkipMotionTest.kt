@@ -7,10 +7,10 @@ import org.junit.Test
 /** Source-only regressions; not executed while builds are prohibited. */
 class PlayerSkipMotionTest {
     @Test
-    fun `survivor crosses the middle without stopping and restarting`() {
-        val before = playerSkipPose(0.35f).survivorTravel
-        val middle = playerSkipPose(0.36f).survivorTravel
-        val after = playerSkipPose(0.37f).survivorTravel
+    fun `travel crosses the middle without stopping and restarting`() {
+        val before = playerSkipPose(0.35f).travel
+        val middle = playerSkipPose(0.36f).travel
+        val after = playerSkipPose(0.37f).travel
         val incoming = middle - before
         val outgoing = after - middle
 
@@ -27,7 +27,7 @@ class PlayerSkipMotionTest {
         assertTrue(early.frontScale > 0.85f)
         assertTrue(early.frontAlpha > 0.98f)
         assertTrue(early.frontScale * early.frontScale * early.frontAlpha > 0.75f)
-        assertTrue(early.survivorTravel > 0f)
+        assertTrue(early.travel > 0f)
         val middle = playerSkipPose(0.175f)
         assertEquals(0.5f, middle.frontScale, 0.000001f)
         assertEquals(0.84375f, middle.frontAlpha, 0.000001f)
@@ -52,7 +52,7 @@ class PlayerSkipMotionTest {
                 assertTrue(scaleDrop >= 0f && scaleDrop < stepLimit)
                 if (frame == 1) assertTrue(scaleDrop < firstLimit)
                 assertTrue(pose.frontAlpha in 0f..previous.frontAlpha)
-                assertTrue(pose.survivorTravel in previous.survivorTravel..1f)
+                assertTrue(pose.travel in previous.travel..1f)
                 assertTrue(pose.newScale in previous.newScale..1f)
                 assertTrue(pose.newAlpha in previous.newAlpha..1f)
                 previous = pose
@@ -62,7 +62,7 @@ class PlayerSkipMotionTest {
     }
 
     @Test
-    fun `front finishes gently after the old cutoff without retiming the conveyor`() {
+    fun `front finishes gently after the old cutoff without retiming the rest`() {
         val oldCutoff = playerSkipPose(180f / 600f)
         assertTrue(oldCutoff.frontScale > 0f)
         assertTrue(oldCutoff.frontAlpha > 0f)
@@ -72,32 +72,32 @@ class PlayerSkipMotionTest {
         assertEquals(0f, playerSkipPose(210f / 600f).frontScale, 0f)
         assertEquals(0f, playerSkipPose(210f / 600f).frontAlpha, 0f)
         assertEquals(0f, playerSkipPose(168f / 600f).newScale, 0f)
-        assertEquals(1f, playerSkipPose(540f / 600f).survivorTravel, 0f)
+        assertEquals(1f, playerSkipPose(540f / 600f).travel, 0f)
         assertEquals(1f, playerSkipPose(540f / 600f).newScale, 0f)
         assertEquals(playerSkipPose(540f / 600f), playerSkipPose(600f / 600f))
     }
 
     @Test
-    fun `replacement starts invisible and stays tiny during the single-arrow pose`() {
+    fun `replacement starts invisible and stays tiny during the moment without an arrow`() {
         val onset = playerSkipPose(0.28f)
         assertEquals(0f, onset.newScale, 0f)
         assertEquals(0f, onset.newAlpha, 0f)
         val single = playerSkipPose(0.36f)
         assertEquals(0f, single.frontScale, 0f)
         assertEquals(0f, single.frontAlpha, 0f)
-        assertTrue(single.survivorTravel in 0.45f..0.55f)
+        assertTrue(single.travel in 0.45f..0.55f)
         assertTrue(single.newScale > 0f && single.newScale < 0.05f)
         assertTrue(single.newAlpha > 0f && single.newAlpha < 0.05f)
     }
 
     @Test
-    fun `replacement grows while survivor continues advancing`() {
+    fun `replacement grows while the travel continues advancing`() {
         val middle = playerSkipPose(0.50f)
         val late = playerSkipPose(0.67f)
         assertTrue(middle.newScale > 0f && middle.newScale < late.newScale)
         assertTrue(middle.newAlpha > 0f && middle.newAlpha < late.newAlpha)
-        assertTrue(middle.survivorTravel < late.survivorTravel)
-        assertTrue(late.survivorTravel < 1f)
+        assertTrue(middle.travel < late.travel)
+        assertTrue(late.travel < 1f)
     }
 
     @Test
@@ -106,12 +106,12 @@ class PlayerSkipMotionTest {
         val end = playerSkipPose(1f)
         assertEquals(1f, start.frontScale, 0f)
         assertEquals(1f, start.frontAlpha, 0f)
-        assertEquals(0f, start.survivorTravel, 0f)
+        assertEquals(0f, start.travel, 0f)
         assertEquals(0f, start.newScale, 0f)
         assertEquals(0f, start.newAlpha, 0f)
         assertEquals(0f, end.frontScale, 0f)
         assertEquals(0f, end.frontAlpha, 0f)
-        assertEquals(1f, end.survivorTravel, 0f)
+        assertEquals(1f, end.travel, 0f)
         assertEquals(1f, end.newScale, 0f)
         assertEquals(1f, end.newAlpha, 0f)
         assertEquals(end, playerSkipPose(0.90f))
@@ -126,7 +126,7 @@ class PlayerSkipMotionTest {
             val pose = playerSkipPose(step / 1000f)
             assertTrue(pose.frontScale in 0f..previous.frontScale)
             assertTrue(pose.frontAlpha in 0f..previous.frontAlpha)
-            assertTrue(pose.survivorTravel in previous.survivorTravel..1f)
+            assertTrue(pose.travel in previous.travel..1f)
             assertTrue(pose.newScale in previous.newScale..1f)
             assertTrue(pose.newAlpha in previous.newAlpha..1f)
             previous = pose
@@ -134,12 +134,12 @@ class PlayerSkipMotionTest {
     }
 
     @Test
-    fun `survivor gives front space before continuing its uninterrupted journey`() {
-        val early = playerSkipPose(0.15f).survivorTravel
-        val middle = playerSkipPose(0.50f).survivorTravel
+    fun `the bar gives the arrow space before continuing its uninterrupted journey`() {
+        val early = playerSkipPose(0.15f).travel
+        val middle = playerSkipPose(0.50f).travel
         assertTrue(early > 0f && early < 0.20f)
         assertTrue(middle > 0.65f && middle < 0.75f)
-        assertEquals(1f, playerSkipPose(0.90f).survivorTravel, 0f)
+        assertEquals(1f, playerSkipPose(0.90f).travel, 0f)
     }
 
     @Test

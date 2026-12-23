@@ -25,7 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,7 +114,7 @@ fun EqualizerScreen(
                 icon = AppIcons.Tune,
                 title = stringResource(R.string.equalizer),
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = enabled,
                         onCheckedChange = {
                             haptics.play(if (it) Haptic.ToggleOn else Haptic.ToggleOff)

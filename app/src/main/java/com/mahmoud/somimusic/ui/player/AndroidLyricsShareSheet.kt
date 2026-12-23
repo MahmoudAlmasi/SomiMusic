@@ -42,7 +42,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.data.settings.AppSettings
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -309,7 +309,7 @@ internal fun AndroidLyricsShareSheet(
                     modifier = Modifier.weight(1f),
                 )
                 // The row is the toggle; the switch only shows its state.
-                IosSwitch(checked = showLogo, onCheckedChange = null)
+                SomiSwitch(checked = showLogo, onCheckedChange = null)
             }
 
             if (failed) {

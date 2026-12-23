@@ -40,19 +40,23 @@ import com.mahmoud.somimusic.ui.rememberIsForeground
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import kotlin.math.sin
+import kotlin.math.PI
 
 /**
- * Tuned to the requested conveyor choreography, not published Apple constants.
  * Progress is elapsed time / 600ms on an isolated tap; only a retarget changes
- * its speed. All geometry comes from the existing drawable, never a new triangle.
+ * its speed. All geometry comes from the drawable, never a new triangle.
  */
 private object SkipMotion {
     const val DurationMs = 600
     // Give FRONT 210ms: gentler initial acceleration and smaller adjacent-frame
-    // changes at every refresh rate, without retiming SURVIVOR or NEW.
+    // changes at every refresh rate, without retiming the bar or NEW.
     const val FrontGone = 0.35f
     const val Settled = 0.90f
     const val NewOnset = 0.28f
+    // On the drawable's grid of 960: how far the arrow runs, and the bar gives.
+    const val ArrowRun = 110f
+    const val BarGive = 52f
     const val CircleDiameter = 1.7f
     const val CircleAlpha = 0.08f
     // A broad, uniform translucent disc; soften only the outer 8% of its radius.
@@ -136,12 +140,12 @@ fun rememberPlayerSkipMotion(active: Boolean, reduceMotion: Boolean): PlayerSkip
 internal data class SkipPose(
     val frontScale: Float,
     val frontAlpha: Float,
-    val survivorTravel: Float,
+    val travel: Float,
     val newScale: Float,
     val newAlpha: Float,
 )
 
-/** Pure, non-overshooting conveyor pose; endpoint contours are the original slots. */
+/** Pure, non-overshooting pose; both ends of it are the drawable as it is at rest. */
 internal fun playerSkipPose(progress: Float): SkipPose {
     val p = progress.coerceIn(0f, 1f)
     val contraction = (p / SkipMotion.FrontGone).coerceIn(0f, 1f)
@@ -169,9 +173,10 @@ private fun skipTravel(progress: Float): Float {
 }
 
 /**
- * Use the original painter at rest, including the final 10% of each cycle.
- * During motion, split its actual contours, not clipped halves of the painter:
- * the current rounded arrowheads' bounding boxes overlap slightly.
+ * The arrow runs into the bar and is gone, the bar gives a little and comes
+ * back, and the next arrow has grown in behind.
+ *
+ * The original painter is used at rest, including the final 10% of each cycle.
  */
 @Composable
 fun PlayerSkipGlyph(
@@ -197,7 +202,7 @@ fun PlayerSkipGlyph(
     val nodes = (vector.root[0] as VectorPath).pathData
     // Built once per drawable and kept across recompositions. A drawWithCache
     // block would be rebuilt every time this recomposes (its lambda is new).
-    val arrows = remember(nodes) { SkipArrows(nodes) }
+    val shapes = remember(nodes) { SkipShapes(nodes) }
     Icon(
         painter = painterResource(resource),
         contentDescription = contentDescription,
@@ -208,25 +213,24 @@ fun PlayerSkipGlyph(
                 drawContent()
             } else {
                 val pose = playerSkipPose(p)
+                val forward = if (previous) -1f else 1f
                 // Nothing here allocates or rebuilds a Path: every frame is three
                 // draws of two cached paths under canvas transforms.
                 scale(size.width / vector.viewportWidth, size.height / vector.viewportHeight,
                     pivot = Offset.Zero) {
                     if (pose.frontAlpha > 0f && pose.frontScale > 0f) {
-                        scale(pose.frontScale, pivot = arrows.frontCenter) {
-                            drawPath(arrows.front, tint, alpha = pose.frontAlpha)
+                        translate(left = forward * SkipMotion.ArrowRun * pose.travel) {
+                            scale(pose.frontScale, pivot = shapes.tip) {
+                                drawPath(shapes.arrow, tint, alpha = pose.frontAlpha)
+                            }
                         }
                     }
-                    // The two arrowheads are the same contour 419.25 (next) /
-                    // -415.95 (previous) viewport units apart, within 0.1 of
-                    // 960 units: far below a pixel, so the trailing one is
-                    // translated rather than re-interpolated node by node.
-                    translate(arrows.shiftX * pose.survivorTravel, arrows.shiftY * pose.survivorTravel) {
-                        drawPath(arrows.back, tint)
+                    translate(left = forward * SkipMotion.BarGive * sin(PI.toFloat() * pose.travel)) {
+                        drawPath(shapes.bar, tint)
                     }
                     if (pose.newAlpha > 0f && pose.newScale > 0f) {
-                        scale(pose.newScale, pivot = arrows.backCenter) {
-                            drawPath(arrows.back, tint, alpha = pose.newAlpha)
+                        scale(pose.newScale, pivot = shapes.base) {
+                            drawPath(shapes.arrow, tint, alpha = pose.newAlpha)
                         }
                     }
                 }
@@ -235,23 +239,23 @@ fun PlayerSkipGlyph(
     )
 }
 
-/** The drawable's two arrowhead contours, split once at its last MoveTo. */
-private class SkipArrows(nodes: List<PathNode>) {
-    val back: Path
-    val front: Path
-    val backCenter: Offset
-    val frontCenter: Offset
-    val shiftX: Float
-    val shiftY: Float
+/** The drawable's two contours, split at its last MoveTo: the arrow and the bar it points at. */
+private class SkipShapes(nodes: List<PathNode>) {
+    val arrow: Path
+    val bar: Path
+
+    /** The arrow's end nearer to the bar, and the one away from it. */
+    val tip: Offset
+    val base: Offset
 
     init {
         val split = nodes.indexOfLast { it is PathNode.MoveTo }
-        back = nodes.subList(0, split).toPath()
-        front = nodes.subList(split, nodes.size).toPath()
-        backCenter = back.getBounds().center
-        frontCenter = front.getBounds().center
-        shiftX = frontCenter.x - backCenter.x
-        shiftY = frontCenter.y - backCenter.y
+        arrow = nodes.subList(0, split).toPath()
+        bar = nodes.subList(split, nodes.size).toPath()
+        val bounds = arrow.getBounds()
+        val pointsRight = bar.getBounds().left > bounds.center.x
+        tip = if (pointsRight) bounds.centerRight else bounds.centerLeft
+        base = if (pointsRight) bounds.centerLeft else bounds.centerRight
     }
 }
 
@@ -321,7 +325,7 @@ internal fun Modifier.playerPressCircle(
                 opacity.animateTo(0f, tween(SkipMotion.CircleOutMs))
             }
         } else {
-            // Cancelled presses never request a conveyor cycle or playback.
+            // Cancelled presses never request a cycle or playback.
             opacity.animateTo(0f, tween(SkipMotion.CircleOutMs))
         }
     }

@@ -9,9 +9,7 @@
 
 package com.mahmoud.somimusic.ui.components
 
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -30,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,14 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.ui.components.floatingtabbar.FloatingTabBar
@@ -60,14 +54,15 @@ import com.mahmoud.somimusic.ui.components.floatingtabbar.FloatingTabBarScrollCo
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
 import com.mahmoud.somimusic.playback.MusicOnlyPlayback
-import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.PlayerDock
 import com.mahmoud.somimusic.ui.player.rememberPlayerSkipMotion
-import com.mahmoud.somimusic.ui.player.PlayerPlayPauseGlyph
 import com.mahmoud.somimusic.ui.player.rememberPlayerPlayPauseMotion
 import com.mahmoud.somimusic.ui.player.AndroidMusicVideo
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * The liquid glass navigation bar: the iOS 26 shape where the now playing
@@ -338,7 +333,6 @@ private fun GlassNowPlaying(
         fontSize = ACCESSORY_ARTIST_SIZE,
     )
     val glyphSlot = if (isInline) 32.dp else 40.dp
-    val glyphSize = if (isInline) 24.dp else EXPANDED_GLYPH_SIZE
 
     Box(
         // Inline, the accessory is stretched to the row's height by the tab bar
@@ -441,54 +435,37 @@ private fun GlassNowPlaying(
                     color = secondary,
                 )
             }
-            if (isLoading) {
-                Box(Modifier.size(glyphSlot), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        color = contentColor,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(if (isInline) 18.dp else 20.dp),
-                    )
-                }
-            } else {
-                IconButton(
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                MiniPlayLens(
+                    isPlaying = isPlaying,
+                    isLoading = isLoading,
+                    motion = playPauseMotion,
+                    size = glyphSlot,
                     onClick = {
                         haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
-                        playPauseMotion.onTap()
                         onPlayPause()
                     },
-                    modifier = Modifier.size(glyphSlot),
-                ) {
-                    PlayerPlayPauseGlyph(
-                        motion = playPauseMotion,
-                        play = AppIcons.Play,
-                        pause = AppIcons.Pause,
-                        playPainter = rememberVectorPainter(AppIcons.Play),
-                        pausePainter = rememberVectorPainter(AppIcons.Pause),
-                        contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = contentColor,
-                        modifier = Modifier.size(glyphSize),
-                    )
-                }
-            }
-            // Dropped inline: the collapsed row is sharing its width with the
-            // tab pill and the Search circle, and the title is what has to
-            // survive that, not a second transport button.
-            if (!isInline) {
-                // Glyph centres 44dp apart, as Apple's are.
-                Spacer(Modifier.width(4.dp))
-                IconButton(
-                    onClick = {
-                        haptics.play(Haptic.SkipNext)
-                        nextMotion.onTap()
-                        onNext()
-                    },
-                    enabled = !controlsLocked,
-                    modifier = Modifier.size(glyphSlot),
-                ) {
-                    MiniPlayerNextGlyph(
-                        motion = nextMotion,
-                        tint = contentColor.copy(alpha = if (controlsLocked) 0.3f else 1f),
-                    )
+                )
+                // Dropped inline: the collapsed row is sharing its width with the
+                // tab pill and the Search circle, and the title is what has to
+                // survive that, not a second transport button.
+                if (!isInline) {
+                    // Glyph centres 44dp apart, as Apple's are.
+                    Spacer(Modifier.width(4.dp))
+                    IconButton(
+                        onClick = {
+                            haptics.play(Haptic.SkipNext)
+                            nextMotion.onTap()
+                            onNext()
+                        },
+                        enabled = !controlsLocked,
+                        modifier = Modifier.size(glyphSlot),
+                    ) {
+                        MiniPlayerNextGlyph(
+                            motion = nextMotion,
+                            tint = contentColor.copy(alpha = if (controlsLocked) 0.3f else 1f),
+                        )
+                    }
                 }
             }
         }
@@ -515,5 +492,3 @@ private val ACCESSORY_ARTIST_SIZE = 12.sp
 private val ACCESSORY_ART_SIZE = 30.4.dp
 private val ACCESSORY_ART_CORNER = 5.7.dp
 
-/** The expanded play glyph: its triangle about Apple's 15pt tall. */
-private val EXPANDED_GLYPH_SIZE = 29.dp

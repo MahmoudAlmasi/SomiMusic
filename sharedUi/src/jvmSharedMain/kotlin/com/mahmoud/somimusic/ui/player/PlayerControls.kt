@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.animation.AnimatedVisibility
 
-import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -136,6 +135,13 @@ import com.mahmoud.somimusic.playback.AutoMixVisualPhase
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import com.mahmoud.somimusic.ui.theme.lensColor
+import com.mahmoud.somimusic.ui.theme.OnAmber
+import com.mahmoud.somimusic.ui.theme.LensShape
+import com.mahmoud.somimusic.ui.theme.LENS_CENTER
+import com.mahmoud.somimusic.ui.theme.Amber
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 
 /**
  * How long the shuffle glyph ignores further taps after one lands.
@@ -238,67 +244,70 @@ internal fun PlayerScrubber(
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     // One clock for the bar and the "Mixing" label, so they breathe on the same beat.
     val mixPulse = rememberMixPulse({ mixBlend.value }, enabled = !reduceAnimation)
-    Column(Modifier.fillMaxWidth()) {
-        val ink = sliderInk()
-        ThinSlider(
-            value = shown,
-            onValueChange = onScrub,
-            onValueChangeFinished = onScrubFinished,
-            loading = loading,
-            mixing = mixing,
-            mixPulse = mixPulse,
-            transitionWindow = transitionWindow,
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
-            markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                // The slider's touch target extends well past the drawn bar,
-                // so pull the labels back up under it.
-                .offset(y = -SCRUBBER_LABEL_LIFT),
-        ) {
-            // Dodged like the bottom row's glyphs — see [SCRUBBER_LABELS_DODGED].
-            val chrome = LocalPlayerChrome.current
-            val dodged = chrome && SCRUBBER_LABELS_DODGED
-            val timeColor = if (dodged) brightRowInk() else chromeWhite(0.55f)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (dodged) Modifier.brightRowChrome(true) else Modifier.additiveChrome(chrome)),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = formatTime((shown * durationMs).toLong()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = timeColor,
-                )
-                Text(
-                    text = if (showTotalDuration && totalDuration != null) {
-                        formatTime(totalDuration)
-                    } else {
-                        "-" + formatTime(durationMs - (shown * durationMs).toLong())
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = timeColor,
-                )
-            }
-            // Pinned to the box's own centre rather than squeezed into the gap
-            // between the two timestamps: that gap's width changes by a digit's
-            // worth every time a minute rolls over. Cross-faded with "Mixing"
-            // for as long as a blend holds the bar.
+    // Time runs from left to right on it, whichever way the language is written.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(Modifier.fillMaxWidth()) {
+            val ink = sliderInk()
+            ThinSlider(
+                value = shown,
+                onValueChange = onScrub,
+                onValueChangeFinished = onScrubFinished,
+                loading = loading,
+                mixing = mixing,
+                mixPulse = mixPulse,
+                transitionWindow = transitionWindow,
+                vibrant = ink != null,
+                activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
+                inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+                markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
+            )
             Box(
                 modifier = Modifier
-                    .matchParentSize()
-                    .graphicsLayer { alpha = 1f - mixPulse.cover },
+                    .fillMaxWidth()
+                    // The slider's touch target extends well past the drawn bar,
+                    // so pull the labels back up under it.
+                    .offset(y = -SCRUBBER_LABEL_LIFT),
             ) {
-                centerLabel()
-            }
-            val mixingShown by remember { derivedStateOf { mixPulse.cover > 0f } }
-            if (mixingShown) {
-                MixingLabel(mixPulse, Modifier.align(Alignment.Center))
+                // Dodged like the bottom row's glyphs — see [SCRUBBER_LABELS_DODGED].
+                val chrome = LocalPlayerChrome.current
+                val dodged = chrome && SCRUBBER_LABELS_DODGED
+                val timeColor = if (dodged) brightRowInk() else chromeWhite(0.55f)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (dodged) Modifier.brightRowChrome(true) else Modifier.additiveChrome(chrome)),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = formatTime((shown * durationMs).toLong()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = timeColor,
+                    )
+                    Text(
+                        text = if (showTotalDuration && totalDuration != null) {
+                            formatTime(totalDuration)
+                        } else {
+                            "-" + formatTime(durationMs - (shown * durationMs).toLong())
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = timeColor,
+                    )
+                }
+                // Pinned to the box's own centre rather than squeezed into the gap
+                // between the two timestamps: that gap's width changes by a digit's
+                // worth every time a minute rolls over. Cross-faded with "Mixing"
+                // for as long as a blend holds the bar.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = 1f - mixPulse.cover },
+                ) {
+                    centerLabel()
+                }
+                val mixingShown by remember { derivedStateOf { mixPulse.cover > 0f } }
+                if (mixingShown) {
+                    MixingLabel(mixPulse, Modifier.align(Alignment.Center))
+                }
             }
         }
     }
@@ -633,10 +642,13 @@ private const val GLASS_SLAB_ALPHA = 0.38f
 private const val GLASS_FLAT_ALPHA = 0.72f
 
 /**
- * Previous, play/pause, next.
+ * Previous, play/pause and next, with shuffle and repeat at either end.
+ *
+ * Left to right in every language: the arrows say which way the tape runs, and
+ * so do the bars above and below them.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
- * 100dp play target is a third of the window's height on its own.
+ * play button is a third of the window's height on its own.
  */
 @Composable
 internal fun TransportRow(
@@ -650,78 +662,179 @@ internal fun TransportRow(
      */
     previousEnabled: Boolean,
     nextEnabled: Boolean,
+    shuffleEnabled: Boolean,
+    repeatMode: Int,
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
     compact: Boolean = false,
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
-    val playTouch = if (compact) 76.dp else 92.dp
-    val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
-    val playVector = vectorResource(Res.drawable.ic_player_play)
-    val pauseVector = vectorResource(Res.drawable.ic_player_pause)
-    val playPauseMotion = rememberExpandedPlayPauseMotion(
-        isPlaying = isPlaying,
-        active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
-        reduceMotion = reduceAnimation,
-    )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
-        // the three buttons spread a little further apart from each other.
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TransportGlyph(
-            icon = Res.drawable.ic_player_previous,
-            contentDescription = stringResource(Res.string.widget_previous),
-            size = skipSize,
-            touchSize = PLAYER_SKIP_TOUCH_SIZE,
-            heightScale = PLAYER_SKIP_HEIGHT_SCALE,
-            onClick = onPrevious,
-            enabled = previousEnabled,
-            haptic = Haptic.SkipPrevious,
-            skipMotion = previousMotion,
-            skipPrevious = true,
-        )
-        if (isLoading) {
-            // Same footprint as the play/pause target — a smaller box here
-            // would shunt everything below it on every load.
-            Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    strokeWidth = 3.dp,
-                    modifier = Modifier.size(if (compact) 30.dp else 38.dp),
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val small = compact || maxWidth < TRANSPORT_FULL_WIDTH
+            val skipSize = if (small) 34.dp else 40.dp
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TransportMode(
+                    icon = AppIcons.Shuffle,
+                    label = stringResource(Res.string.queue_shuffle),
+                    state = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
+                    active = shuffleEnabled,
+                    haptic = if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
+                    onClick = onToggleShuffle,
+                )
+                TransportSkip(
+                    previous = true,
+                    motion = previousMotion,
+                    size = skipSize,
+                    enabled = previousEnabled,
+                    onClick = onPrevious,
+                )
+                PlayLens(
+                    isPlaying = isPlaying,
+                    isLoading = isLoading,
+                    size = if (small) 68.dp else 88.dp,
+                    active = animationsActive,
+                    reduceMotion = reduceAnimation,
+                    onClick = onPlayPause,
+                )
+                TransportSkip(
+                    previous = false,
+                    motion = nextMotion,
+                    size = skipSize,
+                    enabled = nextEnabled,
+                    onClick = onNext,
+                )
+                TransportMode(
+                    icon = if (repeatMode == RepeatModes.ONE) AppIcons.RepeatOne else AppIcons.Repeat,
+                    label = stringResource(Res.string.queue_repeat),
+                    state = stringResource(
+                        when (repeatMode) {
+                            RepeatModes.ONE -> Res.string.repeat_one
+                            RepeatModes.ALL -> Res.string.repeat_all
+                            else -> Res.string.repeat_off
+                        },
+                    ),
+                    active = repeatMode != RepeatModes.OFF,
+                    haptic = when (repeatMode) {
+                        RepeatModes.OFF -> Haptic.ToggleOn
+                        RepeatModes.ONE -> Haptic.ToggleOff
+                        else -> Haptic.Select
+                    },
+                    onClick = onCycleRepeat,
                 )
             }
-        } else {
-            TransportGlyph(
-                icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
-                contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                size = playSize,
-                touchSize = playTouch,
-                onClick = onPlayPause,
-                haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
-                playPauseMotion = playPauseMotion,
-            )
         }
-        TransportGlyph(
-            icon = Res.drawable.ic_player_next,
-            contentDescription = stringResource(Res.string.widget_next),
-            size = skipSize,
-            touchSize = PLAYER_SKIP_TOUCH_SIZE,
-            heightScale = PLAYER_SKIP_HEIGHT_SCALE,
-            onClick = onNext,
-            enabled = nextEnabled,
-            haptic = Haptic.SkipNext,
-            skipMotion = nextMotion,
-        )
     }
 }
+
+/** The play button: [LensShape], lit while the music plays. */
+@Composable
+private fun PlayLens(
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    size: Dp,
+    active: Boolean,
+    reduceMotion: Boolean,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val interactionSource = remember { MutableInteractionSource() }
+    val playVector = vectorResource(Res.drawable.ic_player_play)
+    val pauseVector = vectorResource(Res.drawable.ic_player_pause)
+    val motion = rememberExpandedPlayPauseMotion(
+        isPlaying = isPlaying,
+        active = active && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
+        reduceMotion = reduceMotion,
+    )
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && !reduceMotion) 0.93f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "lensPress",
+    )
+    val color by lensColor(playing = isPlaying)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .clip(LensShape)
+            .background(color)
+            .clickable(interactionSource = interactionSource, indication = null, enabled = !isLoading) {
+                haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val inner = Modifier.offset(y = size * -LENS_CENTER)
+        if (isLoading) {
+            CircularProgressIndicator(color = OnAmber, strokeWidth = 3.dp, modifier = inner.size(size * 0.36f))
+        } else {
+            ExpandedPlayPauseGlyph(
+                motion = motion,
+                playPainter = painterResource(Res.drawable.ic_player_play),
+                pausePainter = painterResource(Res.drawable.ic_player_pause),
+                contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                tint = OnAmber,
+                modifier = inner.size(size * 0.68f),
+            )
+        }
+    }
+}
+
+/** Shuffle or repeat: amber, with a dot under it for whoever can't tell by the colour, while it is on. */
+@Composable
+private fun TransportMode(
+    icon: ImageVector,
+    label: String,
+    state: String,
+    active: Boolean,
+    haptic: Haptic,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val tint by animateColorAsState(
+        targetValue = if (active) Amber else chromeWhite(0.72f),
+        animationSpec = tween(200),
+        label = "transportMode",
+    )
+    val dot by animateFloatAsState(targetValue = if (active) 1f else 0f, label = "transportModeDot")
+    Box(
+        modifier = Modifier
+            .size(TRANSPORT_MODE_SIZE)
+            .clip(CircleShape)
+            .clickable(role = Role.Switch) {
+                haptics.play(haptic)
+                onClick()
+            }
+            .semantics {
+                contentDescription = label
+                stateDescription = state
+            }
+            .drawBehind {
+                drawCircle(tint, radius = 2.dp.toPx() * dot, center = Offset(size.width / 2f, size.height - 5.dp.toPx()))
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(23.dp))
+    }
+}
+
+/** Below this the transport's five buttons would touch at their full size. */
+private val TRANSPORT_FULL_WIDTH = 304.dp
+private val TRANSPORT_MODE_SIZE = 44.dp
 
 /** ThinSlider's fixed touch target at the volume bar's size: 10dp + 22dp. */
 internal val VOLUME_ROW_HEIGHT = 32.dp
@@ -738,36 +851,38 @@ internal fun VolumeRow(
     onValueChangeFinished: () -> Unit,
 ) {
     val chrome = LocalPlayerChrome.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            AppIcons.VolumeDown,
-            contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
-        )
-        Spacer(Modifier.width(10.dp))
-        val ink = sliderInk()
-        ThinSlider(
-            value = value(),
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            idleHeight = 6.dp,
-            activeHeight = 10.dp,
-            modifier = Modifier.weight(1f),
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
-        )
-        Spacer(Modifier.width(10.dp))
-        Icon(
-            AppIcons.VolumeUp,
-            contentDescription = null,
-            tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
-            modifier = Modifier.size(20.dp).brightRowChrome(chrome),
-        )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                AppIcons.VolumeDown,
+                contentDescription = null,
+                tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
+                modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            )
+            Spacer(Modifier.width(10.dp))
+            val ink = sliderInk()
+            ThinSlider(
+                value = value(),
+                onValueChange = onValueChange,
+                onValueChangeFinished = onValueChangeFinished,
+                idleHeight = 6.dp,
+                activeHeight = 10.dp,
+                modifier = Modifier.weight(1f),
+                vibrant = ink != null,
+                activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
+                inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+            )
+            Spacer(Modifier.width(10.dp))
+            Icon(
+                AppIcons.VolumeUp,
+                contentDescription = null,
+                tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
+                modifier = Modifier.size(20.dp).brightRowChrome(chrome),
+            )
+        }
     }
 }
 
@@ -776,10 +891,7 @@ internal fun VolumeRow(
 internal fun PlayerActionRow(
     lyricsOpen: Boolean,
     queueOpen: Boolean,
-    repeatMode: Int,
-    shuffleEnabled: Boolean,
     autoplayEnabled: Boolean,
-    queueRepeatBadgePresence: State<Float>,
     queueAutoplayBadgePresence: State<Float>,
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
@@ -831,34 +943,21 @@ internal fun PlayerActionRow(
                 onParty = onListenTogether,
                 onOpenMembers = onOpenListenTogetherMembers,
             )
-            val (badgeIcon, badgeStatus) = when {
-                repeatMode == RepeatModes.ONE -> AppIcons.RepeatOne to Res.string.repeat_one
-                shuffleEnabled -> AppIcons.Shuffle to Res.string.shuffle_on
-                repeatMode == RepeatModes.ALL -> AppIcons.Repeat to Res.string.repeat_all
-                else -> null to null
-            }
-            // AutoPlay takes the opposite corner, so it shows beside whichever
-            // of shuffle and repeat is up rather than competing for one spot.
-            val anyBadge = badgeIcon != null || autoplayEnabled
             // Keep the glyphs' shared artwork blend, but lay the press disc
             // behind that layer so its translucency isn't dodged with the ink.
-            val blendInParent = anyBadge && LocalPlayerChrome.current
-            val status = listOfNotNull(
-                badgeStatus?.let { stringResource(it) },
-                if (autoplayEnabled) stringResource(Res.string.autoplay_on) else null,
-            ).joinToString(", ").takeIf { it.isNotEmpty() && !queueOpen }
+            val blendInParent = autoplayEnabled && LocalPlayerChrome.current
+            val status = stringResource(Res.string.autoplay_on).takeIf { autoplayEnabled && !queueOpen }
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) }
-                    .then(if (badgeIcon != null) Modifier.queueRepeatDisc(queueRepeatBadgePresence) else Modifier)
-                    .then(if (autoplayEnabled) Modifier.queueRepeatDisc(queueAutoplayBadgePresence, bottom = true) else Modifier)
+                    .then(if (autoplayEnabled) Modifier.queueBadgeDisc(queueAutoplayBadgePresence) else Modifier)
                     .then(
                         when {
                             blendInParent && queueOpen && !BOTTOM_ROW_BRIGHT -> Modifier.additiveChrome(true)
                             blendInParent -> Modifier.brightRowChrome(blendInParent)
                             // Even in plain mode, the cut-out must erase only queue ink.
-                            anyBadge -> Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                            autoplayEnabled -> Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             else -> Modifier
                         },
                     ),
@@ -873,106 +972,71 @@ internal fun PlayerActionRow(
                     statusDescription = status,
                     blendInParent = blendInParent,
                 )
-                if (badgeIcon != null) {
+                if (autoplayEnabled) {
                     // Draw above the selected cut-out, not into it. This overlay
                     // measures only after the unchanged button fixes the size.
-                    QueueRepeatBadge(badgeIcon, queueRepeatBadgePresence, blendInParent, Modifier.matchParentSize())
-                }
-                if (autoplayEnabled) {
-                    QueueRepeatBadge(
-                        AppIcons.Infinity,
-                        queueAutoplayBadgePresence,
-                        blendInParent,
-                        Modifier.matchParentSize(),
-                        bottom = true,
-                    )
+                    QueueAutoplayBadge(queueAutoplayBadgePresence, blendInParent, Modifier.matchParentSize())
                 }
             }
         }
     }
 }
 
-@Composable
-internal fun rememberQueueRepeatBadgePresence(queueOpen: Boolean, repeatMode: Int, shuffleEnabled: Boolean): State<Float> {
-    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val showBadge = !queueOpen && (shuffleEnabled || repeatMode == RepeatModes.ALL || repeatMode == RepeatModes.ONE)
-    return rememberQueueBadgePresence(showBadge, "queueRepeatBadge")
-}
-
 /** The AutoPlay mark in the queue glyph's lower corner, while AutoPlay is on. */
 @Composable
-internal fun rememberQueueAutoplayBadgePresence(queueOpen: Boolean, autoplayEnabled: Boolean): State<Float> =
-    rememberQueueBadgePresence(!queueOpen && autoplayEnabled, "queueAutoplayBadge")
-
-@Composable
-private fun rememberQueueBadgePresence(showBadge: Boolean, label: String): State<Float> {
+internal fun rememberQueueAutoplayBadgePresence(queueOpen: Boolean, autoplayEnabled: Boolean): State<Float> {
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     // Follow selection rather than deck visibility. Keep the animation above the
     // deck so it can be in flight when the deck reappears on Back from the queue.
-    val target = if (showBadge) 1f else 0f
+    val target = if (!queueOpen && autoplayEnabled) 1f else 0f
     if (reduceAnimation) return rememberUpdatedState(target)
     return animateFloatAsState(
         targetValue = target,
         animationSpec = tween(180, easing = FastOutSlowInEasing),
-        label = label,
+        label = "queueAutoplayBadge",
     )
 }
 
 @Composable
-private fun QueueRepeatBadge(
-    icon: ImageVector,
-    presence: State<Float>,
-    chrome: Boolean,
-    modifier: Modifier,
-    /** In the glyph's lower corner rather than its upper one. */
-    bottom: Boolean = false,
-) {
+private fun QueueAutoplayBadge(presence: State<Float>, chrome: Boolean, modifier: Modifier) {
     val ink = if (chrome) brightRowInk() else chromeWhite(0.95f)
     Box(
         // Knock the overlapping list stroke out before adding the badge ink.
-        modifier = modifier.queueRepeatDisc(presence, cutout = true, bottom = bottom)
-            .absolutePadding(
-                top = if (bottom) 0.dp else QueueRepeatBadgeInset,
-                bottom = if (bottom) QueueRepeatBadgeInset else 0.dp,
-                right = QueueRepeatBadgeInset,
-            ),
-        contentAlignment = if (bottom) AbsoluteAlignment.BottomRight else AbsoluteAlignment.TopRight,
+        modifier = modifier.queueBadgeDisc(presence, cutout = true)
+            .absolutePadding(bottom = QueueBadgeInset, right = QueueBadgeInset),
+        contentAlignment = AbsoluteAlignment.BottomRight,
     ) {
         Box(
-            modifier = Modifier.size(QueueRepeatBadgeSize)
+            modifier = Modifier.size(QueueBadgeSize)
                 .graphicsLayer {
                     val shown = presence.value
                     alpha = shown
-                    val scale = queueRepeatBadgeScale(shown)
+                    val scale = queueBadgeScale(shown)
                     scaleX = scale
                     scaleY = scale
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(13.dp))
+            Icon(AppIcons.Infinity, contentDescription = null, tint = ink, modifier = Modifier.size(13.dp))
         }
     }
 }
 
-private val QueueRepeatBadgeInset = 4.dp
-private val QueueRepeatBadgeSize = 17.dp
-private fun queueRepeatBadgeScale(shown: Float) = 0.8f + 0.2f * shown
+private val QueueBadgeInset = 4.dp
+private val QueueBadgeSize = 17.dp
+private fun queueBadgeScale(shown: Float) = 0.8f + 0.2f * shown
 
-private fun Modifier.queueRepeatDisc(
-    presence: State<Float>,
-    cutout: Boolean = false,
-    bottom: Boolean = false,
-): Modifier = drawWithCache {
-    val radius = QueueRepeatBadgeSize.roundToPx() / 2f
-    val inset = QueueRepeatBadgeInset.roundToPx()
-    val center = Offset(size.width - inset - radius, if (bottom) size.height - inset - radius else inset + radius)
+private fun Modifier.queueBadgeDisc(presence: State<Float>, cutout: Boolean = false): Modifier = drawWithCache {
+    val radius = QueueBadgeSize.roundToPx() / 2f
+    val inset = QueueBadgeInset.roundToPx()
+    val center = Offset(size.width - inset - radius, size.height - inset - radius)
     val brush = if (cutout) playerPressCircleBrush(Color.Black, center, radius, alpha = 1f)
     else playerPressCircleBrush(Color.White, center, radius)
     val blendMode = if (cutout) BlendMode.DstOut else BlendMode.SrcOver
     onDrawBehind {
         val shown = presence.value
         if (shown > 0f) {
-            scale(queueRepeatBadgeScale(shown), pivot = center) {
+            scale(queueBadgeScale(shown), pivot = center) {
                 drawCircle(brush, radius, center, alpha = shown, blendMode = blendMode)
             }
         }
@@ -1313,103 +1377,50 @@ internal fun Modifier.glassRim(shape: Shape): Modifier = border(
  * glyphs like fast-forward and the queue list.
  */
 @Composable
-private fun TransportGlyph(
-    icon: DrawableResource,
-    contentDescription: String,
-    size: androidx.compose.ui.unit.Dp,
-    touchSize: androidx.compose.ui.unit.Dp = size,
+private fun TransportSkip(
+    previous: Boolean,
+    motion: PlayerSkipMotion,
+    size: Dp,
+    enabled: Boolean,
     onClick: () -> Unit,
-    enabled: Boolean = true,
-    haptic: Haptic = Haptic.Tap,
-    /** Vertical squash of the glyph alone; its width and touch box are untouched. */
-    heightScale: Float = 1f,
-    skipMotion: PlayerSkipMotion? = null,
-    skipPrevious: Boolean = false,
-    playPauseMotion: ExpandedPlayPauseMotion? = null,
 ) {
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     // Faded rather than hidden: the row keeps its shape at the ends of a queue.
-    val alpha by animateFloatAsState(
-        targetValue = if (enabled) 1f else 0.3f,
-        label = "transportAlpha",
-    )
+    val alpha by animateFloatAsState(targetValue = if (enabled) 1f else 0.3f, label = "transportAlpha")
+    val tint = Color.White.copy(alpha = alpha)
     Box(
         modifier = Modifier
-            .size(touchSize)
-            .then(
-                if (skipMotion != null) Modifier.playerSkipPressCircle(
-                    motion = skipMotion,
-                    interactionSource = interactionSource,
-                    enabled = enabled,
-                    tint = Color.White.copy(alpha = alpha),
-                    glyphSize = size,
-                    diameter = PLAYER_PRESS_CIRCLE_DIAMETER,
-                ) else if (playPauseMotion != null) Modifier.expandedPlayPausePressCircle(
-                    motion = playPauseMotion,
-                    interactionSource = interactionSource,
-                    tint = Color.White.copy(alpha = alpha),
-                    glyphSize = size,
-                    diameter = PLAYER_PRESS_CIRCLE_DIAMETER,
-                ) else Modifier,
-            )
-            .clickable(
+            .size(PLAYER_SKIP_TOUCH_SIZE)
+            .playerSkipPressCircle(
+                motion = motion,
                 interactionSource = interactionSource,
-                indication = null,
                 enabled = enabled,
-            ) {
-                haptics.play(haptic)
-                skipMotion?.onTap()
-                playPauseMotion?.onTap()
+                tint = tint,
+                glyphSize = size,
+                diameter = PLAYER_PRESS_CIRCLE_DIAMETER,
+            )
+            .clickable(interactionSource = interactionSource, indication = null, enabled = enabled) {
+                haptics.play(if (previous) Haptic.SkipPrevious else Haptic.SkipNext)
+                motion.onTap()
                 onClick()
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (skipMotion != null) {
-            PlayerSkipGlyph(
-                motion = skipMotion,
-                contentDescription = contentDescription,
-                tint = Color.White.copy(alpha = alpha),
-                modifier = Modifier
-                    .size(size)
-                    .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-                previous = skipPrevious,
-            )
-        } else if (playPauseMotion != null) {
-            ExpandedPlayPauseGlyph(
-                motion = playPauseMotion,
-                interactionSource = interactionSource,
-                playPainter = painterResource(Res.drawable.ic_player_play),
-                pausePainter = painterResource(Res.drawable.ic_player_pause),
-                contentDescription = contentDescription,
-                tint = Color.White.copy(alpha = alpha),
-                modifier = Modifier.size(size),
-            )
-        } else {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = contentDescription,
-                tint = Color.White.copy(alpha = alpha),
-                modifier = Modifier
-                    .size(size)
-                    .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-            )
-        }
+        PlayerSkipGlyph(
+            motion = motion,
+            contentDescription = stringResource(if (previous) Res.string.widget_previous else Res.string.widget_next),
+            tint = tint,
+            modifier = Modifier.size(size),
+            previous = previous,
+        )
     }
 }
 
-/** The skip glyphs' width, and their touch box, beside the larger play button. */
-private val PLAYER_SKIP_ICON_SIZE = 53.dp
-private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
+private val PLAYER_SKIP_TOUCH_SIZE = 52.dp
 
 /** Draw-only diameter shared by expanded playback controls; hit targets stay unchanged. */
 private val PLAYER_PRESS_CIRCLE_DIAMETER = 60.dp
-
-/**
- * The skip glyphs are drawn a little flatter than they are wide, so the pair
- * reads lower and longer next to the play button without losing any width.
- */
-private const val PLAYER_SKIP_HEIGHT_SCALE = 0.85f
 
 private val BOTTOM_ACTION_SIZE = 44.dp
 

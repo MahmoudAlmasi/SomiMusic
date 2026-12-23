@@ -29,7 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1058,7 +1058,7 @@ private fun SourceRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            IosSwitch(
+            SomiSwitch(
                 checked = config.enabled,
                 onCheckedChange = onToggle,
             )

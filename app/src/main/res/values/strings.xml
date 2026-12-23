@@ -1178,7 +1178,6 @@
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="access_gate_title">Sign in to SomiMusic</string>
     <string name="access_gate_description">Use the username and password you were given.</string>
-    <string name="based_on_somimusic">Based on BitChord by Kushagra Singh</string>
     <string name="access_checking">Checking your access…</string>
     <string name="access_username">Username</string>
     <string name="access_password">Password</string>
@@ -1195,6 +1194,26 @@
     <string name="access_try_again">Try again</string>
     <string name="access_show_password">Show password</string>
     <string name="access_hide_password">Hide password</string>
+    <string name="access_until">Access until %1$s</string>
+    <plurals name="access_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="access_sign_out_title">Sign out of SomiMusic?</string>
+    <string name="access_sign_out_message">The music stops, and SomiMusic stays closed until you sign in again. Your songs, playlists and settings stay on this device.</string>
+    <string name="about">About SomiMusic</string>
+    <string name="about_maker">Made by Mahmoud Almasi</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_website">Website</string>
+    <string name="about_source">Source code</string>
+    <string name="about_legal">© 2026 Mahmoud Almasi and, for the parts that come from BitChord, Kushagra Singh. SomiMusic is free software under the GNU General Public License, version 3: you may share and change it under the same license. It comes with no warranty.</string>
+    <string name="credits">Credits and licenses</string>
+    <string name="credits_origin">Where it started</string>
+    <string name="credits_sound">Sound</string>
+    <string name="credits_mixing">Automix and karaoke</string>
+    <string name="credits_look">Look and lyrics</string>
+    <string name="credits_connections">Sources and connections</string>
+    <string name="credits_license_texts">License texts</string>
     <string name="song_info">Song Info</string>
     <string name="song_info_album">Album</string>
     <string name="song_info_release_date">Release date</string>

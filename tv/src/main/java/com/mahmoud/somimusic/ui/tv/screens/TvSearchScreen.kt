@@ -16,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,6 +57,7 @@ import com.mahmoud.somimusic.ui.tv.components.TvTextField
 import com.mahmoud.somimusic.ui.tv.dialogs.TvSongMenu
 import com.mahmoud.somimusic.ui.tv.theme.TvDimensions
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 private val SearchFilters = listOf(
     SearchFilter.ALL,
@@ -152,7 +151,7 @@ fun TvSearchScreen(
                     value = query,
                     onValueChange = viewModel::onQueryChange,
                     placeholder = "Artists, Songs, Albums and More",
-                    leadingIcon = Icons.Rounded.Search,
+                    leadingIcon = AppIcons.Search,
                     imeAction = ImeAction.Search,
                     onImeAction = {
                         keyboard?.hide()
@@ -178,7 +177,7 @@ fun TvSearchScreen(
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         TvListRow(
                             title = suggestion,
-                            leadingIcon = Icons.Rounded.Search,
+                            leadingIcon = AppIcons.Search,
                             resting = androidx.compose.ui.graphics.Color.Transparent,
                             modifier = Modifier.widthIn(max = 576.dp),
                             onClick = {

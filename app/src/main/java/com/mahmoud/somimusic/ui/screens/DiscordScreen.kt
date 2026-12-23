@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -248,7 +248,7 @@ fun DiscordScreen(
                 subtitle = if (connected) null else stringResource(R.string.connect_account_first),
                 enabled = connected,
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = rpcEnabled && connected,
                         onCheckedChange = AppSettings::setDiscordRpcEnabled,
                         enabled = connected,
@@ -263,7 +263,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.lead_with_song_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = useDetails,
                         onCheckedChange = AppSettings::setDiscordUseDetails,
                         enabled = connected && rpcEnabled,
@@ -278,7 +278,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.discord_show_audio_quality_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = showAudioQuality,
                         onCheckedChange = AppSettings::setDiscordShowAudioQuality,
                         enabled = connected && rpcEnabled,
@@ -293,7 +293,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.customize_card_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    SomiSwitch(
                         checked = advancedMode,
                         onCheckedChange = AppSettings::setDiscordAdvancedMode,
                         enabled = connected && rpcEnabled,
@@ -338,7 +338,7 @@ fun DiscordScreen(
                             title = stringResource(R.string.first_button),
                             subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
                             trailing = {
-                                IosSwitch(
+                                SomiSwitch(
                                     checked = button1Visible,
                                     onCheckedChange = AppSettings::setDiscordButton1Visible,
                                 )
@@ -351,7 +351,7 @@ fun DiscordScreen(
                             title = stringResource(R.string.second_button),
                             subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
                             trailing = {
-                                IosSwitch(
+                                SomiSwitch(
                                     checked = button2Visible,
                                     onCheckedChange = AppSettings::setDiscordButton2Visible,
                                 )

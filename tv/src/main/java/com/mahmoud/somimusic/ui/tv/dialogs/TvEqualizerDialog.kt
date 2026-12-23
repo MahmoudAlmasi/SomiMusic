@@ -1,16 +1,9 @@
 package com.mahmoud.somimusic.ui.tv.dialogs
 
 import android.view.KeyEvent
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -28,19 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,11 +58,11 @@ import com.mahmoud.somimusic.ui.tv.theme.TvType
 import androidx.compose.foundation.layout.heightIn
 import com.mahmoud.somimusic.ui.tv.theme.AppleSpringPreset
 import com.mahmoud.somimusic.ui.theme.SomiType
-import com.mahmoud.somimusic.ui.tv.theme.TvThemeColors
 import com.mahmoud.somimusic.ui.tv.theme.appleSpring
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 private enum class EqTab(val label: String) {
     BANDS("Bands"),
@@ -191,7 +176,7 @@ fun TvEqualizerDialog(
                     }
                     TvListRow(
                         title = label,
-                        trailingIcon = if (selected) Icons.Default.Check else null,
+                        trailingIcon = if (selected) AppIcons.Check else null,
                         onClick = {
                             AppSettings.setEqualizerEnabled(preset != EqualizerPreset.FLAT)
                             AppSettings.setEqualizerPreset(preset)

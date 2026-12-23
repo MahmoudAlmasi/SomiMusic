@@ -14,8 +14,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,6 +47,7 @@ import com.mahmoud.somimusic.ui.tv.dialogs.TvSongMenu
 import com.mahmoud.somimusic.ui.tv.theme.TvDimensions
 import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 /** One entry in Library's sidebar. [key] survives the library reloading under it. */
 private sealed class LibraryCategory(val key: String, val title: String) {
@@ -121,7 +120,7 @@ fun TvLibraryScreen(
                 TvListRow(
                     title = "Downloaded",
                     resting = Color.Transparent,
-                    trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    trailingIcon = AppIcons.ChevronRight,
                     onClick = { onNavigateToDetail("local:downloads", "Downloaded", "", null, BrowseType.PLAYLIST) },
                 )
             }
@@ -129,7 +128,7 @@ fun TvLibraryScreen(
                 TvListRow(
                     title = "On This Device",
                     resting = Color.Transparent,
-                    trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    trailingIcon = AppIcons.ChevronRight,
                     onClick = { onNavigateToDetail("local:all", "On This Device", "", null, BrowseType.PLAYLIST) },
                 )
             }

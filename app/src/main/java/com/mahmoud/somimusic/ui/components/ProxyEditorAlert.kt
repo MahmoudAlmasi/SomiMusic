@@ -445,7 +445,7 @@ private fun ProxyToggleRow(
             )
         }
         Spacer(Modifier.width(12.dp))
-        IosSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        SomiSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

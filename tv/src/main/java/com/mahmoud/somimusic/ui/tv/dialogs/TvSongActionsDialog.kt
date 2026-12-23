@@ -10,23 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,12 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import com.mahmoud.somimusic.data.LikeState
@@ -61,12 +42,10 @@ import com.mahmoud.somimusic.ui.tv.components.TvArtwork
 import com.mahmoud.somimusic.ui.tv.components.TvDialog
 import com.mahmoud.somimusic.ui.tv.components.TvDialogButton
 import com.mahmoud.somimusic.ui.tv.components.TvListRow
-import com.mahmoud.somimusic.ui.tv.components.TvSongRow
 import com.mahmoud.somimusic.ui.tv.components.TvTextField
 import com.mahmoud.somimusic.ui.tv.components.tvInitialFocus
-import com.mahmoud.somimusic.ui.tv.theme.TvGlass
-import com.mahmoud.somimusic.ui.tv.theme.TvType
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 /**
  * A song's actions from anywhere outside the player: works out whether it's
@@ -154,7 +133,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = "Play Next",
-                    trailingIcon = Icons.AutoMirrored.Rounded.QueueMusic,
+                    trailingIcon = AppIcons.PlayNext,
                     modifier = Modifier.tvInitialFocus(),
                     onClick = {
                         mediaController?.let { it.addMediaItem(it.currentMediaItemIndex + 1, song.toMediaItem()) }
@@ -165,7 +144,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = "Play Last",
-                    trailingIcon = Icons.Rounded.PlaylistPlay,
+                    trailingIcon = AppIcons.PlayLast,
                     onClick = {
                         mediaController?.addMediaItem(song.toMediaItem())
                         onDismiss()
@@ -175,7 +154,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = "Start Station",
-                    trailingIcon = Icons.Rounded.Radio,
+                    trailingIcon = AppIcons.Radio,
                     onClick = {
                         val controller = mediaController
                         if (controller != null) scope.launch { controller.startStation(song) }
@@ -186,7 +165,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = if (isLiked) "Unlove" else "Love",
-                    trailingIcon = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    trailingIcon = if (isLiked) AppIcons.HeartFill else AppIcons.Heart,
                     onClick = {
                         onToggleLike()
                         onDismiss()
@@ -196,7 +175,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = "Add to Playlist…",
-                    trailingIcon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                    trailingIcon = AppIcons.AddToPlaylist,
                     onClick = { sheet = SongSheet.Playlist },
                 )
             }
@@ -204,7 +183,7 @@ fun TvSongActionMenuDialog(
                 item {
                     TvListRow(
                         title = "Go to Album",
-                        trailingIcon = Icons.Rounded.Album,
+                        trailingIcon = AppIcons.Album,
                         onClick = {
                             onDismiss()
                             onOpenAlbum(song.albumId.orEmpty())
@@ -216,7 +195,7 @@ fun TvSongActionMenuDialog(
                 item {
                     TvListRow(
                         title = "Go to Artist",
-                        trailingIcon = Icons.Rounded.Person,
+                        trailingIcon = AppIcons.Person,
                         onClick = {
                             onDismiss()
                             onOpenArtist(song.artistId.orEmpty())
@@ -227,7 +206,7 @@ fun TvSongActionMenuDialog(
             item {
                 TvListRow(
                     title = "Equalizer",
-                    trailingIcon = Icons.Rounded.Equalizer,
+                    trailingIcon = AppIcons.Tune,
                     onClick = { sheet = SongSheet.Equalizer },
                 )
             }
@@ -235,7 +214,7 @@ fun TvSongActionMenuDialog(
                 TvListRow(
                     title = "Sleep Timer",
                     value = if (sleepDeadline != null || sleepAfterTrack) "On" else "Off",
-                    trailingIcon = Icons.Rounded.Timer,
+                    trailingIcon = AppIcons.SleepTimer,
                     onClick = { sheet = SongSheet.Sleep },
                 )
             }
@@ -243,7 +222,7 @@ fun TvSongActionMenuDialog(
                 TvListRow(
                     title = "Stats for Nerds",
                     value = if (nerdStats) "On" else "Off",
-                    trailingIcon = Icons.Rounded.Info,
+                    trailingIcon = AppIcons.Info,
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
             }
@@ -328,7 +307,7 @@ fun TvAddToPlaylistDialog(
                 item {
                     TvListRow(
                         title = "New Playlist…",
-                        trailingIcon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                        trailingIcon = AppIcons.AddToPlaylist,
                         modifier = Modifier.tvInitialFocus(),
                         onClick = { creating = true },
                     )
@@ -381,7 +360,7 @@ fun TvSleepTimerDialog(onDismiss: () -> Unit) {
             }
             TvListRow(
                 title = "End of Current Song",
-                trailingIcon = if (afterTrack) Icons.Rounded.Check else null,
+                trailingIcon = if (afterTrack) AppIcons.Check else null,
                 onClick = {
                     SleepTimer.startAfterTrack()
                     onDismiss()

@@ -90,14 +90,17 @@ Instrumental music-notes-simple
 Key key
 Label tag
 Lan network
+Code code
 Language globe
 LibraryMusic music-notes
 Library vinyl-record
 LibraryFill vinyl-record:fill
+License scales
 Link link
 ListView list ~
 LocalOffer ticket
 Lock lock-simple
+LockOpen lock-simple-open
 Login sign-in ~
 Logout sign-out ~
 Lyrics quotes:fill
@@ -219,7 +222,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Every icon in the app but SomiMusic's own mark, from Phosphor Icons (MIT; see
- * licenses/). Made by tools/icons.py: change the list there rather than this file.
+ * assets/licenses). Made by tools/icons.py: change the list there rather than this file.
  */
 @Suppress("MaxLineLength")
 object AppIcons {

@@ -99,6 +99,9 @@ internal fun readAccessVerdict(httpStatus: Int, body: String): AccessVerdict {
     }
 }
 
+/** What an account looks like to its owner. */
+internal data class AccessAccount(val username: String, val expiresAt: Long)
+
 /** A sign-in the server accepted, with everything a later launch needs to judge it offline. */
 internal data class AccessSession(
     val username: String,

@@ -22,14 +22,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -87,6 +82,7 @@ import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import com.mahmoud.somimusic.ui.tv.theme.TvThemeColors
 import com.mahmoud.somimusic.ui.onboarding.AccessGateScreen
 import kotlinx.coroutines.delay
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 /** The tabs of the top bar. Now Playing is a tab too, but it opens the player rather than a page. */
 enum class TvDestination(val label: String) {
@@ -623,14 +619,14 @@ private fun TvTopBar(
                 onClick = onOpenNowPlaying,
             )
             TvTabIcon(
-                icon = Icons.Rounded.Search,
+                icon = AppIcons.Search,
                 contentDescription = "Search",
                 selected = destination == TvDestination.SEARCH,
                 onClick = { onSelect(TvDestination.SEARCH) },
                 modifier = downToContent.then(if (destination == TvDestination.SEARCH) Modifier.focusRequester(tabFocus) else Modifier),
             )
             TvTabIcon(
-                icon = Icons.Rounded.Settings,
+                icon = AppIcons.Settings,
                 contentDescription = "Settings",
                 selected = destination == TvDestination.SETTINGS,
                 onClick = { onSelect(TvDestination.SETTINGS) },
@@ -658,7 +654,7 @@ private fun TvAvatarButton(
     ) {
         if (imageUrl.isNullOrBlank()) {
             Icon(
-                imageVector = Icons.Rounded.Person,
+                imageVector = AppIcons.Person,
                 contentDescription = "Account",
                 tint = TvGlass.TextSecondary,
                 modifier = Modifier.size(18.dp),

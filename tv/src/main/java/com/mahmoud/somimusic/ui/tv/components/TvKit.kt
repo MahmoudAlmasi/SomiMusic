@@ -42,8 +42,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,6 +90,7 @@ import com.mahmoud.somimusic.ui.tv.theme.TvDimensions
 import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import com.mahmoud.somimusic.ui.tv.theme.TvType
 import kotlin.math.floor
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Focus
@@ -390,7 +389,7 @@ fun TvArtwork(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(10.dp),
     px: Int = 544,
-    glyph: ImageVector = Icons.Rounded.MusicNote,
+    glyph: ImageVector = AppIcons.MusicNote,
 ) {
     val model = remember(url, px) { url.artworkAt(px) ?: url }
     Box(
@@ -799,7 +798,7 @@ fun TvSongRow(
                 if (isCurrent) {
                     TvMiniEqualizer(
                         isPlaying = isPlaying,
-                        barColor = if (focused) TvGlass.OnPlatter else TvGlass.AppleRed,
+                        barColor = if (focused) TvGlass.OnPlatter else TvGlass.Lit,
                     )
                 } else if (number != null) {
                     Text(text = number.toString(), style = TvType.Callout, color = secondary)
@@ -810,7 +809,7 @@ fun TvSongRow(
             Text(
                 text = song.title,
                 style = TvType.Body.copy(fontSize = 13.sp),
-                color = if (isCurrent && !focused) TvGlass.AppleRed else primary,
+                color = if (isCurrent && !focused) TvGlass.Lit else primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -16,14 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.ColorScheme
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
-import com.mahmoud.somimusic.R
-import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.TvSettings
 import com.mahmoud.somimusic.ui.theme.SomiType
+import com.mahmoud.somimusic.ui.theme.Amber
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Immutable palette data class — one instance per theme variant
@@ -479,8 +477,8 @@ object TvGlass {
     val TextSecondary = Color.White.copy(alpha = 0.60f)
     val TextTertiary = Color.White.copy(alpha = 0.38f)
 
-    /** Apple Music red, kept for the few places that mean "music": playing, liked. */
-    val AppleRed = Color(0xFFFA2D48)
+    /** The few places that mean "music": playing, liked. */
+    val Lit = Amber
     val Destructive = Color(0xFFFF453A)
 }
 

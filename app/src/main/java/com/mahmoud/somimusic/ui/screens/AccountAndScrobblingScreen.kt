@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -109,7 +109,7 @@ fun AccountAndScrobblingScreen(
                     title = stringResource(R.string.youtube_premium_audio),
                     subtitle = stringResource(R.string.youtube_premium_audio_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = youtubePremiumAudio,
                             onCheckedChange = AppSettings::setYoutubePremiumAudio,
                         )
@@ -176,7 +176,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.enter_token_to_enable)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = listenBrainzEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && listenBrainzToken.isBlank()) {
@@ -196,7 +196,7 @@ fun AccountAndScrobblingScreen(
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = listenBrainzPrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setListenBrainzPrimaryArtistOnly,
                             )
@@ -214,7 +214,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.tap_to_sign_in)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = lastfmEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && lastfmSessionKey.isBlank()) {
@@ -244,7 +244,7 @@ fun AccountAndScrobblingScreen(
                         title = stringResource(R.string.scrobble_tracks),
                         subtitle = stringResource(R.string.scrobble_tracks_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = lastfmScrobbleEnabled,
                                 onCheckedChange = AppSettings::setLastfmScrobbleEnabled,
                             )
@@ -257,7 +257,7 @@ fun AccountAndScrobblingScreen(
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = lastfmPrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setLastfmPrimaryArtistOnly,
                             )
@@ -270,7 +270,7 @@ fun AccountAndScrobblingScreen(
                         title = stringResource(R.string.now_playing),
                         subtitle = stringResource(R.string.lastfm_now_playing_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = lastfmNowPlayingEnabled,
                                 onCheckedChange = AppSettings::setLastfmNowPlaying,
                             )
@@ -288,7 +288,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.resonance_enter_details)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = resonanceEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && !resonanceConfigured) {
@@ -314,7 +314,7 @@ fun AccountAndScrobblingScreen(
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = resonancePrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setResonancePrimaryArtistOnly,
                             )

@@ -61,6 +61,8 @@ import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 
 data class BottomTab(
     val label: String,
@@ -199,6 +201,8 @@ fun FloatingBottomBar(
     val haptics = rememberHaptics()
     val density = LocalDensity.current
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
+    // The tabs run the way the language does, and so do the indicator and the drag.
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
 
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
     val gapPx = with(density) { 6.dp.toPx() }
@@ -277,7 +281,7 @@ fun FloatingBottomBar(
                     .width(with(density) { tabWidthPx.toDp() })
                     .height(with(density) { rowSize.height.toDp() })
                     .graphicsLayer {
-                        translationX = animatedPillOffset
+                        translationX = animatedPillOffset * direction
                         // Around its own centre, so the indicator draws out
                         // both ways rather than growing a tail off one edge —
                         // a leading edge that ran ahead of the glyph it is
@@ -295,7 +299,7 @@ fun FloatingBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { rowSize = it }
-                .pointerInput(Unit) {
+                .pointerInput(direction) {
                     // Every drag measures from the tab selected when it starts.
                     // A stale index here measured them all from the tab the bar
                     // first opened on: a drag right of it still landed, while
@@ -323,7 +327,7 @@ fun FloatingBottomBar(
                         onHorizontalDrag = { _, delta ->
                             val step = currentTabStepPx
                             if (step <= 0f) return@detectHorizontalDragGestures
-                            totalDrag += delta
+                            totalDrag += delta * direction
                             val absoluteIndexFloat = (dragStartIndex + totalDrag / step)
                                 .coerceIn(0f, currentLastIndex.toFloat())
                             dragOffset = absoluteIndexFloat * step - currentSelectedIndex * step

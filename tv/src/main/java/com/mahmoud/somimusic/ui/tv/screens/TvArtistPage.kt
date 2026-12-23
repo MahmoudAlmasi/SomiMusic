@@ -21,10 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +56,6 @@ import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.ui.tv.components.ProvideTvComfortScrolling
 import com.mahmoud.somimusic.ui.tv.components.TvActivityIndicator
 import com.mahmoud.somimusic.ui.tv.components.TvArtwork
-import com.mahmoud.somimusic.ui.tv.components.TvButton
 import com.mahmoud.somimusic.ui.tv.components.TvChromeScrollEffect
 import com.mahmoud.somimusic.ui.tv.components.TvErrorState
 import com.mahmoud.somimusic.ui.tv.components.TvLockup
@@ -69,7 +64,6 @@ import com.mahmoud.somimusic.ui.tv.components.TvShelf
 import com.mahmoud.somimusic.ui.tv.components.TvShelfTitle
 import com.mahmoud.somimusic.ui.tv.components.TvSongRow
 import com.mahmoud.somimusic.ui.tv.components.tvClick
-import com.mahmoud.somimusic.ui.tv.components.tvInitialFocus
 import com.mahmoud.somimusic.ui.tv.components.tvLift
 import com.mahmoud.somimusic.ui.tv.components.tvPlatter
 import com.mahmoud.somimusic.ui.tv.theme.TvDimensions
@@ -333,7 +327,6 @@ private fun TvArtistHero(
                 canPlay = canPlay,
                 onPlay = onPlay,
                 onShuffle = onShuffle,
-                playColor = appleArt?.keyColor?.let { Color(it) },
                 subscribed = subscribed,
                 onToggleSubscription = onToggleSubscription,
                 onFocused = onActionsFocused,

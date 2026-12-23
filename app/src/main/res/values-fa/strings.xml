@@ -1372,7 +1372,6 @@
     <string name="saved_to_folder">در %1$s ذخیره شد</string>
     <string name="access_gate_title">ورود به سومی موزیک</string>
     <string name="access_gate_description">نام کاربری و رمز عبوری را که گرفته‌اید وارد کنید.</string>
-    <string name="based_on_somimusic">بر پایهٔ SomiMusic اثر Kushagra Singh</string>
     <string name="access_checking">در حال بررسی دسترسی شما…</string>
     <string name="access_username">نام کاربری</string>
     <string name="access_password">رمز عبور</string>
@@ -1389,4 +1388,24 @@
     <string name="access_try_again">تلاش دوباره</string>
     <string name="access_show_password">نمایش رمز عبور</string>
     <string name="access_hide_password">پنهان کردن رمز عبور</string>
+    <string name="access_until">دسترسی تا %1$s</string>
+    <plurals name="access_days_left">
+        <item quantity="one">%1$d روز مانده</item>
+        <item quantity="other">%1$d روز مانده</item>
+    </plurals>
+    <string name="access_sign_out_title">از سومی موزیک خارج می‌شوید؟</string>
+    <string name="access_sign_out_message">پخش قطع می‌شود و سومی موزیک تا ورود دوباره بسته می‌ماند. آهنگ‌ها، فهرست‌های پخش و تنظیمات شما روی همین دستگاه می‌مانند.</string>
+    <string name="about">دربارهٔ سومی موزیک</string>
+    <string name="about_maker">ساختهٔ محمود الماسی</string>
+    <string name="about_version">نسخهٔ %1$s</string>
+    <string name="about_website">وب‌سایت</string>
+    <string name="about_source">کد برنامه</string>
+    <string name="about_legal">© ۲۰۲۶ محمود الماسی و برای بخش‌هایی که از BitChord آمده‌اند، Kushagra Singh. سومی موزیک نرم‌افزاری آزاد با مجوز GNU GPL نسخهٔ ۳ است: می‌توانید آن را با همین مجوز پخش کنید و تغییر دهید. این برنامه هیچ ضمانتی ندارد.</string>
+    <string name="credits">سازندگان و مجوزها</string>
+    <string name="credits_origin">نقطهٔ شروع</string>
+    <string name="credits_sound">صدا</string>
+    <string name="credits_mixing">اتومیکس و کارائوکه</string>
+    <string name="credits_look">ظاهر و متن آهنگ</string>
+    <string name="credits_connections">منابع و اتصال‌ها</string>
+    <string name="credits_license_texts">متن مجوزها</string>
 </resources>

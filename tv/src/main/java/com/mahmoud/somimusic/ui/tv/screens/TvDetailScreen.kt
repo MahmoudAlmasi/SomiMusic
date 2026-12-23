@@ -346,7 +346,7 @@ private fun TvReleaseHeader(
                 Text(
                     text = subtitle,
                     style = TvType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.W600),
-                    color = TvGlass.AppleRed,
+                    color = TvGlass.Lit,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

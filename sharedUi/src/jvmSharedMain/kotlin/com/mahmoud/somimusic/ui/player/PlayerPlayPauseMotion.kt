@@ -265,8 +265,10 @@ private fun buildMorphContours(play: ImageVector, pause: ImageVector): List<Pair
     val cut = left + (right - left) * MorphGeometry.SplitFraction
     val pauseNodes = (pause.root[0] as VectorPath).pathData
     val split = pauseNodes.indexOfLast { it is PathNode.MoveTo }
+    // Left bar first, whichever of the two the icon draws first.
     val bars = listOf(sampleOutline(pauseNodes.subList(0, split).toPath()),
         sampleOutline(pauseNodes.subList(split, pauseNodes.size).toPath()))
+        .sortedBy { bar -> bar.minOf { it.x } }
     val result = ArrayList<Pair<FloatArray, FloatArray>>(2)
     for (side in 0..1) {
         val half = clipAtCut(triangle, cut, side == 0)

@@ -3,6 +3,7 @@ package com.mahmoud.somimusic.ui.navigation
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 import com.mahmoud.somimusic.data.model.HomeShelf
+import com.mahmoud.somimusic.ui.screens.License
 import com.mahmoud.somimusic.ui.screens.SettingsCategory
 import com.mahmoud.somimusic.ui.screens.SettingsChoiceKind
 
@@ -27,6 +28,11 @@ sealed interface AppRoute {
     data object Discord : AppRoute
     data object Spotify : AppRoute
     data object Downloads : AppRoute
+
+    /** Who made the app, which version it is, and what it stands on. */
+    data object About : AppRoute
+    data object Credits : AppRoute
+    data class LicenseText(val license: License) : AppRoute
 
     /** Settings → Backup and Restore → Google Drive backup. */
     data object DriveBackup : AppRoute

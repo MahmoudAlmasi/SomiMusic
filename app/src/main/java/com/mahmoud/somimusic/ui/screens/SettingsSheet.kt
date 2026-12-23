@@ -3,6 +3,7 @@ package com.mahmoud.somimusic.ui.screens
 import com.mahmoud.somimusic.BuildConfig
 import com.mahmoud.somimusic.download.DownloadStore
 import com.mahmoud.somimusic.ui.icons.AppIcons
+import com.mahmoud.somimusic.ui.icons.SomiMark
 import com.mahmoud.somimusic.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
@@ -16,7 +17,6 @@ import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -91,14 +91,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mahmoud.somimusic.AppIcon
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -158,6 +152,9 @@ fun SettingsScreen(
     onOpenReplay: () -> Unit,
     /** Opens [DriveBackupScreen], under Backup and Restore. */
     onDriveBackup: () -> Unit,
+    onAbout: () -> Unit,
+    /** Asks before it signs out of SomiMusic itself. */
+    onLeave: () -> Unit,
     onLyricsSources: () -> Unit,
     /** Opens the Home order and visibility editor. */
     onCustomizeHome: () -> Unit,
@@ -440,6 +437,8 @@ fun SettingsScreen(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
             )
 
+            if (!searching) AccessAccountCard(onLeave)
+
             SearchableSettingsGroup(search) {
                 val accountTitle = stringResource(R.string.account_integrations)
                 // What the row opens is the scrobbling screen, so the services it
@@ -560,7 +559,7 @@ fun SettingsScreen(
                             ),
                             enabled = dolbyAtmosSupported,
                             trailing = {
-                                IosSwitch(
+                                SomiSwitch(
                                     checked = dolbyAtmos && dolbyAtmosSupported,
                                     onCheckedChange = AppSettings::setDolbyAtmos,
                                     enabled = dolbyAtmosSupported,
@@ -754,7 +753,7 @@ fun SettingsScreen(
                         title = loudnessTitle,
                         subtitle = stringResource(R.string.loudness_normalization_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = loudnessNormalization,
                                 onCheckedChange = AppSettings::setLoudnessNormalization,
                             )
@@ -809,7 +808,7 @@ fun SettingsScreen(
                             if (smartFade) R.string.automix_enabled_subtitle else R.string.automix_disabled_subtitle,
                         ),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = smartFade,
                                 onCheckedChange = AppSettings::setSmartFadeEnabled,
                             )
@@ -856,7 +855,7 @@ fun SettingsScreen(
                     subtitle = stringResource(
                         if (karaokeUnsupported) R.string.karaoke_setting_unsupported else R.string.karaoke_setting_subtitle,
                     ),
-                    trailing = { IosSwitch(checked = karaokeFeature, onCheckedChange = setKaraoke) },
+                    trailing = { SomiSwitch(checked = karaokeFeature, onCheckedChange = setKaraoke) },
                     onClick = { setKaraoke(!karaokeFeature) },
                 )
             }
@@ -949,7 +948,7 @@ fun SettingsScreen(
                             stringResource(R.string.skip_silence_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = skipSilence,
                                 onCheckedChange = AppSettings::setSkipSilence,
                             )
@@ -965,7 +964,7 @@ fun SettingsScreen(
                     title = hapticFeedbackTitle,
                     subtitle = stringResource(R.string.haptic_feedback_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hapticFeedback,
                             onCheckedChange = AppSettings::setHapticFeedbackEnabled,
                         )
@@ -980,7 +979,7 @@ fun SettingsScreen(
                     title = sleepTimerFadeOutTitle,
                     subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = sleepTimerFadeOut,
                             onCheckedChange = AppSettings::setSleepTimerFadeOut,
                         )
@@ -995,7 +994,7 @@ fun SettingsScreen(
                     title = autoPlayOnBluetoothConnectionTitle,
                     subtitle = stringResource(R.string.auto_play_on_bluetooth_connection_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = autoPlayOnBluetoothConnection,
                             onCheckedChange = AppSettings::setAutoPlayOnBluetoothConnection,
                         )
@@ -1023,7 +1022,7 @@ fun SettingsScreen(
                             stringResource(R.string.spatial_audio_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = spatialAudio,
                                 onCheckedChange = AppSettings::setSpatialAudio,
                             )
@@ -1066,7 +1065,7 @@ fun SettingsScreen(
                     title = speedDialTitle,
                     subtitle = stringResource(R.string.speed_dial_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = homeSpeedDial,
                             onCheckedChange = AppSettings::setHomeSpeedDial,
                         )
@@ -1081,7 +1080,7 @@ fun SettingsScreen(
                     title = replaceVideosTitle,
                     subtitle = stringResource(R.string.prefer_music_only_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = preferMusicOnly,
                             onCheckedChange = AppSettings::setPreferMusicOnly,
                         )
@@ -1095,7 +1094,7 @@ fun SettingsScreen(
                     icon = AppIcons.VisibilityOff,
                     title = hideRecentsTitle,
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideRecents,
                             onCheckedChange = AppSettings::setHideRecents,
                         )
@@ -1110,7 +1109,7 @@ fun SettingsScreen(
                     title = hideHomeVideosTitle,
                     subtitle = stringResource(R.string.hide_home_videos_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideHomeVideos,
                             onCheckedChange = AppSettings::setHideHomeVideos,
                         )
@@ -1124,7 +1123,7 @@ fun SettingsScreen(
                     icon = AppIcons.AutoAwesome,
                     title = hideTopPicksTitle,
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideTopPicks,
                             onCheckedChange = AppSettings::setHideTopPicks,
                         )
@@ -1138,7 +1137,7 @@ fun SettingsScreen(
                     icon = AppIcons.Star,
                     title = hideHomeMoodsTitle,
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideHomeMoods,
                             onCheckedChange = AppSettings::setHideHomeMoods,
                         )
@@ -1152,7 +1151,7 @@ fun SettingsScreen(
                     icon = AppIcons.VisibilityOff,
                     title = hideHomeChipsTitle,
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideHomeChips,
                             onCheckedChange = AppSettings::setHideHomeChips,
                         )
@@ -1167,7 +1166,7 @@ fun SettingsScreen(
                     title = squareVideoThumbnailsTitle,
                     subtitle = stringResource(R.string.square_video_thumbnails_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = squareVideoThumbnails,
                             onCheckedChange = AppSettings::setSquareVideoThumbnails,
                         )
@@ -1205,7 +1204,7 @@ fun SettingsScreen(
                     title = reduceAnimationTitle,
                     subtitle = stringResource(R.string.reduce_animation_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = reduceAnimation,
                             onCheckedChange = AppSettings::setReduceAnimation,
                         )
@@ -1220,7 +1219,7 @@ fun SettingsScreen(
                     title = reduceDynamicBlurTitle,
                     subtitle = stringResource(R.string.reduce_dynamic_blur_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = reduceDynamicBlur,
                             onCheckedChange = AppSettings::setReduceDynamicBlur,
                         )
@@ -1235,7 +1234,7 @@ fun SettingsScreen(
                     title = disableBlendEffectsTitle,
                     subtitle = stringResource(R.string.disable_blend_effects_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = disableBlendEffects,
                             onCheckedChange = AppSettings::setDisableBlendEffects,
                         )
@@ -1257,7 +1256,7 @@ fun SettingsScreen(
                     ),
                     enabled = liquidGlassSupported,
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = liquidGlass,
                             onCheckedChange = AppSettings::setLiquidGlass,
                             enabled = liquidGlassSupported,
@@ -1300,7 +1299,7 @@ fun SettingsScreen(
                         title = fullScreenCoverArtTitle,
                         subtitle = stringResource(R.string.full_screen_cover_art_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = fullBleedArtwork,
                                 onCheckedChange = AppSettings::setFullBleedArtwork,
                             )
@@ -1332,7 +1331,7 @@ fun SettingsScreen(
                     title = fullScreenDetailCoverTitle,
                     subtitle = stringResource(R.string.full_screen_detail_cover_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = fullBleedDetailArtwork,
                             onCheckedChange = AppSettings::setFullBleedDetailArtwork,
                         )
@@ -1347,7 +1346,7 @@ fun SettingsScreen(
                     title = showTotalDurationTitle,
                     subtitle = stringResource(R.string.show_total_duration_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = showTotalDuration,
                             onCheckedChange = AppSettings::setShowTotalDuration,
                         )
@@ -1379,7 +1378,7 @@ fun SettingsScreen(
                     title = animatedCoverArtTitle,
                     subtitle = stringResource(R.string.animated_cover_art_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = animatedCanvas,
                             onCheckedChange = AppSettings::setAnimatedCanvas,
                         )
@@ -1394,7 +1393,7 @@ fun SettingsScreen(
                     title = disableArtistVideoTitle,
                     subtitle = stringResource(R.string.disable_artist_video_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = disableArtistVideo,
                             onCheckedChange = AppSettings::setDisableArtistVideo,
                         )
@@ -1446,7 +1445,7 @@ fun SettingsScreen(
                     title = artistSignaturesTitle,
                     subtitle = stringResource(R.string.artist_signatures_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = signatureApiEnabled,
                             onCheckedChange = AppSettings::setSignatureApiEnabled,
                         )
@@ -1495,7 +1494,7 @@ fun SettingsScreen(
                     title = hideLyricsTitle,
                     subtitle = stringResource(R.string.hide_lyrics_preview_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = lyricsHidden,
                             onCheckedChange = setLyricsHidden,
                         )
@@ -1514,7 +1513,7 @@ fun SettingsScreen(
                         title = lyricsBlurTitle,
                         subtitle = stringResource(R.string.blur_unfocused_lyrics_subtitle),
                         trailing = {
-                            IosSwitch(
+                            SomiSwitch(
                                 checked = lyricsBlur,
                                 onCheckedChange = AppSettings::setLyricsBlur,
                             )
@@ -1567,7 +1566,7 @@ fun SettingsScreen(
                         stringResource(R.string.high_performance_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = highPerformanceMode,
                             onCheckedChange = { enabled ->
                                 if (enabled) {
@@ -1639,7 +1638,7 @@ fun SettingsScreen(
                     title = filterNonMusicAudioTitle,
                     subtitle = stringResource(R.string.filter_non_music_audio_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = filterNonMusicAudio,
                             onCheckedChange = AppSettings::setFilterNonMusicAudio,
                         )
@@ -1663,7 +1662,7 @@ fun SettingsScreen(
                     title = showCacheFolderTitle,
                     subtitle = stringResource(R.string.show_cache_folder_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = showCacheFolder,
                             onCheckedChange = AppSettings::setShowCacheFolder,
                         )
@@ -1769,7 +1768,7 @@ fun SettingsScreen(
                         stringResource(R.string.replay_genres_disabled_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = replayGenres,
                             onCheckedChange = AppSettings::setReplayGenres,
                         )
@@ -1817,7 +1816,7 @@ fun SettingsScreen(
                         stringResource(R.string.swipe_adds_to_queue)
                     },
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = swipeToPlayNext,
                             onCheckedChange = AppSettings::setSwipeToPlayNext,
                         )
@@ -1832,7 +1831,7 @@ fun SettingsScreen(
                     title = dontRepeatSongsTitle,
                     subtitle = stringResource(R.string.dont_repeat_songs_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = dontRepeatSuggestions,
                             onCheckedChange = AppSettings::setDontRepeatSuggestions,
                         )
@@ -1847,7 +1846,7 @@ fun SettingsScreen(
                     title = stopMusicOnCloseTitle,
                     subtitle = stringResource(R.string.stop_music_on_close_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = stopOnTaskRemoved,
                             onCheckedChange = AppSettings::setStopOnTaskRemoved,
                         )
@@ -1862,7 +1861,7 @@ fun SettingsScreen(
                     title = hideVolumeBarTitle,
                     subtitle = stringResource(R.string.hide_volume_bar_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideVolumeBar,
                             onCheckedChange = AppSettings::setHideVolumeBar,
                         )
@@ -1877,7 +1876,7 @@ fun SettingsScreen(
                     title = hidePlayerHandleTitle,
                     subtitle = stringResource(R.string.hide_player_handle_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hidePlayerHandle,
                             onCheckedChange = AppSettings::setHidePlayerHandle,
                         )
@@ -1892,7 +1891,7 @@ fun SettingsScreen(
                     title = listenTogetherButtonTitle,
                     subtitle = stringResource(R.string.show_listen_together_button_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = listenTogetherButton,
                             onCheckedChange = AppSettings::setShowListenTogetherButton,
                         )
@@ -1907,7 +1906,7 @@ fun SettingsScreen(
                     title = keepScreenOnTitle,
                     subtitle = stringResource(R.string.keep_screen_on_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = keepScreenOn,
                             onCheckedChange = AppSettings::setKeepScreenOn,
                         )
@@ -1922,7 +1921,7 @@ fun SettingsScreen(
                     title = hideStatusBarTitle,
                     subtitle = stringResource(R.string.hide_status_bar_in_player_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideStatusBarInPlayer,
                             onCheckedChange = AppSettings::setHideStatusBarInPlayer,
                         )
@@ -1937,7 +1936,7 @@ fun SettingsScreen(
                     title = showQueueHistoryTitle,
                     subtitle = stringResource(R.string.show_queue_history_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = showQueueHistory,
                             onCheckedChange = AppSettings::setShowQueueHistory,
                         )
@@ -1952,7 +1951,7 @@ fun SettingsScreen(
                     title = hideSongStatusTitle,
                     subtitle = stringResource(R.string.hide_song_status_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = hideSongStatus,
                             onCheckedChange = AppSettings::setHideSongStatus,
                         )
@@ -1967,7 +1966,7 @@ fun SettingsScreen(
                     title = smartAlignmentTitle,
                     subtitle = stringResource(R.string.smart_version_alignment_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = smartVersionAlignment,
                             onCheckedChange = AppSettings::setSmartVersionAlignment,
                         )
@@ -1982,7 +1981,7 @@ fun SettingsScreen(
                     title = bestPartTitle,
                     subtitle = stringResource(R.string.show_best_part_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = bestPart,
                             onCheckedChange = AppSettings::setShowBestPart,
                         )
@@ -1997,7 +1996,7 @@ fun SettingsScreen(
                     title = showNerdStatsTitle,
                     subtitle = stringResource(R.string.show_nerd_stats_subtitle),
                     trailing = {
-                        IosSwitch(
+                        SomiSwitch(
                             checked = nerdStats,
                             onCheckedChange = AppSettings::setShowNerdStats,
                         )
@@ -2073,38 +2072,19 @@ fun SettingsScreen(
             MessageState(stringResource(R.string.settings_search_empty, searchQuery))
         }
 
-        // The version line is the page's colophon, not a setting: it belongs to
-        // the whole list, so it goes when the list is narrowed to a few rows.
-        if (section == null && searchQuery.isBlank()) {
-        val basedOn = stringResource(R.string.based_on_somimusic)
-        Text(
-            text = buildAnnotatedString {
-                append("SomiMusic $version  ")
-                val linkStyles = TextLinkStyles(
-                    style = SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                    ),
-                )
-                withLink(LinkAnnotation.Url("https://github.com/MahmoudAlmasi/SomiMusic", linkStyles)) {
-                    append("GitHub")
+        if (section == null) {
+            val aboutTitle = stringResource(R.string.about)
+            SearchableSettingsGroup(search) {
+                row(aboutTitle, "version", "licence", "license", "github", "open source", "author") {
+                    SettingsRow(
+                        icon = SomiMark,
+                        title = aboutTitle,
+                        subtitle = stringResource(R.string.about_version, version),
+                        onClick = onAbout,
+                    )
                 }
-                append("\n")
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/BitChord", linkStyles)) {
-                    append(basedOn)
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://github.com/MahmoudAlmasi/SomiMusic/blob/main/LICENSE", linkStyles)) {
-                    append("GPL-3.0")
-                }
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 8.dp),
-        )
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 
@@ -2713,7 +2693,7 @@ internal fun SettingsPageTitle(text: String) {
 }
 
 /**
- * One inset card of rows, with an uppercase header above and an optional
+ * One inset card of rows, with a header above and an optional
  * plain-language [footer] below. Rows are separated by [RowDivider].
  */
 @Composable
@@ -2726,8 +2706,8 @@ internal fun SettingsGroup(
 ) {
     if (header != null) {
         Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
+            text = header,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
                 start = GROUP_INSET + 4.dp,
@@ -2763,9 +2743,9 @@ internal fun SettingsGroup(
 }
 
 @Composable
-internal fun RowDivider() {
+internal fun RowDivider(start: Dp = TEXT_INSET) {
     HorizontalDivider(
-        modifier = Modifier.padding(start = TEXT_INSET),
+        modifier = Modifier.padding(start = start),
         thickness = 0.5.dp,
         color = MaterialTheme.colorScheme.outline,
     )
@@ -2956,7 +2936,7 @@ internal fun SettingsSubRow(
                 )
             }
         }
-        IosSwitch(
+        SomiSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
@@ -3074,7 +3054,7 @@ internal fun DestructiveRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.error,
         )
     }
 }

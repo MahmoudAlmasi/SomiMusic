@@ -19,7 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import com.mahmoud.somimusic.ui.components.IosSwitch
+import com.mahmoud.somimusic.ui.components.SomiSwitch
 import com.mahmoud.somimusic.ui.theme.stableStatusBarInsets
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -171,7 +171,7 @@ private fun SpotifyCanvasSettingToggle(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IosSwitch(
+        SomiSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,

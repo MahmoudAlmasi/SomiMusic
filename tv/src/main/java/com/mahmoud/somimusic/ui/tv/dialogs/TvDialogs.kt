@@ -5,14 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,17 +29,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.ManageAccounts
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,6 +97,7 @@ import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import com.mahmoud.somimusic.ui.tv.theme.TvType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -187,14 +171,14 @@ fun TvAccountDialog(
                 TvListRow(
                     title = "Sign In on This TV",
                     subtitle = "Use the remote to sign in to Google.",
-                    leadingIcon = Icons.Rounded.Tv,
+                    leadingIcon = AppIcons.Tv,
                     modifier = Modifier.tvInitialFocus(),
                     onClick = { mode = AccountDialogMode.SignInTv },
                 )
                 TvListRow(
                     title = "Sign In with Your Phone",
                     subtitle = "Scan a code with a phone on the same Wi-Fi.",
-                    leadingIcon = Icons.Rounded.PhoneAndroid,
+                    leadingIcon = AppIcons.Phone,
                     onClick = { mode = AccountDialogMode.SignInPhone },
                 )
             }
@@ -494,7 +478,7 @@ private fun TvProfileCard(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Rounded.Person,
+                    imageVector = AppIcons.Person,
                     contentDescription = null,
                     tint = if (focused) TvGlass.OnPlatterSecondary else TvGlass.TextSecondary,
                     modifier = Modifier.size(44.dp),
@@ -559,7 +543,7 @@ private fun TvProfileSettingsButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Rounded.Settings,
+            imageVector = AppIcons.Settings,
             contentDescription = "Account Settings",
             tint = if (focused) TvGlass.OnPlatter else TvGlass.TextPrimary,
             modifier = Modifier.size(18.dp),
@@ -688,7 +672,7 @@ private fun TvAccountSettingsDialog(
                         title = "App Lock (4-Digit PIN)",
                         subtitle = if (isLocked) "Profile lock is On" else "Profile lock is Off",
                         value = if (isLocked) "On" else "Off",
-                        leadingIcon = if (isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
+                        leadingIcon = if (isLocked) AppIcons.Lock else AppIcons.LockOpen,
                         onClick = {
                             pinError = null
                             pinMode = if (isLocked) PinMode.Remove else PinMode.Set
@@ -700,7 +684,7 @@ private fun TvAccountSettingsDialog(
                             title = "Sign Out",
                             subtitle = "Remove this account from TV",
                             destructive = true,
-                            leadingIcon = Icons.AutoMirrored.Rounded.Logout,
+                            leadingIcon = AppIcons.Logout,
                             onClick = {
                                 if (isLocked) {
                                     pinError = null
@@ -1242,7 +1226,7 @@ fun TvRefreshRateDialog(onDismiss: () -> Unit) {
                 TvListRow(
                     title = preference.label,
                     subtitle = preference.description,
-                    trailingIcon = if (preference == current) Icons.Rounded.Check else null,
+                    trailingIcon = if (preference == current) AppIcons.Check else null,
                     enabled = supported,
                     modifier = if (preference == current) Modifier.tvInitialFocus() else Modifier,
                     onClick = {
@@ -1266,7 +1250,7 @@ fun TvThemeDialog(onDismiss: () -> Unit) {
                 TvListRow(
                     title = theme.title,
                     subtitle = theme.description,
-                    trailingIcon = if (theme == current) Icons.Rounded.Check else null,
+                    trailingIcon = if (theme == current) AppIcons.Check else null,
                     modifier = if (theme == current) Modifier.tvInitialFocus() else Modifier,
                     onClick = {
                         TvSettings.setTvTheme(theme.id)
@@ -1306,7 +1290,7 @@ fun TvLyricsSourcesDialog(onDismiss: () -> Unit) {
                     title = source.label,
                     subtitle = source.detail,
                     value = "${index + 1}",
-                    leadingIcon = if (checked) Icons.Rounded.Check else null,
+                    leadingIcon = if (checked) AppIcons.Check else null,
                     modifier = Modifier
                         .tvInitialFocus(enabled = index == 0)
                         .onKeyEvent { event ->

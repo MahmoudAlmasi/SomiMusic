@@ -20,16 +20,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.mahmoud.somimusic.data.settings.AppFont
 
-/** The lenses of Somi's glasses. It marks what is on, playing or next, and nothing else. */
-val Amber = Color(0xFFFFA040)
-
 /*
  * Amber on the blue-black of her hair. The covers bring every other colour, so
  * the rest of the scheme keeps to one cool grey in five depths.
  */
 private val DarkColors = darkColorScheme(
     primary = Amber,
-    onPrimary = Color(0xFF1F1003),
+    onPrimary = OnAmber,
     primaryContainer = Color(0xFF3A2410),
     onPrimaryContainer = Color(0xFFFFD3A6),
     inversePrimary = Color(0xFFAD4B00),
@@ -41,7 +38,7 @@ private val DarkColors = darkColorScheme(
     onTertiary = Color(0xFF3A0F14),
     tertiaryContainer = Color(0xFF4A2226),
     onTertiaryContainer = Color(0xFFFFDADB),
-    background = Color(0xFF080A0E),
+    background = Ink,
     onBackground = Color(0xFFF4F6F8),
     surface = Color(0xFF10141A),
     onSurface = Color(0xFFF4F6F8),

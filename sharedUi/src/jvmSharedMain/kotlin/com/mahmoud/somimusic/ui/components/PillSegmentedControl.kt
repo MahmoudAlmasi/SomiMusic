@@ -155,7 +155,7 @@ fun PillSegmentedControl(
                                 val width = pillWidth.roundToInt().coerceAtLeast(0)
                                 val placeable = measurable.measure(Constraints.fixed(width, constraints.maxHeight))
                                 layout(constraints.maxWidth, constraints.maxHeight) {
-                                    placeable.place(pillStart.roundToInt(), 0)
+                                    placeable.placeRelative(pillStart.roundToInt(), 0)
                                 }
                             }
                             .clip(PillShape)
@@ -196,10 +196,10 @@ fun PillSegmentedControl(
     }
 }
 
-/** Placed [x] pixels along. */
+/** Placed [x] pixels along the way the text runs. */
 private fun Modifier.atX(x: Float): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
-    layout(placeable.width, placeable.height) { placeable.place(IntOffset(x.roundToInt(), 0)) }
+    layout(placeable.width, placeable.height) { placeable.placeRelative(IntOffset(x.roundToInt(), 0)) }
 }
 
 private val TrackShape = SquirclePillShape()

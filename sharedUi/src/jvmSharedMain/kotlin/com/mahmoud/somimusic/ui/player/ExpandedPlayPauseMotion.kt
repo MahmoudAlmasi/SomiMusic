@@ -1,22 +1,14 @@
 package com.mahmoud.somimusic.ui.player
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
@@ -25,15 +17,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import com.mahmoud.somimusic.ui.rememberIsForeground
-import kotlin.math.abs
 
 /**
- * Fits to consecutive frames of 60fps.design's Apple Music Play Pause Interaction,
- * not published Apple constants. The visible handoff shrinks and blurs the two
- * silhouettes; it does not expose a triangle split into two sharp polygons.
- * Keep the older shared morph unchanged for mini-player/navigation-bar callers.
+ * The visible handoff shrinks and blurs the two silhouettes; it does not expose a
+ * triangle split into two sharp polygons. The mini player's smaller glyph keeps
+ * the plainer morph of [PlayerPlayPauseMotion].
  */
 private object ExpandedPlayPauseSpec {
     const val Damping = 0.68f
@@ -42,10 +31,6 @@ private object ExpandedPlayPauseSpec {
     const val MinimumScale = 0.35f
     const val MaximumScale = 1.08f
     const val BlurFraction = 0.16f
-    const val PressScale = 0.90f
-    const val PressMs = 100
-    const val CircleHoldMs = 85
-    const val CircleRemaining = 0.20f
 }
 
 internal fun expandedSymbolScale(weight: Float): Float =
@@ -72,15 +57,12 @@ internal class ExpandedPlayPauseMotion(
     // Animatable resets its velocity when a keyed effect is cancelled. Retain
     // the last frame's velocity so rapid reversals continue instead of restarting.
     internal var carriedVelocity = 0f
-    internal var taps by mutableIntStateOf(0)
 
     internal fun target(): Float = if (playing.value) 1f else 0f
 
     internal fun animates(): Boolean = visible.value && wasVisible && !reduceMotion.value
 
     internal fun shownPhase(): Float = if (animates()) phase.value else target()
-
-    fun onTap() { taps++ }
 }
 
 @Composable
@@ -130,27 +112,14 @@ internal fun rememberExpandedPlayPauseMotion(
 @Composable
 internal fun ExpandedPlayPauseGlyph(
     motion: ExpandedPlayPauseMotion,
-    interactionSource: MutableInteractionSource,
     playPainter: Painter,
     pausePainter: Painter,
     contentDescription: String,
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
-    val pressed by interactionSource.collectIsPressedAsState()
-    val pressScale = animateFloatAsState(
-        targetValue = if (pressed && motion.animates()) ExpandedPlayPauseSpec.PressScale else 1f,
-        animationSpec = tween(ExpandedPlayPauseSpec.PressMs, easing = LinearOutSlowInEasing),
-        label = "expandedPlayPausePress",
-    )
     Box(
-        modifier = modifier
-            .semantics { this.contentDescription = contentDescription }
-            .graphicsLayer {
-                val scale = if (motion.animates()) pressScale.value else 1f
-                scaleX = scale
-                scaleY = scale
-            },
+        modifier = modifier.semantics { this.contentDescription = contentDescription },
     ) {
         for (pause in listOf(false, true)) {
             Icon(
@@ -181,23 +150,3 @@ internal fun ExpandedPlayPauseGlyph(
         }
     }
 }
-
-@Composable
-internal fun Modifier.expandedPlayPausePressCircle(
-    motion: ExpandedPlayPauseMotion,
-    interactionSource: MutableInteractionSource,
-    tint: Color,
-    glyphSize: Dp,
-    diameter: Dp,
-): Modifier = playerPressCircle(
-    interactionSource = interactionSource,
-    trigger = motion.taps,
-    enabled = motion.visible.value,
-    reduceMotion = motion.reduceMotion.value,
-    tint = tint,
-    glyphSize = glyphSize,
-    diameter = diameter,
-    minimumHoldMs = ExpandedPlayPauseSpec.CircleHoldMs,
-    hasMotion = { false }, // External playback changes do not manufacture touch feedback.
-    settled = { abs(motion.phase.value - motion.target()) <= ExpandedPlayPauseSpec.CircleRemaining },
-)

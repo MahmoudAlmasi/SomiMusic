@@ -1300,7 +1300,6 @@
     <string name="replay_period_lifetime">Gesamt</string>
     <string name="access_gate_title">Bei SomiMusic anmelden</string>
     <string name="access_gate_description">Verwende den Benutzernamen und das Passwort, die du erhalten hast.</string>
-    <string name="based_on_somimusic">Basiert auf SomiMusic von Kushagra Singh</string>
     <string name="access_checking">Dein Zugang wird geprüft…</string>
     <string name="access_username">Benutzername</string>
     <string name="access_password">Passwort</string>
@@ -1317,6 +1316,26 @@
     <string name="access_try_again">Erneut versuchen</string>
     <string name="access_show_password">Passwort anzeigen</string>
     <string name="access_hide_password">Passwort verbergen</string>
+    <string name="access_until">Zugang bis %1$s</string>
+    <plurals name="access_days_left">
+        <item quantity="one">Noch %1$d Tag</item>
+        <item quantity="other">Noch %1$d Tage</item>
+    </plurals>
+    <string name="access_sign_out_title">Von SomiMusic abmelden?</string>
+    <string name="access_sign_out_message">Die Musik stoppt, und SomiMusic bleibt geschlossen, bis du dich wieder anmeldest. Deine Songs, Playlists und Einstellungen bleiben auf diesem Gerät.</string>
+    <string name="about">Über SomiMusic</string>
+    <string name="about_maker">Von Mahmoud Almasi</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_website">Website</string>
+    <string name="about_source">Quellcode</string>
+    <string name="about_legal">© 2026 Mahmoud Almasi und, für die Teile aus BitChord, Kushagra Singh. SomiMusic ist freie Software unter der GNU General Public License, Version 3: Du darfst sie unter derselben Lizenz weitergeben und verändern. Es gibt keinerlei Gewährleistung.</string>
+    <string name="credits">Mitwirkende und Lizenzen</string>
+    <string name="credits_origin">Womit es anfing</string>
+    <string name="credits_sound">Klang</string>
+    <string name="credits_mixing">Automix und Karaoke</string>
+    <string name="credits_look">Aussehen und Songtexte</string>
+    <string name="credits_connections">Quellen und Verbindungen</string>
+    <string name="credits_license_texts">Lizenztexte</string>
     <string name="wear_os_section">SomiMusic für Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Deine Uhren</string>

@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +57,7 @@ import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import com.mahmoud.somimusic.ui.tv.theme.TvMidnightPalette
 import com.mahmoud.somimusic.ui.tv.theme.TvOledPalette
 import com.mahmoud.somimusic.ui.tv.theme.TvType
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 private enum class SetupStep { Welcome, Appearance, Preferences, Done }
 
@@ -134,7 +133,7 @@ fun TvSetupScreen(
                 message = "Find music in Home and Explore. Everything you save is in Library.",
                 hero = {
                     Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
+                        imageVector = AppIcons.CheckCircle,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(77.dp),
@@ -287,7 +286,7 @@ private fun TvThemeSwatch(
             }
             if (selected) {
                 Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
+                    imageVector = AppIcons.CheckCircle,
                     contentDescription = "Selected",
                     tint = Color.White,
                     modifier = Modifier

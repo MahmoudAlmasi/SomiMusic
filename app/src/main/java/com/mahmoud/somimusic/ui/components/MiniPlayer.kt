@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -75,26 +74,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
+import com.mahmoud.somimusic.ui.theme.lensColor
+import com.mahmoud.somimusic.ui.theme.OnAmber
+import com.mahmoud.somimusic.ui.theme.LensShape
+import com.mahmoud.somimusic.ui.theme.LENS_CENTER
+import com.mahmoud.somimusic.ui.theme.Amber
+import com.mahmoud.somimusic.ui.player.PlayerPlayPauseMotion
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
 
 /**
  * The transport buttons' touch target. Material's default 48dp is what a bar
  * this slim is really made of, so it sets the height on its own.
  */
 private val GLYPH_SLOT = 40.dp
-
-/**
- * The play and skip glyphs themselves.
- *
- * Deliberately grown inside [GLYPH_SLOT] rather than by growing the slot: the
- * slot is level with the 40dp artwork opposite it, and it is the taller of the
- * two that sets the row's height — so a bigger slot would make the whole bar
- * taller, which is not what a bigger glyph is being asked for. At 32 there is
- * still 4dp of clearance to the slot's edge on every side.
- */
-private val GLYPH_SIZE = 32.dp
-
-/** The spinner that stands in for the play glyph, kept in proportion to it. */
-private val SPINNER_SIZE = 22.dp
 
 /**
  * The gap between the two transport controls.
@@ -352,6 +352,8 @@ fun MiniPlayer(
     song: Song,
     isPlaying: Boolean,
     isLoading: Boolean,
+    /** How much of the song has played, 0 to 1. Read while drawing, so that its tick recomposes nothing. */
+    progress: () -> Float,
     hazeState: HazeState,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
@@ -411,7 +413,8 @@ fun MiniPlayer(
                     )
                 },
             )
-            .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+            .border(0.5.dp, MaterialTheme.colorScheme.outline, shape)
+            .miniPlayerProgress(progress)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
@@ -472,55 +475,95 @@ fun MiniPlayer(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isLoading) {
-                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(SPINNER_SIZE),
-                    )
-                }
-            } else {
-                IconButton(
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                MiniPlayLens(
+                    isPlaying = isPlaying,
+                    isLoading = isLoading,
+                    motion = playPauseMotion,
+                    size = GLYPH_SLOT,
                     onClick = {
                         haptics.play(if (isPlaying) Haptic.Pause else Haptic.Resume)
-                        playPauseMotion.onTap()
                         onPlayPause()
                     },
+                )
+                Spacer(Modifier.width(TRANSPORT_GAP))
+                // Faded and inert rather than removed while the host holds the
+                // controls, so the bar keeps its shape — see [controlsLocked].
+                IconButton(
+                    onClick = {
+                        haptics.play(Haptic.SkipNext)
+                        nextMotion.onTap()
+                        onNext()
+                    },
+                    enabled = !controlsLocked,
                     modifier = Modifier.size(GLYPH_SLOT),
                 ) {
-                    PlayerPlayPauseGlyph(
-                        motion = playPauseMotion,
-                        play = AppIcons.Play,
-                        pause = AppIcons.Pause,
-                        playPainter = rememberVectorPainter(AppIcons.Play),
-                        pausePainter = rememberVectorPainter(AppIcons.Pause),
-                        contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(GLYPH_SIZE),
+                    MiniPlayerNextGlyph(
+                        motion = nextMotion,
+                        tint = MaterialTheme.colorScheme.onBackground
+                            .copy(alpha = if (controlsLocked) 0.3f else 1f),
                     )
                 }
-            }
-            Spacer(Modifier.width(TRANSPORT_GAP))
-            // Faded and inert rather than removed while the host holds the
-            // controls, so the bar keeps its shape — see [controlsLocked].
-            IconButton(
-                onClick = {
-                    haptics.play(Haptic.SkipNext)
-                    nextMotion.onTap()
-                    onNext()
-                },
-                enabled = !controlsLocked,
-                modifier = Modifier.size(GLYPH_SLOT),
-            ) {
-                MiniPlayerNextGlyph(
-                    motion = nextMotion,
-                    tint = MaterialTheme.colorScheme.onBackground
-                        .copy(alpha = if (controlsLocked) 0.3f else 1f),
-                )
             }
         }
     }
+}
+
+/**
+ * The full player's play button at the mini player's size, lit the same way.
+ * Shared with the glass bar's docked player.
+ */
+@Composable
+internal fun MiniPlayLens(
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    motion: PlayerPlayPauseMotion,
+    size: Dp,
+    onClick: () -> Unit,
+) {
+    val color by lensColor(playing = isPlaying, resting = MaterialTheme.colorScheme.onBackground)
+    val ink by animateColorAsState(
+        targetValue = if (isPlaying) OnAmber else MaterialTheme.colorScheme.background,
+        animationSpec = tween(360),
+        label = "lensInk",
+    )
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(LensShape)
+            .background(color)
+            .clickable(enabled = !isLoading) {
+                motion.onTap()
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val inner = Modifier.offset(y = size * -LENS_CENTER)
+        if (isLoading) {
+            CircularProgressIndicator(color = ink, strokeWidth = 2.dp, modifier = inner.size(size * 0.42f))
+        } else {
+            PlayerPlayPauseGlyph(
+                motion = motion,
+                play = AppIcons.Play,
+                pause = AppIcons.Pause,
+                playPainter = rememberVectorPainter(AppIcons.Play),
+                pausePainter = rememberVectorPainter(AppIcons.Pause),
+                contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
+                tint = ink,
+                modifier = inner.size(size * 0.46f),
+            )
+        }
+    }
+}
+
+/** How far the song is, along the foot of a bar whose ends are round. Read as it is drawn. */
+internal fun Modifier.miniPlayerProgress(progress: () -> Float): Modifier = drawWithContent {
+    drawContent()
+    val thickness = 2.dp.toPx()
+    val start = size.height / 2f
+    val y = size.height - thickness / 2f
+    val end = start + (size.width - 2f * start) * progress().coerceIn(0f, 1f)
+    if (end > start) drawLine(Amber, Offset(start, y), Offset(end, y), thickness, StrokeCap.Round)
 }
 
 @Composable
@@ -534,24 +577,15 @@ internal fun MiniPlayerArtwork(song: Song, autoMixArtwork: (@Composable (String?
     }
 }
 
-/**
- * The full player's skip-forward glyph, at the mini player's scale.
- *
- * Sized against the play glyph beside it the way the full player sizes it
- * against its own play button — about half as wide again and two thirds as
- * tall — and squashed by the same 0.85, so the two players' next buttons
- * read as one glyph at two sizes. Shared with the glass bar's docked player.
- */
+/** The full player's next button, at the mini player's scale. Shared with the glass bar's docked player. */
 @Composable
 internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion) {
     PlayerSkipGlyph(
         motion = motion,
         contentDescription = stringResource(R.string.widget_next),
         tint = tint,
-        modifier = Modifier
-            .size(NEXT_GLYPH_SIZE)
-            .graphicsLayer { scaleY = 0.85f },
+        modifier = Modifier.size(NEXT_GLYPH_SIZE),
     )
 }
 
-private val NEXT_GLYPH_SIZE = 25.dp
+private val NEXT_GLYPH_SIZE = 24.dp

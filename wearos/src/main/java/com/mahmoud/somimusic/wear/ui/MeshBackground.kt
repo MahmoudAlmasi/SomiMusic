@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 
 /** SomiMusic's own colours, for when there is no cover to take them from. */
-val BrandMesh = listOf(Color(0xFFFA2D48), Color(0xFF7B2FF7), Color(0xFFFF7A45), Color(0xFF2E1A8A))
+val BrandMesh = listOf(Color(0xFFE0701F), Color(0xFF16283F), Color(0xFF6E2F2A), Color(0xFF101623))
 
 /**
  * The phone player's backdrop, sized for a watch.

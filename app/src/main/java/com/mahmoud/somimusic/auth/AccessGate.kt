@@ -46,6 +46,11 @@ internal object AccessGate {
     private val _status = MutableStateFlow<AccessGateStatus>(AccessGateStatus.Checking)
     val status: StateFlow<AccessGateStatus> = _status.asStateFlow()
 
+    private val _account = MutableStateFlow<AccessAccount?>(null)
+
+    /** Whose access the app is open on, for Settings to show. */
+    val account: StateFlow<AccessAccount?> = _account.asStateFlow()
+
     /** Known to be shut, as opposed to not known yet. */
     val isShut: Boolean
         get() = _status.value.let { it is AccessGateStatus.Locked || it is AccessGateStatus.Denied }
@@ -87,7 +92,17 @@ internal object AccessGate {
                     is AccessVerdict.Refused -> store.clear()
                     is AccessVerdict.NoAnswer -> Unit
                 }
-                _status.value = statusAfter(verdict, withinGrace = false)
+                settle(statusAfter(verdict, withinGrace = false))
+            }
+        }
+    }
+
+    /** Forgets the account on this device. The account itself stays bound to it. */
+    fun signOut() {
+        scope.launch {
+            asking.withLock {
+                store.clear()
+                settle(AccessGateStatus.Locked)
             }
         }
     }
@@ -103,10 +118,10 @@ internal object AccessGate {
     private suspend fun restore() = asking.withLock {
         val session = store.read()
         if (session == null) {
-            _status.value = AccessGateStatus.Locked
+            settle(AccessGateStatus.Locked)
             return@withLock
         }
-        if (store.isWithinGrace(session)) _status.value = AccessGateStatus.Authorized
+        if (store.isWithinGrace(session)) settle(AccessGateStatus.Authorized)
         check(session)
     }
 
@@ -114,7 +129,7 @@ internal object AccessGate {
         val due = SystemClock.elapsedRealtime() - askedAt >= RECHECK_AFTER_MS
         if (_status.value != AccessGateStatus.Authorized || !due) return@withLock
         val session = store.read()
-        if (session == null) _status.value = AccessGateStatus.Locked else check(session)
+        if (session == null) settle(AccessGateStatus.Locked) else check(session)
     }
 
     private suspend fun check(session: AccessSession) {
@@ -124,7 +139,14 @@ internal object AccessGate {
             is AccessVerdict.Refused -> store.clear()
             is AccessVerdict.NoAnswer -> Unit
         }
-        _status.value = statusAfter(verdict, store.isWithinGrace(session))
+        settle(statusAfter(verdict, store.isWithinGrace(session)))
+    }
+
+    private fun settle(status: AccessGateStatus) {
+        _account.value = store.read()
+            ?.takeIf { status == AccessGateStatus.Authorized }
+            ?.let { AccessAccount(it.username, it.expiresAt) }
+        _status.value = status
     }
 
     private suspend fun ask(username: String, password: String): AccessVerdict {

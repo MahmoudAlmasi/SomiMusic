@@ -165,7 +165,10 @@ import com.mahmoud.somimusic.ui.components.handleDacVolumeKey
 import com.mahmoud.somimusic.ui.components.VolumeHud
 import com.mahmoud.somimusic.ui.navigation.AppDestination
 import com.mahmoud.somimusic.ui.navigation.AppRoute
+import com.mahmoud.somimusic.ui.screens.AboutScreen
+import com.mahmoud.somimusic.ui.screens.CreditsScreen
 import com.mahmoud.somimusic.ui.screens.EqualizerPresetPage
+import com.mahmoud.somimusic.ui.screens.LicenseScreen
 import com.mahmoud.somimusic.ui.screens.SettingsChoicePage
 import com.mahmoud.somimusic.ui.components.SpotifyImportAlert
 import com.mahmoud.somimusic.ui.screens.WearOsScreen
@@ -720,6 +723,8 @@ private fun SomiMusicApp(
     var showProxyEditor by remember { mutableStateOf(false) }
     var choosingSourceQuality by remember { mutableStateOf<SourceConfig?>(null) }
     var confirmJioSaavn by remember { mutableStateOf(false) }
+    /** Signing out of SomiMusic itself, rather than of a service in it. */
+    var confirmLeave by remember { mutableStateOf(false) }
     var confirmBitPerfect by remember { mutableStateOf<BitPerfectMode?>(null) }
     var confirmFixedVolume by remember { mutableStateOf(false) }
     // Google Drive backup's questions, asked in the frosted alert like the rest.
@@ -3312,6 +3317,18 @@ private fun SomiMusicApp(
                                 )
                             } else if (pageRoute == AppRoute.WearOs) {
                                 WearOsScreen(contentPadding = listPadding)
+                            } else if (pageRoute == AppRoute.About) {
+                                AboutScreen(
+                                    onOpenCredits = { navigator.push(AppRoute.Credits) },
+                                    contentPadding = listPadding,
+                                )
+                            } else if (pageRoute == AppRoute.Credits) {
+                                CreditsScreen(
+                                    onOpenLicense = { navigator.push(AppRoute.LicenseText(it)) },
+                                    contentPadding = listPadding,
+                                )
+                            } else if (pageRoute is AppRoute.LicenseText) {
+                                LicenseScreen(license = pageRoute.license, contentPadding = listPadding)
                             } else if (pageRoute == AppRoute.DriveBackup) {
                                 DriveBackupScreen(
                                     contentPadding = listPadding,
@@ -3381,6 +3398,8 @@ private fun SomiMusicApp(
                                         navigator.push(AppRoute.Replay)
                                     },
                                     onDriveBackup = { navigator.push(AppRoute.DriveBackup) },
+                                    onAbout = { navigator.push(AppRoute.About) },
+                                    onLeave = { confirmLeave = true },
                                     onLyricsSources = { showLyricsSources = true },
                                     onCustomizeHome = { showHomeLayoutEditor = true },
                                     onTranslationLanguage = { showTranslationLanguage = true },
@@ -4095,6 +4114,9 @@ private fun SomiMusicApp(
                             AppRoute.Sources -> stringResource(R.string.sources)
                             AppRoute.ListenTogether -> stringResource(R.string.listen_together)
                             AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+                            AppRoute.About -> stringResource(R.string.about)
+                            AppRoute.Credits -> stringResource(R.string.credits)
+                            is AppRoute.LicenseText -> route.license.label
                             AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
                             AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
                             AppRoute.Equalizer -> stringResource(R.string.equalizer)
@@ -4538,6 +4560,7 @@ private fun SomiMusicApp(
                                 song = song,
                                 isPlaying = player.isPlaying,
                                 isLoading = playPauseBusy,
+                                progress = { player.position.positionMs / player.durationMs.coerceAtLeast(1L).toFloat() },
                                 animationsActive = !showNowPlaying,
                                 hazeState = hazeState,
                                 onPlayPause = {
@@ -6313,6 +6336,20 @@ private fun SomiMusicApp(
                     choosingSourceQuality = null
                 },
                 onDismiss = { choosingSourceQuality = null },
+            )
+        }
+
+        if (confirmLeave) {
+            ConfirmationAlert(
+                hazeState = hazeState,
+                title = stringResource(R.string.access_sign_out_title),
+                description = stringResource(R.string.access_sign_out_message),
+                confirmLabel = stringResource(R.string.sign_out),
+                onConfirm = {
+                    confirmLeave = false
+                    AccessGate.signOut()
+                },
+                onDismiss = { confirmLeave = false },
             )
         }
 
