@@ -1,5 +1,6 @@
 package com.mahmoud.somimusic.ui.screens
 
+import com.mahmoud.somimusic.BuildConfig
 import com.mahmoud.somimusic.download.DownloadStore
 import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
 import com.mahmoud.somimusic.ui.icons.SfIcons
@@ -1840,9 +1841,11 @@ fun SettingsScreen(
                     onClick = { confirmImport = true },
                 )
             }
-            val driveBackupTitle = stringResource(R.string.drive_backup_title)
-            row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud") {
-                DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
+            if (BuildConfig.DRIVE_BACKUP) {
+                val driveBackupTitle = stringResource(R.string.drive_backup_title)
+                row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud") {
+                    DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
+                }
             }
         }
 

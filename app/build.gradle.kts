@@ -24,37 +24,17 @@ val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val lastfmApiKey: String = (
-    localProps.getProperty("LASTFM_API_KEY")
-        ?: System.getenv("LASTFM_API_KEY")
-        ?: ""
-    ).trim()
-val lastfmSecret: String = (
-    localProps.getProperty("LASTFM_SECRET")
-        ?: System.getenv("LASTFM_SECRET")
-        ?: ""
-    ).trim()
 
-/*
- * The access service every install signs in to; see cloudflare-worker/. A public
- * address rather than a secret. Blank counts as unset, because an empty value is
- * what a CI job is handed for a variable nobody has defined.
+/**
+ * A setting from local.properties or the environment; README.md lists them.
+ * Blank counts as unset, because that is what CI is handed for a variable
+ * nobody has defined.
  */
-val cloudflareAuthUrl: String = listOfNotNull(
-    localProps.getProperty("CLOUDFLARE_AUTH_URL"),
-    System.getenv("CLOUDFLARE_AUTH_URL"),
-    "https://somimusic-auth.somitv.workers.dev",
-).first { it.isNotBlank() }.trim().trimEnd('/')
+fun setting(name: String, default: String = ""): String =
+    listOf(localProps.getProperty(name), System.getenv(name)).firstOrNull { !it.isNullOrBlank() }?.trim() ?: default
 
-/*
- * The Listen Together server; see party-worker/. A public address, and only the
- * one the app starts with: whoever runs their own types it in the app.
- */
-val listenTogetherServer: String = listOfNotNull(
-    localProps.getProperty("LISTEN_TOGETHER_SERVER"),
-    System.getenv("LISTEN_TOGETHER_SERVER"),
-    "https://somimusic-party.somitv.workers.dev",
-).first { it.isNotBlank() }.trim().trimEnd('/')
+/** [text] as BuildConfig wants a string. */
+fun quoted(text: String) = "\"${text.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
 // See the root build.gradle.kts: one version for the phone and its watch app.
 val betaSuffix = rootProject.extra["somimusicBetaSuffix"] as String
@@ -84,19 +64,22 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Last.fm credentials are supplied locally and never committed.
-        buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
-        buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
-        buildConfigField(
-            "String",
-            "LISTEN_TOGETHER_SERVER",
-            "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
-        )
+        // The servers are public addresses, not secrets: see cloudflare-worker/ and party-worker/.
         buildConfigField(
             "String",
             "CLOUDFLARE_AUTH_URL",
-            "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+            quoted(setting("CLOUDFLARE_AUTH_URL", "https://somimusic-auth.somitv.workers.dev").trimEnd('/')),
         )
+        buildConfigField(
+            "String",
+            "LISTEN_TOGETHER_SERVER",
+            quoted(setting("LISTEN_TOGETHER_SERVER", "https://somimusic-party.somitv.workers.dev").trimEnd('/')),
+        )
+        buildConfigField("String", "LASTFM_API_KEY", quoted(setting("LASTFM_API_KEY")))
+        buildConfigField("String", "LASTFM_SECRET", quoted(setting("LASTFM_SECRET")))
+        buildConfigField("String", "DISCORD_APPLICATION_ID", quoted(setting("DISCORD_APPLICATION_ID")))
+        // Google lets only apps it knows reach Drive, so the backup is offered once SomiMusic is one of them.
+        buildConfigField("boolean", "DRIVE_BACKUP", (setting("DRIVE_BACKUP") == "true").toString())
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"SomiMusic-\"")
     }
 

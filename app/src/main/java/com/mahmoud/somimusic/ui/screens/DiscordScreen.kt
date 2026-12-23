@@ -56,6 +56,7 @@ import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.auth.clearDiscordWebSession
 import com.mahmoud.somimusic.data.NerdStats
+import com.mahmoud.somimusic.data.discord.DiscordApplication
 import com.mahmoud.somimusic.data.discord.DiscordRPC
 import com.mahmoud.somimusic.data.discord.SuperProperties
 import com.mahmoud.somimusic.data.discord.discordAudioQualityLine
@@ -333,35 +334,37 @@ fun DiscordScreen(
                     )
                 }
 
-                SettingsGroup(
-                    header = stringResource(R.string.buttons),
-                    footer = stringResource(R.string.discord_buttons_footer),
-                ) {
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.first_button),
-                        subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button1Visible,
-                                onCheckedChange = AppSettings::setDiscordButton1Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_1) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.second_button),
-                        subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button2Visible,
-                                onCheckedChange = AppSettings::setDiscordButton2Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_2) },
-                    )
+                if (DiscordApplication.own != null) {
+                    SettingsGroup(
+                        header = stringResource(R.string.buttons),
+                        footer = stringResource(R.string.discord_buttons_footer),
+                    ) {
+                        SettingsRow(
+                            icon = SfIcons.SmartButton,
+                            title = stringResource(R.string.first_button),
+                            subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
+                            trailing = {
+                                IosSwitch(
+                                    checked = button1Visible,
+                                    onCheckedChange = AppSettings::setDiscordButton1Visible,
+                                )
+                            },
+                            onClick = { onOpenDialog(DiscordDialog.BUTTON_1) },
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = SfIcons.SmartButton,
+                            title = stringResource(R.string.second_button),
+                            subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
+                            trailing = {
+                                IosSwitch(
+                                    checked = button2Visible,
+                                    onCheckedChange = AppSettings::setDiscordButton2Visible,
+                                )
+                            },
+                            onClick = { onOpenDialog(DiscordDialog.BUTTON_2) },
+                        )
+                    }
                 }
             }
         }
@@ -379,9 +382,9 @@ fun DiscordScreen(
                 useDetails = useDetails,
                 audioQuality = discordAudioQualityLine(nerdStats).takeIf { showAudioQuality },
                 button1Text = button1Text,
-                button1Visible = button1Visible,
+                button1Visible = button1Visible && DiscordApplication.own != null,
                 button2Text = button2Text,
-                button2Visible = button2Visible,
+                button2Visible = button2Visible && DiscordApplication.own != null,
             )
         }
 

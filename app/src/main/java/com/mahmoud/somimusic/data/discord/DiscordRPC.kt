@@ -126,13 +126,13 @@ class DiscordRPC(
             // measured premium format.
             largeText = audioQuality,
             smallText = null,
-            buttons = if (buttonsList.isNotEmpty()) buttonsList else null,
+            buttons = buttonsList.takeIf { it.isNotEmpty() && DiscordApplication.own != null },
             type = type,
             statusDisplayType = if (useDetails) StatusDisplayType.DETAILS else StatusDisplayType.STATE,
             since = currentTime,
             startTime = calculatedStartTime,
             endTime = currentTime + adjustedRemainingDuration,
-            applicationId = DiscordApplication.ID,
+            applicationId = DiscordApplication.forCovers,
             status = status,
         )
     }
