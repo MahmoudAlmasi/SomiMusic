@@ -135,7 +135,11 @@ import com.music.bitchord.data.discord.DiscordRPC
 import com.music.bitchord.data.discord.discordAudioQualityLine
 import com.music.bitchord.data.innertube.PlaybackTracker
 import com.music.bitchord.data.stats.ListeningRecorder
+import com.music.bitchord.ai.Listen
+import com.music.bitchord.ai.ListenMeter
 import com.music.bitchord.ai.SomiTasteStore
+import com.music.bitchord.auth.AccessGate
+import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.data.innertube.PlayerClient
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.LikeStatus
@@ -786,7 +790,24 @@ class PlaybackService : MediaLibraryService() {
     private var discordPresenceUp = false
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val somiTasteStore by lazy { SomiTasteStore(applicationContext) }
+    private val somiTasteStore by lazy { SomiTasteStore.get(this) }
+
+    /** How much of the playing track has been heard, for the AI DJ; see [recordTaste]. */
+    private val listenMeter = ListenMeter()
+
+    /**
+     * The one audio session both players feed.
+     *
+     * Made here rather than read off a player. Since Media3 1.6 a new player has
+     * no session until its playback thread has made one, so the first player's
+     * id was still 0 when it was copied to the second: the two ended up on
+     * different sessions, and the system equalizer and the studio's were handed
+     * no session at all.
+     */
+    private val sharedAudioSession: Int by lazy {
+        getSystemService(AudioManager::class.java)?.generateAudioSessionId()?.takeIf { it > 0 }
+            ?: C.AUDIO_SESSION_ID_UNSET
+    }
 
     /** Canonical context owner for the active local bounded album/playlist. */
     private val boundedContextRegistry = ContextRegistry { snapshot ->
@@ -1047,7 +1068,10 @@ class PlaybackService : MediaLibraryService() {
             // stop being told about play: its sampler measures the gap between
             // ticks, and an unclosed one across a pause is an afternoon on the
             // lock screen arriving as an afternoon of listening.
-            if (!isPlaying) ListeningRecorder.onStopped()
+            if (!isPlaying) {
+                ListeningRecorder.onStopped()
+                listenMeter.onPause()
+            }
 
             // ListenBrainz: "now playing" on play/resume too, not just on
             // transition — a track started from idle or resumed from pause
@@ -1088,6 +1112,9 @@ class PlaybackService : MediaLibraryService() {
          * on the audio, which is what the media notification shows too.
          */
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // A headset button, a widget or a car can press play with no screen
+            // up; an account that is turned away gets no further that way.
+            if (playWhenReady && AccessGate.isShut) pauseActivePlayback()
             // The audio controller may use an end-of-item hold to hand off late.
             if (!playWhenReady && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
                 crossfade?.cancelAutoMixVisual()
@@ -1931,12 +1958,10 @@ class PlaybackService : MediaLibraryService() {
         // other effect attached to the app applies to whichever player happens
         // to be audible. Without it a crossfade would audibly change EQ halfway
         // through, and again at every handoff.
-        sparePlayer.audioSessionId = exoPlayer.audioSessionId
+        shareAudioSession(exoPlayer, sparePlayer)
         audioManager?.registerAudioDeviceCallback(outputDeviceCallback, null)
         applyOutputRoute()
 
-        AppSettings.audioSessionId.value = exoPlayer.audioSessionId
-        SomiAudioBridge.onAudioSessionId(this, exoPlayer.audioSessionId)
         applySettings(exoPlayer)
         applySettings(sparePlayer)
         observeSettings()
@@ -4117,6 +4142,19 @@ class PlaybackService : MediaLibraryService() {
     private fun autoplayEnabled(party: ListenTogether.State): Boolean =
         autoplayEnabledFor(party, AppSettings.autoplay.value)
 
+    /**
+     * Teaches the AI DJ from a track that has just had its turn. In a party the
+     * skip may have been anybody's, so only a track played out counts there.
+     */
+    private fun recordTaste(listen: Listen) {
+        if (ListenTogether.state.value.inParty && !listen.playedOut) return
+        somiTasteStore.recordListen(
+            listen,
+            bpm = tasteTrackFeatures(listen.song.videoId).first,
+            genres = ArtistFacts.genresFor(listen.song.artist),
+        )
+    }
+
     private fun tasteTrackFeatures(trackId: String): Pair<Float?, Float?> {
         val analysis = trackAnalyzer.analysisFor(trackId)
         val bpm = analysis.bpm.takeIf { it > 0.0 && it.isFinite() }?.toFloat()
@@ -4314,6 +4352,14 @@ class PlaybackService : MediaLibraryService() {
     private fun setSessionOwner(target: ExoPlayer, owns: Boolean) {
         target.setAudioAttributes(AUDIO_ATTRIBUTES, /* handleAudioFocus = */ owns)
         target.setHandleAudioBecomingNoisy(owns)
+    }
+
+    /** Puts [players], and every effect that listens to them, on [sharedAudioSession]. */
+    private fun shareAudioSession(vararg players: ExoPlayer) {
+        if (sharedAudioSession == C.AUDIO_SESSION_ID_UNSET) return
+        players.forEach { it.audioSessionId = sharedAudioSession }
+        AppSettings.audioSessionId.value = sharedAudioSession
+        SomiAudioBridge.onAudioSessionId(this, sharedAudioSession)
     }
 
     /**
@@ -4544,6 +4590,7 @@ class PlaybackService : MediaLibraryService() {
         // this the second play through is a continuation of the first and is
         // never counted.
         ListeningRecorder.onStopped()
+        listenMeter.finish(mediaItem?.mediaId, previousEnded, SystemClock.elapsedRealtime())?.let(::recordTaste)
         val newSong = mediaItem?.toSong()
         val durationMs = exoPlayer.duration.takeIf { it > 0 }
         if (exoPlayer.isPlaying) {
@@ -4584,7 +4631,7 @@ class PlaybackService : MediaLibraryService() {
         // moment the track the user meant has finished. REPEAT counts
         // too, or the timer would never fire with repeat-one on.
         if (ended && SleepTimer.afterTrack.value) {
-            pauseActiveForSleep()
+            pauseActivePlayback()
             SleepTimer.cancel()
         }
         if (exoPlayer.isPlaying) registerCurrentPlay()
@@ -7471,6 +7518,7 @@ class PlaybackService : MediaLibraryService() {
                     // makes it the right place to count from.
                     player.currentMediaItem?.toSong()?.let {
                         ListeningRecorder.onSample(it, player.duration)
+                        listenMeter.onTick(it, player.duration, player.currentPosition, SystemClock.elapsedRealtime())
                     }
                     // Only two primitive preference values. Queue JSON is
                     // written from onTimelineChanged, never from this loop.
@@ -7498,15 +7546,18 @@ class PlaybackService : MediaLibraryService() {
                             val length = speakers.durationMs.takeIf { d -> d != C.TIME_UNSET && d > 0 }
                                 ?: (player?.duration ?: 0L)
                             ListeningRecorder.onSample(it, length)
+                            listenMeter.onTick(it, length, speakers.positionMs, SystemClock.elapsedRealtime())
                         }
                     } else if (remoteSampling) {
                         // Paused on the speaker: close the gap like a local pause does.
                         ListeningRecorder.onStopped()
+                        listenMeter.onPause()
                     }
                     remoteSampling = playingRemotely
                 } else if (remoteSampling) {
                     remoteSampling = false
                     ListeningRecorder.onStopped()
+                    listenMeter.onPause()
                 }
                 delay(PROGRESS_SAMPLE_MS)
             }
@@ -7520,10 +7571,10 @@ class PlaybackService : MediaLibraryService() {
      * is cancelled and restarted on the new deadline instead of both firing.
      */
     /**
-     * Pauses through the session wrapper, so a sleep timer stops whichever
-     * destination is actually sounding: the phone, Cast, or the watch.
+     * Pauses through the session wrapper, which stops whichever destination is
+     * actually sounding: the phone, Cast, or the watch.
      */
-    private fun pauseActiveForSleep() {
+    private fun pauseActivePlayback() {
         sleepPauseTarget(mediaSession?.player, player)?.pause()
     }
 
@@ -7558,7 +7609,7 @@ class PlaybackService : MediaLibraryService() {
                         }
                     }
 
-                    pauseActiveForSleep()
+                    pauseActivePlayback()
                     SleepTimer.cancel()
                 } finally {
                     faded?.volume = 1f
@@ -7983,9 +8034,7 @@ class PlaybackService : MediaLibraryService() {
         )
         player = newActive
         spare = newSpare
-        newSpare.audioSessionId = newActive.audioSessionId
-        AppSettings.audioSessionId.value = newActive.audioSessionId
-        SomiAudioBridge.onAudioSessionId(this, newActive.audioSessionId)
+        shareAudioSession(newActive, newSpare)
         applySettings(newActive)
         applySettings(newSpare)
         newActive.repeatMode = repeatMode
@@ -8073,6 +8122,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun observeSettings() {
+        scope.launch {
+            AccessGate.status.collect { if (AccessGate.isShut) pauseActivePlayback() }
+        }
         scope.launch {
             AppSettings.autoMixArtwork.collect {
                 if (autoMixArtworkGeneration?.let { !allowsAnyAutoMixArtwork(it) } == true) {
@@ -8755,6 +8807,8 @@ class PlaybackService : MediaLibraryService() {
         // Last chance to get the current track's minutes onto disk: the scope is
         // cancelled a few lines down and the sampler goes with it.
         ListeningRecorder.onStopped()
+        listenMeter.finish(nextId = null, playedOut = false, now = SystemClock.elapsedRealtime())
+            ?.let(::recordTaste)
         // Discord, on the same terms as the ListenBrainz submit above: the
         // service scope is cancelled a few lines down, and a presence left up
         // would advertise a track that stopped when the process did — until

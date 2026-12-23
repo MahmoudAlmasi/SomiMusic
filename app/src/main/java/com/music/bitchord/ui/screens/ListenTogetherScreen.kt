@@ -132,6 +132,7 @@ fun ListenTogetherScreen(
     inviteCode: String? = null,
     inviteServer: String? = null,
     onInviteHandled: () -> Unit = {},
+    onSignIn: () -> Unit,
     contentPadding: PaddingValues,
     /**
      * Opens the server editor, which is mounted at the root rather than here.
@@ -476,6 +477,18 @@ fun ListenTogetherScreen(
             .padding(contentPadding),
     ) {
         SettingsPageTitle(stringResource(R.string.listen_together))
+
+        // Both buttons below are off without an account; this says why.
+        if (!signedIn) {
+            SettingsGroup(footer = stringResource(R.string.listen_together_sign_in_footer), topSpacing = 0.dp) {
+                SettingsRow(
+                    icon = SfIcons.Login,
+                    title = stringResource(R.string.sign_in),
+                    subtitle = stringResource(R.string.not_signed_in),
+                    onClick = onSignIn,
+                )
+            }
+        }
 
         if (!state.inParty) {
             PartyLanding(

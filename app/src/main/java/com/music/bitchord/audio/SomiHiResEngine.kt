@@ -1,17 +1,19 @@
 package com.music.bitchord.audio
 
 import android.content.Context
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.DynamicsProcessing
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.music.bitchord.data.DebugLog
+import com.music.bitchord.playback.AudioRouting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.math.sqrt
 
 enum class AudioOutputRoute {
     USB_DAC,
@@ -24,27 +26,46 @@ enum class AudioOutputRoute {
 data class SomiSoundProfile(
     val name: String,
     val description: String = "",
-    // 10-band audiophile frequencies: 32, 64, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz
+    /** One gain per band of [SomiAudioPresets.BAND_CENTERS]. */
     val gainsDb: List<Float>,
     val bypassAllDsp: Boolean = false,
-)
+) {
+    /**
+     * How far everything is turned down first, so that the loudest boost still
+     * peaks below full scale and the limiter is left with nothing to do.
+     */
+    val preampDb: Float
+        get() {
+            val loudest = if (bypassAllDsp) 0f else gainsDb.maxOrNull() ?: 0f
+            return if (loudest > 0f) -(loudest + PREAMP_HEADROOM_DB) else 0f
+        }
+}
+
+private const val PREAMP_HEADROOM_DB = 0.8f
 
 object SomiAudioPresets {
-    val BAND_FREQUENCIES = floatArrayOf(
-        32f, 64f, 125f, 250f, 500f,
-        1000f, 2000f, 4000f, 8000f, 16000f,
-    )
+    /** The middle of each band in Hz, which is what the studio labels them with. */
+    val BAND_CENTERS = floatArrayOf(32f, 64f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f)
+
+    /**
+     * The top of each band in Hz, halfway to the next centre by ear.
+     *
+     * [DynamicsProcessing] is given a band's upper edge and starts the next one
+     * there. Handed the centres instead, every gain landed half an octave low:
+     * the "16 kHz" slider worked on 8 to 16 kHz and the air above it on nothing.
+     */
+    val BAND_EDGES = FloatArray(BAND_CENTERS.size) { band ->
+        if (band < BAND_CENTERS.lastIndex) sqrt(BAND_CENTERS[band] * BAND_CENTERS[band + 1]) else 20_000f
+    }
 
     val PURE_BIT_PERFECT = SomiSoundProfile(
         name = "Pure Bit-Perfect",
-        description = "",
-        gainsDb = List(10) { 0f },
+        gainsDb = List(BAND_CENTERS.size) { 0f },
         bypassAllDsp = true,
     )
 
     val MICRO_DETAIL_REFERENCE = SomiSoundProfile(
         name = "Micro-Detail Reference",
-        description = "",
         gainsDb = listOf(
             1.5f,  // 32 Hz: deep sub-bass extension
             0.5f,  // 64 Hz: tight punch
@@ -57,12 +78,10 @@ object SomiAudioPresets {
             2.2f,  // 8 kHz: crisp micro-detail & hi-hats
             3.0f,  // 16 kHz: airy soundstage & harmonics
         ),
-        bypassAllDsp = false,
     )
 
     val SUB_BASS_AND_AIR = SomiSoundProfile(
         name = "Sub-Bass & Air",
-        description = "",
         gainsDb = listOf(
             3.5f,  // 32 Hz: deep sub-bass rumble
             2.0f,  // 64 Hz: clean kick punch
@@ -75,190 +94,176 @@ object SomiAudioPresets {
             2.0f,  // 8 kHz: fine percussion detail
             2.8f,  // 16 kHz: spacious air
         ),
-        bypassAllDsp = false,
     )
 
     val ALL = listOf(MICRO_DETAIL_REFERENCE, SUB_BASS_AND_AIR, PURE_BIT_PERFECT)
 }
 
-class SomiHiResEngine(private val context: Context) {
-    private var dynamicsProcessing: DynamicsProcessing? = null
-    private var currentSessionId: Int = 0
-    var activeProfile: SomiSoundProfile = SomiAudioPresets.MICRO_DETAIL_REFERENCE
-        private set
+/** Whether the studio's equalizer is really in the signal path. */
+enum class DspState {
+    /** Nothing has played yet, so there is no audio session to attach to. */
+    WAITING,
+    ACTIVE,
 
-    val isDspAttached: Boolean
-        get() = dynamicsProcessing != null && currentSessionId > 0
+    /** Taken out of the path by a profile that asks for no processing. */
+    BYPASSED,
 
-    fun detectOutputRoute(): AudioOutputRoute {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            ?: return AudioOutputRoute.SPEAKER
-        val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-
-        val hasUsb = devices.any {
-            it.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
-                it.type == AudioDeviceInfo.TYPE_USB_HEADSET
-        }
-        if (hasUsb) return AudioOutputRoute.USB_DAC
-
-        val hasWired = devices.any {
-            it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-                it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
-        }
-        if (hasWired) return AudioOutputRoute.WIRED_HEADPHONES
-
-        val hasBluetooth = devices.any {
-            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
-        }
-        if (hasBluetooth) return AudioOutputRoute.BLUETOOTH_AUDIO
-
-        return AudioOutputRoute.SPEAKER
-    }
-
-    fun attachToAudioSession(audioSessionId: Int) {
-        if (audioSessionId <= 0) return
-        if (currentSessionId == audioSessionId && dynamicsProcessing != null) {
-            applyProfile(activeProfile)
-            return
-        }
-        release()
-        currentSessionId = audioSessionId
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            initDynamicsProcessing(audioSessionId)
-            applyProfile(activeProfile)
-        }
-    }
-
-    fun calculateSafePreampDb(profile: SomiSoundProfile): Float {
-        if (profile.bypassAllDsp) return 0f
-        val maxBoost = profile.gainsDb.maxOrNull()?.coerceAtLeast(0f) ?: 0f
-        return if (maxBoost > 0f) -(maxBoost + 0.8f) else 0f
-    }
-
-    fun applyProfile(profile: SomiSoundProfile) {
-        activeProfile = profile
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
-        val dp = dynamicsProcessing ?: return
-
-        if (profile.bypassAllDsp || profile.gainsDb.size != SomiAudioPresets.BAND_FREQUENCIES.size) {
-            dp.enabled = false
-            return
-        }
-
-        dp.setInputGainAllChannelsTo(calculateSafePreampDb(profile))
-
-        val eq = DynamicsProcessing.Eq(true, true, SomiAudioPresets.BAND_FREQUENCIES.size)
-        SomiAudioPresets.BAND_FREQUENCIES.forEachIndexed { index, freq ->
-            val clampedGain = profile.gainsDb[index].coerceIn(-8f, 8f)
-            eq.setBand(index, DynamicsProcessing.EqBand(true, freq, clampedGain))
-        }
-        dp.setPreEqAllChannelsTo(eq)
-
-        val limiter = DynamicsProcessing.Limiter(
-            true,   // inUse
-            true,   // enabled
-            0,      // stereo linked
-            1.0f,   // attackTime ms
-            60.0f,  // releaseTime ms
-            10.0f,  // ratio
-            -0.3f,  // threshold dB (true-peak safe)
-            0.0f,   // postGain dB
-        )
-        dp.setLimiterAllChannelsTo(limiter)
-        dp.enabled = true
-    }
-
-    @RequiresApi(Build.VERSION_CODES.P)
-    private fun initDynamicsProcessing(audioSessionId: Int) {
-        runCatching {
-            val config = DynamicsProcessing.Config.Builder(
-                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
-                2,
-                true,
-                SomiAudioPresets.BAND_FREQUENCIES.size,
-                false, // No multiband compressor -> full micro-dynamics preserved
-                0,
-                false,
-                0,
-                true,  // Transparent limiter ON
-            ).build()
-            dynamicsProcessing = DynamicsProcessing(0, audioSessionId, config)
-        }
-    }
-
-    fun release() {
-        runCatching { dynamicsProcessing?.release() }
-        dynamicsProcessing = null
-        currentSessionId = 0
-    }
+    /** Android 8, or a device that ships without the effect. */
+    UNSUPPORTED,
 }
 
 /**
- * Process-wide bridge connecting PlaybackService's ExoPlayer session with SomiAI Studio UI.
+ * One [DynamicsProcessing] effect on the player's audio session.
+ *
+ * An effect lives in the system's audio server, which can refuse it, take its
+ * control away or restart under it, and answers each of those with an
+ * exception. None of them may reach the playback service: music without the
+ * equalizer is a disappointment, a crashed player is a bug.
  */
+private class SomiHiResEngine {
+    private var effect: DynamicsProcessing? = null
+    private var sessionId = 0
+
+    fun attach(sessionId: Int, profile: SomiSoundProfile): DspState {
+        if (sessionId != this.sessionId) release()
+        this.sessionId = sessionId
+        return apply(profile)
+    }
+
+    fun apply(profile: SomiSoundProfile): DspState {
+        if (sessionId <= 0) return DspState.WAITING
+        if (profile.bypassAllDsp || profile.gainsDb.size != SomiAudioPresets.BAND_CENTERS.size) {
+            // Removed rather than disabled: a disabled effect still sits in the path.
+            releaseEffect()
+            return DspState.BYPASSED
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return DspState.UNSUPPORTED
+        // An effect that stopped answering is replaced once before giving up on it.
+        return if (tryApply(profile) || tryApply(profile)) DspState.ACTIVE else DspState.UNSUPPORTED
+    }
+
+    fun release() {
+        releaseEffect()
+        sessionId = 0
+    }
+
+    private fun releaseEffect() {
+        runCatching { effect?.release() }
+        effect = null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun tryApply(profile: SomiSoundProfile): Boolean = runCatching {
+        val dp = effect ?: DynamicsProcessing(0, sessionId, config()).also { effect = it }
+        val eq = DynamicsProcessing.Eq(true, true, SomiAudioPresets.BAND_EDGES.size)
+        SomiAudioPresets.BAND_EDGES.forEachIndexed { band, edge ->
+            eq.setBand(band, DynamicsProcessing.EqBand(true, edge, profile.gainsDb[band].coerceIn(-8f, 8f)))
+        }
+        dp.setInputGainAllChannelsTo(profile.preampDb)
+        dp.setPreEqAllChannelsTo(eq)
+        dp.setLimiterAllChannelsTo(
+            DynamicsProcessing.Limiter(
+                true,   // in use
+                true,   // enabled
+                0,      // link group: both channels move together
+                1.0f,   // attack, ms
+                60.0f,  // release, ms
+                10.0f,  // ratio
+                -0.3f,  // threshold, dB
+                0.0f,   // post gain, dB
+            ),
+        )
+        dp.enabled = true
+    }.onFailure {
+        DebugLog.w("SomiHiRes", "equalizer unavailable on session $sessionId: ${it.message}")
+        releaseEffect()
+    }.isSuccess
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun config(): DynamicsProcessing.Config = DynamicsProcessing.Config.Builder(
+        DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+        2,      // channels
+        true,   // pre-EQ, which is the equalizer
+        SomiAudioPresets.BAND_EDGES.size,
+        false,  // no multiband compressor: dynamics are left alone
+        0,
+        false,  // no post-EQ
+        0,
+        true,   // limiter
+    ).setPreferredFrameDuration(FRAME_MS).build()
+
+    private companion object {
+        /**
+         * How much audio the effect transforms at a time, and so how finely it
+         * can tell frequencies apart. Its default of 10 ms resolves about 94 Hz,
+         * which leaves the 32, 64 and 125 Hz bands with nothing of their own to
+         * act on; 40 ms resolves about 23 Hz.
+         */
+        const val FRAME_MS = 40f
+    }
+}
+
+/** The studio's sound profile: chosen on its screen, kept on disk, applied to the player's session. */
 object SomiAudioBridge {
     private const val PREFS_NAME = "somi_audio_profile_prefs"
     private const val KEY_PROFILE = "active_profile_json"
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private var engine: SomiHiResEngine? = null
+    private val engine = SomiHiResEngine()
+    private var restored = false
 
     private val _profile = MutableStateFlow(SomiAudioPresets.MICRO_DETAIL_REFERENCE)
     val profile: StateFlow<SomiSoundProfile> = _profile.asStateFlow()
 
-    private val _sessionId = MutableStateFlow(0)
-    val sessionId: StateFlow<Int> = _sessionId.asStateFlow()
+    private val _state = MutableStateFlow(DspState.WAITING)
+    val state: StateFlow<DspState> = _state.asStateFlow()
 
+    /** Reads the saved profile once, for whichever of the screen and the service asks first. */
     @Synchronized
-    fun init(context: Context): SomiHiResEngine {
-        val appCtx = context.applicationContext
-        engine?.let { return it }
-        val created = SomiHiResEngine(appCtx)
-        val saved = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_PROFILE, null)
+    fun init(context: Context) {
+        if (restored) return
+        restored = true
+        prefs(context).getString(KEY_PROFILE, null)
             ?.let { runCatching { json.decodeFromString<SomiSoundProfile>(it) }.getOrNull() }
-            ?.takeIf { it.gainsDb.size == SomiAudioPresets.BAND_FREQUENCIES.size }
-        val initial = saved ?: SomiAudioPresets.MICRO_DETAIL_REFERENCE
-        _profile.value = initial
-        created.applyProfile(initial)
-        engine = created
-        return created
+            ?.takeIf { it.gainsDb.size == SomiAudioPresets.BAND_CENTERS.size }
+            ?.let { _profile.value = it }
     }
 
     @Synchronized
     fun onAudioSessionId(context: Context, audioSessionId: Int) {
         if (audioSessionId <= 0) return
-        val eng = init(context)
-        _sessionId.value = audioSessionId
-        eng.attachToAudioSession(audioSessionId)
-        eng.applyProfile(_profile.value)
+        init(context)
+        _state.value = engine.attach(audioSessionId, _profile.value)
     }
 
     @Synchronized
     fun applyProfile(context: Context, newProfile: SomiSoundProfile) {
-        val appCtx = context.applicationContext
-        val eng = init(appCtx)
+        init(context)
         _profile.value = newProfile
-        eng.applyProfile(newProfile)
-        appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_PROFILE, json.encodeToString(newProfile))
-            .apply()
-    }
-
-    fun detectOutputRoute(context: Context): AudioOutputRoute = init(context).detectOutputRoute()
-
-    fun preampDb(profile: SomiSoundProfile): Float {
-        if (profile.bypassAllDsp) return 0f
-        val maxBoost = profile.gainsDb.maxOrNull()?.coerceAtLeast(0f) ?: 0f
-        return if (maxBoost > 0f) -(maxBoost + 0.8f) else 0f
+        _state.value = engine.apply(newProfile)
+        prefs(context).edit().putString(KEY_PROFILE, json.encodeToString(newProfile)).apply()
     }
 
     @Synchronized
     fun release() {
-        engine?.release()
-        _sessionId.value = 0
+        engine.release()
+        _state.value = DspState.WAITING
     }
+
+    /** Where the music is going right now, by the same reckoning as the output picker. */
+    fun outputRoute(context: Context): AudioOutputRoute {
+        val manager = context.getSystemService(AudioManager::class.java)
+        val outputs = runCatching { manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS) }.getOrNull()
+            ?: return AudioOutputRoute.SPEAKER
+        val active = AudioRouting.activeOf(outputs, AudioRouting.selectedId.value)
+        return when (active?.let { AudioRouting.kindOf(it.type) }) {
+            AudioRouting.Kind.USB -> AudioOutputRoute.USB_DAC
+            AudioRouting.Kind.WIRED -> AudioOutputRoute.WIRED_HEADPHONES
+            AudioRouting.Kind.BLUETOOTH -> AudioOutputRoute.BLUETOOTH_AUDIO
+            else -> AudioOutputRoute.SPEAKER
+        }
+    }
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

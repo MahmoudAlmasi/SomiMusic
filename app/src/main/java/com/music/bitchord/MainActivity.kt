@@ -21,10 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -371,8 +368,8 @@ import com.music.bitchord.ui.screens.LibraryScreen
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.data.settings.SongSort
+import com.music.bitchord.auth.AccessGate
 import com.music.bitchord.auth.AccessGateStatus
-import com.music.bitchord.auth.CloudflareAccess
 import com.music.bitchord.ui.onboarding.AccessGateScreen
 import com.music.bitchord.ui.replay.ReplayScreen
 import com.music.bitchord.ui.replay.cards
@@ -384,7 +381,6 @@ import com.music.bitchord.ui.theme.BitChordTheme
 import androidx.compose.material.icons.rounded.AutoAwesome
 import com.music.bitchord.ai.SomiTasteStore
 import com.music.bitchord.data.stats.ArtistFacts
-import com.music.bitchord.audio.SomiAudioBridge
 import com.music.bitchord.ui.screens.SomiAiStudioSheet
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
@@ -493,12 +489,26 @@ class MainActivity : AppCompatActivity() {
                 // longer exists and a page squeezed to a sliver to pay for it.
                 // A measured constraint cannot be stale — it is the very width
                 // the split is about to be laid out in.
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    BitChordApp(
-                        darkTheme = darkTheme,
-                        windowWidth = maxWidth,
-                        windowHeight = maxHeight,
-                        appBackdrop = appBackdrop,
+                //
+                // Behind the sign-in there is no app at all, rather than an app
+                // with the sign-in laid over it: what isn't composed can't be
+                // tapped through, read out by TalkBack, or open a sheet on top.
+                val access by AccessGate.status.collectAsStateWithLifecycle()
+                if (access == AccessGateStatus.Authorized) {
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        BitChordApp(
+                            darkTheme = darkTheme,
+                            windowWidth = maxWidth,
+                            windowHeight = maxHeight,
+                            appBackdrop = appBackdrop,
+                        )
+                    }
+                } else {
+                    SystemBarIcons(dark = false)
+                    AccessGateScreen(
+                        status = access,
+                        onSubmit = AccessGate::signIn,
+                        onRetry = AccessGate::retry,
                     )
                 }
                 }
@@ -843,31 +853,6 @@ private fun BitChordApp(
     // following radio items carry radioName in their MediaItem extras.
     var activeRadioSeed by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    // The modal player owns light status glyphs and its own contrast scrim.
-    // Every other surface follows the theme; Replay's page and stories remain
-    // dark artwork either way. So is the welcome, drawn over all of it.
-    val cloudflareAccess = remember(context) { CloudflareAccess(context.applicationContext) }
-    DisposableEffect(cloudflareAccess) {
-        onDispose { cloudflareAccess.close() }
-    }
-    var accessGateStatus by remember { mutableStateOf<AccessGateStatus>(AccessGateStatus.Checking) }
-    LaunchedEffect(cloudflareAccess) {
-        accessGateStatus = cloudflareAccess.restore()
-    }
-    LaunchedEffect(accessGateStatus) {
-        if (accessGateStatus == AccessGateStatus.Authorized) {
-            while (true) {
-                delay(4 * 60 * 60 * 1000L)
-                val latest = cloudflareAccess.reverify()
-                if (latest != AccessGateStatus.Authorized) {
-                    accessGateStatus = latest
-                    break
-                }
-            }
-        }
-    }
-    val accessGateVisible = accessGateStatus != AccessGateStatus.Authorized
-
     // ---- Navigation ----
     // One back stack for every page: the routes pushed over the tabs, and the
     // album / artist / playlist pages interleaved with them — see
@@ -896,8 +881,11 @@ private fun BitChordApp(
         if (reorderTarget?.browseId != detail?.browseId) reorderTarget = null
     }
 
+    // The modal player owns light status glyphs and its own contrast scrim.
+    // Every other surface follows the theme; Replay's page and stories remain
+    // dark artwork either way.
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !accessGateVisible,
+        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -1041,7 +1029,7 @@ private fun BitChordApp(
     // it, and reset with the page so a filter never follows you to the next one.
     var detailSearching by rememberSaveable(topDetail?.browseId) { mutableStateOf(false) }
     val likeStatuses by viewModel.likeStatuses.collectAsStateWithLifecycle()
-    val somiTasteStore = remember(context) { SomiTasteStore(context.applicationContext) }
+    val somiTasteStore = remember(context) { SomiTasteStore.get(context) }
     // A device file's heart is the device's Liked playlist, not a YouTube
     // rating: the file has no identity there to rate. One rule for every
     // surface that draws a heart — the player and the track menu alike.
@@ -1058,15 +1046,7 @@ private fun BitChordApp(
     val toggleLikeOf: (Song) -> Unit = { song ->
         val liked = likeStatusOf(song) != LikeStatus.LIKE
         if (song.localUri != null) OfflinePlaylists.toggleLike(song) else viewModel.toggleLike(song.videoId)
-        playerSheetScope.launch {
-            somiTasteStore.recordFavorite(
-                song.videoId,
-                song.title,
-                song.artist,
-                liked,
-                ArtistFacts.genresFor(song.artist),
-            )
-        }
+        somiTasteStore.recordFavorite(song, liked, ArtistFacts.genresFor(song.artist))
     }
     // Which tracks are being held on YouTube's own upload, so the player's menu
     // offers the way back out of a revert rather than the revert again.
@@ -1161,38 +1141,6 @@ private fun BitChordApp(
     val controller = rememberMediaController()
     val player = rememberPlayerState(controller)
     var showSomiStudio by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { SomiAudioBridge.init(context.applicationContext) }
-    var trackedSong by remember { mutableStateOf<Song?>(null) }
-    var trackedMaxPosMs by remember { mutableStateOf(0L) }
-    var trackedDurationMs by remember { mutableStateOf(0L) }
-    LaunchedEffect(player.song?.videoId, player.position.positionMs, player.durationMs) {
-        val current = player.song
-        val prev = trackedSong
-        if (prev != null && prev.videoId != current?.videoId) {
-            val dur = trackedDurationMs.takeIf { it > 0L } ?: prev.durationMillis()
-            if (dur > 0L && trackedMaxPosMs > 0L) {
-                somiTasteStore.recordEvent(
-                    trackId = prev.videoId,
-                    title = prev.title,
-                    artist = prev.artist,
-                    playedMs = trackedMaxPosMs,
-                    durationMs = dur,
-                    genres = ArtistFacts.genresFor(prev.artist),
-                )
-            }
-            trackedMaxPosMs = 0L
-            trackedDurationMs = 0L
-        }
-        trackedSong = current
-        if (current != null) {
-            if (player.position.positionMs > trackedMaxPosMs) {
-                trackedMaxPosMs = player.position.positionMs
-            }
-            if (player.durationMs > 0L) {
-                trackedDurationMs = player.durationMs
-            }
-        }
-    }
     val queueUndo by QueueScreenUndo.notice.collectAsStateWithLifecycle()
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
@@ -3321,6 +3269,10 @@ private fun BitChordApp(
                                         activeJamInviteCode = null
                                         activeJamInviteServer = null
                                     },
+                                    onSignIn = {
+                                        navigator.clear()
+                                        webSession = WebSessionMode.SIGN_IN
+                                    },
                                     contentPadding = listPadding,
                                     onEditServer = { editingPartyServer = true },
                                 )
@@ -4371,18 +4323,18 @@ private fun BitChordApp(
                                         )
                                     }
                                 }
+                                IconButton(onClick = { showSomiStudio = true }) {
+                                    Icon(
+                                        Icons.Rounded.AutoAwesome,
+                                        contentDescription = stringResource(R.string.studio_title),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                                 // Left of the account photo, and only there while
                                 // there is a batch to report on — see
                                 // [TopBarDownloadButton], which decides that for
                                 // itself rather than being told. Not on the page it
                                 // opens, where it would only lead back to itself.
-                                IconButton(onClick = { showSomiStudio = true }) {
-                                    Icon(
-                                        Icons.Rounded.AutoAwesome,
-                                        contentDescription = "SomiAI Studio",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
                                 if (route != AppRoute.Downloads) {
                                     TopBarDownloadButton(onClick = { navigator.push(AppRoute.Downloads) })
                                 }
@@ -5812,8 +5764,8 @@ private fun BitChordApp(
                 }
             }
 
-            // ---- Update available (once per launch; held until the welcome is done) ----
-            if (showUpdateDialog && !accessGateVisible) {
+            // ---- Update available (once per launch) ----
+            if (showUpdateDialog) {
                 updateNotice?.let { update ->
                     UpdateAvailableDialog(
                         version = update.version,
@@ -6371,17 +6323,6 @@ private fun BitChordApp(
                     onDismiss = { showSomiStudio = false },
                 )
             }
-            if (accessGateVisible) {
-                AccessGateScreen(
-                    status = accessGateStatus,
-                    onSubmit = { username, password ->
-                        scope.launch {
-                            accessGateStatus = AccessGateStatus.Checking
-                            accessGateStatus = cloudflareAccess.login(username, password)
-                        }
-                    },
-                )
-            }
         }
         playerAndDialogOverlays()
     }
@@ -6394,7 +6335,6 @@ private fun BitChordApp(
  */
 private val explainedDownloadExclusions = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
-/** UIKit's sheet curve: leaves at once, settles long — a sheet let go of, not pushed. */
 private fun tween(durationMillis: Int) =
     androidx.compose.animation.core.tween<Float>(durationMillis)
 
