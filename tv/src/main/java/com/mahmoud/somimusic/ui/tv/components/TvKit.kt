@@ -831,8 +831,7 @@ fun TvSongRow(
 }
 
 /**
- * A mood or genre card — the phone's own sleeve ([MoodGenreSleeve]: colour stripe,
- * duotone cover, title), lifted on focus.
+ * A mood or genre card: the phone's own sleeve ([MoodGenreSleeve]), lifted on focus.
  */
 @Composable
 fun TvMoodCard(

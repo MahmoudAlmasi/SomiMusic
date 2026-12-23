@@ -37,7 +37,7 @@
     <string name="instrumental">بی‌کلام</string>
     <string name="like">پسندیدن</string>
     <string name="listen_together">گوش دادن هم‌زمان</string>
-    <string name="listen_together_away">غایب — جایگاهش محفوظ است</string>
+    <string name="listen_together_away">غایب؛ جایش محفوظ است</string>
     <string name="listen_together_host">میزبان</string>
     <string name="listen_together_in_party">در دورهمی · %1$s</string>
     <string name="listen_together_jam">دورهمی %1$s</string>

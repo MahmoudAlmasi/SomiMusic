@@ -33,7 +33,7 @@
     <string name="search_source_addons">افزونه‌ها</string>
     <string name="search_addons_none">هیچ افزونه‌ای فعال نیست. از تنظیمات ← منابع یک افزونه اضافه کنید.</string>
     <string name="addon_blocked_title">امکان پخش این آهنگ نیست</string>
-    <string name="addon_blocked_quality">کیفیت صدا در %1$s روی %2$s تنظیم شده است. آهنگ‌های %3$s فقط بدون افت کیفیت پخش می‌شوند — برای پخش این آهنگ، آن را در تنظیمات ← کیفیت صدا تغییر دهید.</string>
+    <string name="addon_blocked_quality">کیفیت صدا در %1$s روی %2$s تنظیم شده است. آهنگ‌های %3$s فقط بدون افت کیفیت پخش می‌شوند. برای پخش این آهنگ، آن را در تنظیمات ← کیفیت صدا تغییر دهید.</string>
     <string name="addon_blocked_watch">موسیقی از طریق ساعت شما در حال پخش است که کیفیت صدا را به پایین‌تر از حد بدون افت کیفیت محدود می‌کند. پس از بازگشت پخش به گوشی، آهنگ‌های %1$s دوباره پخش می‌شوند.</string>
     <string name="download_addon_left_out_title">دانلود بدون %1$s</string>
     <string name="download_addon_not_allowed">%1$s اجازهٔ دانلود نمی‌دهد، بنابراین آهنگ‌های شما از منابع دیگرتان ذخیره می‌شوند.</string>
@@ -171,7 +171,7 @@
     <string name="dolby_atmos_unavailable">این دستگاه از اتموس پشتیبانی نمی‌کند، بنابراین آهنگ‌ها با نسخهٔ معمولی پخش می‌شوند</string>
     <string name="spatial_audio">صدای فضایی</string>
     <string name="spatial_audio_subtitle">قطعات استریو را برای حس فراگیرتر گسترده‌تر می‌کند</string>
-    <string name="spatial_audio_atmos_subtitle">برای این قطعه متوقف شد — دالبی اتموس از قبل فضایی است</string>
+    <string name="spatial_audio_atmos_subtitle">برای این قطعه متوقف شد؛ دالبی اتموس خودش فضایی است</string>
     <string name="animated_cover_cellular">پخش جلد متحرک از طریق دادهٔ همراه</string>
     <string name="replay">بازپخش</string>
     <string name="replay_subtitle">برترین آهنگ‌ها، هنرمندان، آلبوم‌ها و سبک‌های شما</string>
@@ -311,10 +311,10 @@
     <string name="disable_blend_effects">غیرفعال کردن جلوه‌های ترکیب رنگ</string>
     <string name="disable_blend_effects_subtitle">آیکون‌ها، متن و منوهای تیرهٔ پخش‌کننده را به‌جای رنگ‌پذیری از تصویر جلد، با سفید ساده نمایش می‌دهد</string>
     <string name="liquid_glass">شیشهٔ مایع (Liquid Glass)</string>
-    <string name="liquid_glass_subtitle">شیشهٔ شکست‌نور واقعی در نوار ناوبری شناور. فقط اندروید 12 به بالا؛ مصرف GPU بیشتر.</string>
+    <string name="liquid_glass_subtitle">شیشهٔ شکست‌نور واقعی در نوار ناوبری شناور. فقط اندروید ۱۲ به بالا؛ مصرف GPU بیشتر.</string>
     <string name="progressive_blur">تارشدگی تدریجی</string>
     <string name="glass_performance">عملکرد بهتر برای شیشه</string>
-    <string name="liquid_glass_unavailable">نیازمند اندروید 12 یا جدیدتر است</string>
+    <string name="liquid_glass_unavailable">نیازمند اندروید ۱۲ یا جدیدتر است</string>
     <string name="full_screen_cover_art">جلد تمام‌صفحه</string>
     <string name="player_theme">تم پخش‌کننده</string>
     <string name="player_theme_default">پیش‌فرض</string>
@@ -328,7 +328,7 @@
     <string name="artist_signatures_subtitle">زمانی که اپل موزیک لوگوی عنوان ندارد، امضای دست‌نویس را نمایش می‌دهد</string>
     <string name="artist_signatures_url">نشانی API امضا</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
-    <string name="artist_signatures_unconfigured">پیکربندی نشده — برای تنظیم نشانی API ضربه بزنید</string>
+    <string name="artist_signatures_unconfigured">پیکربندی نشده؛ برای تنظیم نشانی API ضربه بزنید</string>
     <string name="artist_signatures_test_failed">اتصال به API در این نشانی برقرار نشد</string>
     <string name="hide_lyrics_preview">پنهان کردن پیش‌نمایش متن آهنگ</string>
     <string name="hide_lyrics_preview_subtitle">خط متن آهنگ را در صفحهٔ اصلی پخش‌کننده پنهان می‌کند</string>
@@ -586,7 +586,7 @@
     <string name="max_delay_subtitle">حداکثر تاخیر اسکرابل به ثانیه</string>
     <string name="min_song_duration">حداقل مدت آهنگ</string>
     <string name="min_song_duration_subtitle">آهنگ‌های کوتاه‌تر اسکرابل نمی‌شوند</string>
-    <string name="addon_url_description">نشانی افزونه را جای‌گذاری کنید — چه نشانی ریشه و چه manifest.json آن. سومی موزیک قابلیت‌های جست‌وجو و پخش آن را می‌خواند و قطعات را از طریق HTTP ساده درخواست می‌کند.</string>
+    <string name="addon_url_description">نشانی افزونه را جای‌گذاری کنید، چه نشانی ریشه و چه manifest.json آن. سومی موزیک قابلیت‌های جست‌وجو و پخش آن را می‌خواند و قطعات را از طریق HTTP ساده درخواست می‌کند.</string>
     <string name="monthly_listeners">%1$s شنوندهٔ ماهانه</string>
     <string name="name">نام</string>
     <string name="no_playlists_yet">هنوز لیست پخشی نیست. از ردیف بالا برای ساخت یکی استفاده کنید.</string>
@@ -617,7 +617,7 @@
     <string name="reset_to_default">بازنشانی به پیش‌فرض</string>
     <string name="resonance">رزونانس</string>
     <string name="resonance_login">رزونانس</string>
-    <string name="resonance_login_description">برای فعال‌سازی اسکرابل، سرور رزونانس، نام کاربری و کلید API خود را وارد کنید. چیزی به‌صورت خودکار پر نمی‌شود — ابتدا کلید API را در سرور خود بسازید و سپس هر مورد را وارد کنید.</string>
+    <string name="resonance_login_description">برای فعال‌سازی اسکرابل، سرور رزونانس، نام کاربری و کلید API خود را وارد کنید. چیزی به‌صورت خودکار پر نمی‌شود. ابتدا کلید API را در سرور خود بسازید و سپس هر مورد را وارد کنید.</string>
     <string name="resonance_server_hint">https://resonance.env.pm</string>
     <string name="resonance_api_key">کلید API</string>
     <string name="resonance_enter_details">سرور و کلید API خود را وارد کنید</string>
@@ -803,7 +803,7 @@
     <string name="webdav_subtitle">موسیقی روی سرور شما</string>
     <string name="webdav_not_configured">در بخش منابع یک سرور متصل کنید</string>
     <string name="webdav_empty">فایل صوتی روی سرور وب‌داو پیدا نشد. نشانی را در تنظیمات بررسی کنید.</string>
-    <string name="webdav_description">سومی موزیک را به یک پوشهٔ موسیقی وب‌داو متصل کنید — پوشهٔ نکست‌کلود موزیک یا هر سروری که از وب‌داو پشتیبانی می‌کند.</string>
+    <string name="webdav_description">سومی موزیک را به یک پوشهٔ موسیقی وب‌داو متصل کنید: پوشهٔ نکست‌کلود موزیک یا هر سروری که از وب‌داو پشتیبانی می‌کند.</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">قطع اتصال</string>
     <string name="webdav_test_failed">دسترسی ممکن نشد: %1$s</string>
@@ -819,7 +819,7 @@
     <string name="smb_subtitle">موسیقی روی اشتراک‌گذاری فایل</string>
     <string name="smb_not_configured">در بخش منابع یک اشتراک‌گذاری متصل کنید</string>
     <string name="smb_empty">فایل صوتی در اشتراک‌گذاری SMB پیدا نشد. سرور را در بخش منابع بررسی کنید.</string>
-    <string name="smb_description">سومی موزیک را به یک پوشهٔ موسیقی اشتراکی متصل کنید — یک NAS یا اشتراک‌گذاری ویندوزی با SMB.</string>
+    <string name="smb_description">سومی موزیک را به یک پوشهٔ موسیقی اشتراکی متصل کنید: یک NAS یا اشتراک‌گذاری ویندوزی با SMB.</string>
     <string name="smb_server_hint">nas.local یا 192.168.1.10:4445</string>
     <string name="smb_share_hint">نام اشتراک‌گذاری، مثلاً Music</string>
     <string name="smb_folder_hint">پوشه درون اشتراک‌گذاری، مثلاً media/music (اختیاری)</string>
@@ -920,14 +920,14 @@
     <string name="listen_together_code">کد دورهمی</string>
     <string name="listen_together_code_footer">آن را بخوانید یا بفرستید. از حروف O و I استفاده نمی‌شود، پس O همیشه صفر است.</string>
     <string name="copy_code">کپی کردن کد</string>
-    <string name="listen_together_share_text">با من در سومی موزیک گوش بده — کد دورهمی: %1$s</string>
+    <string name="listen_together_share_text">با من در سومی موزیک گوش بده. کد دورهمی: %1$s</string>
     <string name="listen_together_now_playing">در حال پخش</string>
     <string name="listen_together_nothing_playing">هنوز چیزی پخش نمی‌شود</string>
     <string name="listen_together_listening">در حال گوش دادن · %1$d از %2$d</string>
     <string name="listen_together_members_footer">هر دورهمی تا %1$d دستگاه را پشتیبانی می‌کند. هر کسی در آن می‌تواند موسیقی را کنترل کند.</string>
     <string name="listen_together_you">شما</string>
     <string name="listen_together_host">میزبان</string>
-    <string name="listen_together_away">غایب — جایگاهش محفوظ است</string>
+    <string name="listen_together_away">غایب؛ جایش محفوظ است</string>
     <string name="listen_together_landing_title">شروع یک دورهمی</string>
     <string name="listen_together_landing_subtitle">چون موسیقی در کنار هم دل‌نشین‌تر است. دوستانتان را دعوت کنید تا هر کجا که هستند به‌صورت زنده گوش دهند و آهنگ اضافه کنند.</string>
     <string name="listen_together_create_action">ساخت دورهمی</string>
@@ -993,10 +993,10 @@
     <string name="bit_perfect_mode_off_subtitle">صدا از میکسر اندروید و جلوه‌های سومی موزیک عبور می‌کند.</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">اندروید ۱۴ بدون میکس یا بازنمونه‌برداری، DAC را با نرخ و عمق بیت خود هر قطعه باز می‌کند.</string>
-    <string name="bit_perfect_requires_android_14">نیازمند اندروید 14 یا جدیدتر است</string>
+    <string name="bit_perfect_requires_android_14">نیازمند اندروید ۱۴ یا جدیدتر است</string>
     <string name="bit_perfect_mode_dap_exclusive">DAC داخلی (AAudio انحصاری)</string>
     <string name="bit_perfect_mode_dap_exclusive_subtitle">برای پخش‌کننده‌های موسیقی دارای DAC اختصاصی. خروجی هدفون یا لاین را به‌طور انحصاری با نرخ خود هر قطعه باز می‌کند. همهٔ دستگاه‌ها حالت انحصاری را ارائه نمی‌دهند.</string>
-    <string name="bit_perfect_requires_android_8_1">نیازمند اندروید 8.1 یا جدیدتر است</string>
+    <string name="bit_perfect_requires_android_8_1">نیازمند اندروید ۸٫۱ یا جدیدتر است</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC (درایور مستقیم)</string>
     <string name="bit_perfect_mode_usb_direct_subtitle">سومی موزیک در هر نسخهٔ اندرویدی مستقیماً DAC را هدایت می‌کند و ولوم را روی خود DAC تنظیم می‌کند. مجوز USB درخواست می‌کند. ممکن است بسیار بلندتر از خروجی عادی باشد.</string>
     <string name="dac_volume">ولوم DAC</string>
@@ -1037,7 +1037,7 @@
     <string name="source_downloads_off">فقط پخش آنلاین</string>
     <string name="lossless_output_permission">بررسی کدک بلوتوث</string>
     <string name="lossless_output_permission_denied">مجوز دستگاه‌های نزدیک خاموش است</string>
-    <string name="lossless_output_permission_denied_detail">برای باز کردن تنظیمات و دادن مجوز «دستگاه‌های نزدیک» ضربه بزنید — بدون آن نمی‌توانیم کدک بلوتوث شما را بخوانیم</string>
+    <string name="lossless_output_permission_denied_detail">برای باز کردن تنظیمات و دادن مجوز «دستگاه‌های نزدیک» ضربه بزنید. بدون آن نمی‌توانیم کدک بلوتوث شما را بخوانیم</string>
     <string name="lossless_output_permission_detail">به «دستگاه‌های نزدیک» اجازه دهید تا هدفون‌های LDAC، LHDC یا سامسونگ UHQ بتوانند افزونه‌های مخصوص بدون افت کیفیت را باز کنند</string>
     <string name="cached_songs">آهنگ‌های ذخیره‌شده در کش</string>
     <string name="cached_songs_subtitle">آهنگ‌های یوتیوب و جیوساون در حافظهٔ نهان آهنگ</string>
@@ -1100,7 +1100,7 @@
     <string name="wear_os_update_available">به‌روزرسانی موجود است</string>
     <string name="wear_os_unknown">نصب‌شده · بررسی نسخه ممکن نشد</string>
     <string name="wear_os_sending">در حال ارسال به ساعت…</string>
-    <string name="wear_os_sent">ارسال شد — در صورت درخواست، مراحل را روی ساعت تکمیل کنید</string>
+    <string name="wear_os_sent">ارسال شد. در صورت درخواست، مراحل را روی ساعت تکمیل کنید</string>
     <string name="wear_os_send_failed">ارسال به‌روزرسانی ممکن نشد (%1$s)</string>
     <string name="wear_os_install">نصب</string>
     <string name="wear_os_update">به‌روزرسانی</string>
@@ -1115,7 +1115,7 @@
     <string name="wear_os_installing">در حال نصب سومی موزیک روی ساعت…</string>
     <string name="wear_os_installed">نصب شد. اکنون می‌توانید اشکال‌زدایی بی‌سیم را خاموش کنید.</string>
     <string name="wear_os_failed">انجام نشد (%1$s). کد را بررسی کرده و دوباره تلاش کنید.</string>
-    <string name="wear_os_unsupported">نصب روی ساعت نیازمند اندروید 11 یا جدیدتر روی این گوشی است.</string>
+    <string name="wear_os_unsupported">نصب روی ساعت نیازمند اندروید ۱۱ یا جدیدتر روی این گوشی است.</string>
     <string name="wear_os_code_hint">کد جفت‌سازی</string>
     <string name="wear_os_done">انجام شد</string>
     <string name="signed_by">امضاشده توسط %1$s</string>
@@ -1253,7 +1253,7 @@
     <string name="network">شبکه</string>
     <string name="proxy">پراکسی</string>
     <string name="proxy_subtitle">ترافیک سومی موزیک را از طریق پراکسی HTTP، HTTPS یا SOCKS5 هدایت کنید.</string>
-    <string name="proxy_off">خاموش — استفاده از اتصال مستقیم</string>
+    <string name="proxy_off">خاموش؛ اتصال مستقیم است</string>
     <string name="proxy_not_configured">فعال، اما نشانی تنظیمی وجود ندارد</string>
     <string name="proxy_on">روشن</string>
     <string name="proxy_enable">استفاده از پراکسی</string>

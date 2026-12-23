@@ -96,6 +96,11 @@ enum class TopPickMood(val params: String, val shelfWords: List<String> = emptyL
 
     companion object {
         const val CATEGORY_BROWSE_ID = "FEmusic_moods_and_genres_category"
+
+        /** Which mood a whole category of YouTube Music's is; null for a genre. */
+        fun ofCategory(params: String?): TopPickMood? =
+            listOf(CHILL, COMMUTING, ENERGY, FEEL_GOOD, FOCUS, GAMING, PARTY, LOVE, FEELING_BLUE, SLEEP, FITNESS)
+                .firstOrNull { it.params == params }
     }
 }
 

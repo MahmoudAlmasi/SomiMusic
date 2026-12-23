@@ -32,8 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -56,6 +54,15 @@ import com.mahmoud.somimusic.ui.components.feedSkeleton
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 import com.mahmoud.somimusic.ui.components.PageTitle
+import com.mahmoud.somimusic.ui.theme.LensShape
+import com.mahmoud.somimusic.ui.theme.Ink
+import com.mahmoud.somimusic.ui.graphics.ColorUtils
+import com.mahmoud.somimusic.data.model.TopPickMood
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.luminance
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,9 +156,9 @@ private fun MoodGenreCard(
 }
 
 /**
- * A solid stripe down the left and the category's cover filling the rest,
- * redrawn as a duotone of the stripe's colour so every card reads as one
- * tinted sleeve rather than a photo pasted onto a swatch.
+ * The category's cover as Somi sees it: through one of her lenses, on a card in
+ * the category's colour. A mood has the colour that its cards have everywhere
+ * else in the app.
  *
  * Only the artwork: the caller sizes, clips and makes it clickable, which is
  * how the TV app wraps the same sleeve in its own focus treatment.
@@ -162,93 +169,83 @@ fun MoodGenreSleeve(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
-    val tone = remember(item.stripeColor, item.title) { moodTone(item) }
-    Box(modifier = modifier.background(tone.stripe)) {
+    val color = remember(item) { item.color().underWhite() }
+    val outwards = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    Box(
+        modifier.background(Brush.verticalGradient(listOf(lerp(color, Color.White, .04f), lerp(color, Ink, .55f)))),
+    ) {
         Box(
             Modifier
-                .align(Alignment.CenterEnd)
+                .align(Alignment.TopEnd)
                 .fillMaxHeight()
-                .fillMaxWidth(1f - MOOD_STRIPE_FRACTION)
-                .background(tone.placeholder),
+                .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                // The card's corner cuts into it, which leaves the title its room.
+                .graphicsLayer {
+                    translationX = outwards * size.width * .17f
+                    translationY = size.height * .13f
+                    shape = LensShape
+                    clip = true
+                }
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .06f)))),
         ) {
             item.thumbnailUrl?.let { artwork ->
                 AsyncImage(
                     model = artwork,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    colorFilter = tone.duotone,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawWithCache {
+                            // The lens is of the card's colour too.
+                            val glass = Brush.verticalGradient(
+                                listOf(color.copy(alpha = .10f), lerp(color, Ink, .55f).copy(alpha = .55f)),
+                            )
+                            onDrawWithContent {
+                                drawContent()
+                                drawRect(glass)
+                            }
+                        },
                 )
             }
         }
-        // Pale stripes (Energize's cream, Feel good's mint) would swallow
-        // white type; a soft shade under the title keeps it legible.
-        Box(
-            Modifier
-                .matchParentSize()
-                .background(Brush.verticalGradient(0f to Color.Black.copy(alpha = .24f), .62f to Color.Transparent)),
-        )
         Text(
             text = item.title,
-            style = titleStyle.copy(
-                shadow = Shadow(Color.Black.copy(alpha = .35f), offset = Offset(0f, 1f), blurRadius = 6f),
-            ),
+            style = titleStyle.copy(shadow = Shadow(Ink.copy(alpha = .45f), offset = Offset(0f, 1f), blurRadius = 8f)),
             fontWeight = FontWeight.Bold,
             color = Color.White,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .fillMaxWidth(.62f)
+                .padding(start = 14.dp, top = 12.dp),
         )
     }
 }
 
-private class MoodTone(val stripe: Color, val placeholder: Color, val duotone: ColorFilter)
-
-private fun moodTone(item: MoodGenre): MoodTone {
-    val base = item.stripeColor?.let { Color(it.toInt()) } ?: fallbackMoodColor(item.title)
-    // YouTube's palette is already pastel; a touch of black keeps it from
-    // glowing against the black page.
-    val stripe = lerp(base, Color.Black, .08f)
-    val shadow = lerp(base, Color.Black, .68f)
-    val highlight = lerp(base, Color.White, .32f)
-    return MoodTone(
-        stripe = stripe,
-        placeholder = lerp(shadow, highlight, .45f),
-        duotone = duotone(shadow, highlight),
-    )
-}
-
 /**
- * Maps each pixel's luminance onto the ramp [shadow] to [highlight]. Offsets
- * are in 0..255, which Compose honours on Skia too (it rescales them).
+ * The card's colour. YouTube's own for a genre are pastel, and some are grey: they
+ * are deepened until white can be read on them, and a grey gives way to a colour.
  */
-private fun duotone(shadow: Color, highlight: Color): ColorFilter {
-    fun channel(from: Float, to: Float): FloatArray {
-        val span = to - from
-        return floatArrayOf(span * .299f, span * .587f, span * .114f, 0f, from * 255f)
+private fun MoodGenre.color(): Color {
+    TopPickMood.ofCategory(params)?.let { return it.style().light }
+    val hsl = FloatArray(3)
+    stripeColor?.let { ColorUtils.colorToHSL(it.toInt(), hsl) }
+    if (hsl[1] < .08f) {
+        hsl[0] = (title.hashCode() and Int.MAX_VALUE) % GENRE_HUES * (360f / GENRE_HUES)
     }
-    return ColorFilter.colorMatrix(
-        ColorMatrix(
-            channel(shadow.red, highlight.red) +
-                channel(shadow.green, highlight.green) +
-                channel(shadow.blue, highlight.blue) +
-                floatArrayOf(0f, 0f, 0f, 1f, 0f),
-        ),
-    )
+    hsl[1] = hsl[1].coerceIn(.50f, .72f)
+    hsl[2] = hsl[2].coerceIn(.36f, .46f)
+    return Color(ColorUtils.HSLToColor(hsl))
 }
 
-/** For a button that came without YouTube's colour: muted, never neon. */
-private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() and Int.MAX_VALUE) % 8) {
-    0 -> Color(0xFFCC6A55)
-    1 -> Color(0xFFC07A92)
-    2 -> Color(0xFF9C8AC0)
-    3 -> Color(0xFF8090C8)
-    4 -> Color(0xFFD0A060)
-    5 -> Color(0xFF6A88B0)
-    6 -> Color(0xFF7AAED0)
-    else -> Color(0xFF86B890)
+private const val GENRE_HUES = 9
+
+/** This colour, as light as it can be with white written on it. */
+private fun Color.underWhite(): Color {
+    var shade = 0f
+    while (lerp(this, Ink, shade).luminance() > .3f) shade += .04f
+    return lerp(this, Ink, shade)
 }
 
 /** Gap between mood cards, in both directions. */
@@ -258,9 +255,6 @@ private val MOOD_CARD_SHAPE = RoundedCornerShape(18.dp)
 
 /** Width over height; a two-column phone row lands at about 100dp tall. */
 const val MOOD_CARD_ASPECT = 1.72f
-
-/** How much of the card the solid stripe covers before the artwork starts. */
-private const val MOOD_STRIPE_FRACTION = .28f
 
 /**
  * The narrowest a mood card is let get before the row drops a column.
