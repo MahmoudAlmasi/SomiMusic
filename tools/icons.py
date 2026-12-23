@@ -219,7 +219,11 @@ ic_headphones headphones
 ic_heart heart
 ic_heart_filled heart:fill
 ic_more dots-three
+ic_next skip-forward:fill
+ic_pause pause:fill lit
 ic_phone device-mobile
+ic_play play:fill lens
+ic_previous skip-back:fill
 ic_queue queue
 ic_repeat repeat
 ic_shuffle shuffle
@@ -312,7 +316,7 @@ def drawable(path, look):
         android:pathData="M12,21m-1.5,0a1.5,1.5 0,1 1,3 0a1.5,1.5 0,1 1,-3 0" />
 ''',
         "lens": LENS_PATH.format(color="#FFFFFFFF"),
-        "lit": LENS_PATH.format(color="@color/amber"),
+        "lit": LENS_PATH.format(color="#FFFFA040"),
     }.get(look, "")
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- From Phosphor Icons, made by tools/icons.py. -->

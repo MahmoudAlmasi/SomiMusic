@@ -485,8 +485,9 @@ private fun PlayDisc(
                 Icon(
                     painter = painterResource(if (np.playing) R.drawable.ic_pause else R.drawable.ic_play),
                     contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(size * 0.38f),
+                    // The lens, lit while the music plays: its colours are its own.
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(size * 0.62f),
                 )
             }
         }

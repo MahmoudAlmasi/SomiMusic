@@ -9,7 +9,7 @@
         android:scaleX="0.48"
         android:scaleY="0.48">
         <path
-            android:fillColor="@color/amber"
+            android:fillColor="#FFFFA040"
             android:pathData="M50,8C68,8 80,8.8 87,12.6C94,16.6 96.6,23.6 95.4,33.4C93.6,49 88.6,64.6 80,75.6C72.4,85.4 62,91 50,91C38,91 27.6,85.4 20,75.6C11.4,64.6 6.4,49 4.6,33.4C3.4,23.6 6,16.6 13,12.6C20,8.8 32,8 50,8Z" />
     </group>
     <group
