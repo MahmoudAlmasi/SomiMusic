@@ -20,6 +20,14 @@ class LocalizationTest {
     }
 
     @Test
+    fun supportedLanguages_containsPersian() {
+        val faLanguage = SUPPORTED_LANGUAGES.firstOrNull { it.tag == "fa" }
+        assertNotNull("Persian language must be in SUPPORTED_LANGUAGES", faLanguage)
+        assertEquals(R.string.persian, faLanguage?.nameRes)
+        assertEquals(R.string.persian, languageDisplayNameRes("fa"))
+    }
+
+    @Test
     fun localesConfig_matchesSupportedLanguages() {
         val projectRoot = File(".").canonicalFile
         val resDir = if (File(projectRoot, "app/src/main/res").exists()) {
@@ -42,12 +50,14 @@ class LocalizationTest {
             if (name != null) configuredLocales.add(name)
         }
 
+        assertTrue("locales_config.xml must include 'fa'", configuredLocales.contains("fa"))
+
         for (lang in SUPPORTED_LANGUAGES.filter { it.tag.isNotEmpty() }) {
             assertTrue(
                 "locales_config.xml must include '${lang.tag}'",
                 configuredLocales.contains(lang.tag),
             )
         }
-        assertEquals(listOf("en", "de"), configuredLocales)
+        assertEquals(listOf("en", "de", "fa"), configuredLocales)
     }
 }

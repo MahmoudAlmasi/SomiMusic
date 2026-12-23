@@ -14,6 +14,8 @@
     <string name="autoplay_off">Auto-AI-DJ aus</string>
     <string name="autoplay_on">Auto-AI-DJ an</string>
     <string name="autoplay_queue_description">Personalisierte Titel für die Wiedergabe als Nächstes</string>
+    <string name="automix_stopped_karaoke">Automix: pausiert, solange Karaoke an ist</string>
+    <string name="automix_waiting_cool">Automix: wartet, bis das Handy abgekühlt ist</string>
     <string name="bit_depth">%1$d-Bit</string>
     <string name="cancel">Abbrechen</string>
     <string name="cast">Cast</string>
@@ -120,6 +122,16 @@
     <string name="shuffle_on">Zufallswiedergabe an</string>
     <string name="stereo">Stereo</string>
     <string name="translate_lyrics">Songtext übersetzen</string>
+    <string name="karaoke_start">Mitsingen: Gesang leiser stellen</string>
+    <string name="karaoke_stop">Mitsingen beenden</string>
+    <string name="karaoke_preparing">Gesang wird vorbereitet</string>
+    <string name="karaoke_not_on_output">Karaoke kann den Ton dieser Ausgabe nicht ändern</string>
+    <string name="karaoke_failed">Karaoke konnte diesen Song nicht lesen</string>
+    <string name="karaoke_stem_vocals">Gesang</string>
+    <string name="karaoke_stem_drums">Schlagzeug</string>
+    <string name="karaoke_stem_bass">Bass</string>
+    <string name="karaoke_stem_other">Instrumente</string>
+    <string name="karaoke_device_too_slow">Karaoke braucht ein leistungsstarkes Handy. Dieses ist nicht schnell genug, damit es flüssig läuft.</string>
     <string name="translating_lyrics_to">Wird ins %1$s übersetzt…</string>
     <string name="up_next">Als Nächstes</string>
     <string name="upgrading_quality">Qualität wird hochgestuft</string>
@@ -140,7 +152,6 @@
     <string name="downloaded">Heruntergeladen</string>
     <string name="explore">Entdecken</string>
     <string name="library">Bibliothek</string>
-    <string name="library_not_connected">Deine YouTube-Music-Bibliothek ist in dieser Sitzung nicht verfügbar.</string>
     <string name="new_playlist">Neue Playlist</string>
     <string name="on_device">Auf dem Gerät</string>
     <string name="personalized_recommendations">Erhalte personalisierte Empfehlungen</string>
@@ -171,6 +182,7 @@
     <string name="shelf_from_your_library">Aus deiner Mediathek</string>
     <string name="shelf_hits_today">Heutige Hits</string>
     <string name="shelf_listen_again">Erneut anhören</string>
+    <string name="speed_dial">Kurzwahl</string>
     <string name="shelf_mixed_for_you">Für dich gemixt</string>
     <string name="shelf_new_releases">Neuerscheinungen</string>
     <string name="shelf_quick_picks">Schnellauswahl</string>
@@ -207,7 +219,6 @@
     <string name="queue_add_all_to_playlist">Alle zur Playlist hinzufügen</string>
     <string name="mixes_yours">Deine Mixe</string>
     <string name="mixes_none">Noch keine Mixe. Hör weiter Musik, dann erstellt YouTube Music welche für dich.</string>
-    <string name="mixes_not_connected">Personalisierte Mixe sind in dieser Sitzung nicht verfügbar.</string>
     <string name="best_part">Beste Stelle</string>
     <string name="best_part_description">Zur besten Stelle springen</string>
     <string name="watch_output">Uhr</string>
@@ -289,4 +300,23 @@
     <string name="mix_view_seconds">%1$d Sek.</string>
     <string name="mix_view_bpm">%1$d BPM</string>
     <string name="automix_overview_unavailable">Kein Automix-Übergang steht bevor</string>
+    <string name="home_chip_empty">Hierzu gibt es gerade nichts.</string>
+    <string name="library_sign_in_description">Verbinde dein Google-Konto, um deine Lieblingssongs, Playlists und deinen YouTube-Music-Verlauf hier zu sehen.</string>
+    <string name="sign_in">Verbinden</string>
+    <string name="sign_in_with_google">Weiter mit Google</string>
+    <string name="sign_in_youtube_music">YouTube Music verbinden</string>
+    <string name="connect_output_subtitle">SomiMusic auf dem PC · Gleiches Netzwerk</string>
+    <string name="connect_output_playing_there">Spielt dort %1$s</string>
+    <string name="queue_shuffle">Zufallswiedergabe</string>
+    <string name="queue_repeat">Wiederholen</string>
+    <string name="queue_automix">Automix</string>
+    <string name="queue_automix_on">Automix an</string>
+    <string name="queue_automix_off">Automix aus</string>
+    <string name="queue_continue_playing">Weiterhören</string>
+    <string name="queue_from_source">Aus %1$s</string>
+    <string name="queue_from_queue">Aus der Warteschlange</string>
+    <string name="queue_from_autoplay">Vom AI-DJ</string>
+    <string name="queue_from_autoplay_repeat_all">Vom AI-DJ (Warteschlange wird wiederholt, AI-DJ pausiert)</string>
+    <string name="queue_from_autoplay_repeat_one">Vom AI-DJ (Titel wird wiederholt, überspringen für ähnliche Musik)</string>
+    <string name="queue_is_empty">Warteschlange ist leer</string>
 </resources>
