@@ -1,10 +1,15 @@
-name = "somimusic-access"
+# The access service behind https://somimusic-auth.somitv.workers.dev; see ../CLOUDFLARE_SETUP.md.
+name = "somimusic-auth"
 main = "worker.js"
 compatibility_date = "2026-12-05"
+workers_dev = true
+# A preview address would keep every older version of this service reachable.
+preview_urls = false
 
+# No id on purpose: Wrangler keeps the namespace the deployed Worker already
+# uses, and creates one on a first deployment. Needs Wrangler 4.45 or newer.
 [[kv_namespaces]]
 binding = "USERS_KV"
-id = "REPLACE_WITH_USERS_KV_NAMESPACE_ID"
 
 [[durable_objects.bindings]]
 name = "DEVICE_LOCKS"
@@ -13,3 +18,15 @@ class_name = "DeviceLock"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["DeviceLock"]
+
+# Sign-ins per minute, counted for each address and for each account.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "7001"
+
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[observability]
+enabled = true
