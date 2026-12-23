@@ -40,7 +40,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -56,7 +55,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.data.model.BrowseItem
@@ -81,6 +79,7 @@ import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.components.songListSkeleton
 import com.mahmoud.somimusic.ui.icons.AppIcons
 import java.util.Locale
+import com.mahmoud.somimusic.ui.components.coverGround
 
 @Composable
 fun SearchScreen(
@@ -768,7 +767,7 @@ private fun TypeaheadSongRow(
                         .matchParentSize()
                         .clip(RoundedCornerShape(8.dp))
                         .thumbnailBorder(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .coverGround(),
                 )
                 if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
             }
@@ -963,7 +962,7 @@ private fun RecentSearchEntityRow(
                         .size(52.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .thumbnailBorder(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .coverGround(),
                 )
                 if (isCurrent && isPlaying) {
                     SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -1033,7 +1032,10 @@ private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() ->
                     if (item.type == BrowseType.ARTIST) CircleShape
                     else RoundedCornerShape(8.dp),
                 )
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .then(
+                    if (item.type == BrowseType.ARTIST) Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                    else Modifier.coverGround(),
+                ),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

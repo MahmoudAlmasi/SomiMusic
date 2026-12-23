@@ -61,6 +61,7 @@ import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 import com.mahmoud.somimusic.ui.components.PageTitle
 import com.mahmoud.somimusic.ui.icons.SomiMark
 import androidx.compose.material3.Icon
+import com.mahmoud.somimusic.ui.components.coverGround
 
 /**
  * YouTube Music's "Mixed for you" cards, laid out the way Apple Music lays out
@@ -324,7 +325,7 @@ private fun FeatureCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .coverGround(),
         )
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text(

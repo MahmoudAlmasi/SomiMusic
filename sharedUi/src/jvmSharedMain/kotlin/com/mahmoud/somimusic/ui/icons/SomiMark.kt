@@ -22,7 +22,7 @@ val SomiMark: ImageVector by lazy {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).addPath(
-        pathData = addPathNodes(MARK),
+        pathData = addPathNodes(SOMI_MARK),
         pathFillType = PathFillType.EvenOdd,
         fill = SolidColor(Color.Black),
     ).build()
@@ -45,7 +45,8 @@ internal val SOMI_BARS = listOf(
     20.06f to 3.0f,
 )
 
-private const val MARK = SOMI_FRAME +
+/** The whole mark, on the same grid. Even-odd. */
+internal const val SOMI_MARK = SOMI_FRAME +
     "M3.28,10.92a0.68,0.68 0 0 1 1.35,0v1.95a0.68,0.68 0 0 1 -1.35,0Z" +
     "M5.42,9.32a0.68,0.68 0 0 1 1.35,0v5.15a0.68,0.68 0 0 1 -1.35,0Z" +
     "M7.58,10.32a0.68,0.68 0 0 1 1.35,0v3.15a0.68,0.68 0 0 1 -1.35,0Z" +

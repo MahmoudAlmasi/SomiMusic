@@ -993,7 +993,7 @@ internal fun SheetTrackHeader(
                 .trackArtSize(52.dp, song.isVideo)
                 .clip(RoundedCornerShape(8.dp))
                 .thumbnailBorder(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .coverGround(),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

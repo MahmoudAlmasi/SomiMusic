@@ -402,7 +402,7 @@ private fun GlassNowPlaying(
                     // the player flies to: only one is composed at rest.
                     .playerDockArt(dock, ACCESSORY_ART_CORNER)
                     .clip(RoundedCornerShape(ACCESSORY_ART_CORNER))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .coverGround(),
             ) {
                 MiniPlayerArtwork(song, autoMixArtwork)
                 if (showsPicture) {

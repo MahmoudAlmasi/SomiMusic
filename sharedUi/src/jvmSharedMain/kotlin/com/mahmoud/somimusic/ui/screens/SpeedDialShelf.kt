@@ -44,6 +44,7 @@ import com.mahmoud.somimusic.ui.components.ShelfRow
 import com.mahmoud.somimusic.ui.components.contextClick
 import com.mahmoud.somimusic.ui.components.longPressMenuClickable
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
+import com.mahmoud.somimusic.ui.components.coverGround
 
 /** Tiles stacked in each column of the grid. */
 private const val SPEED_DIAL_ROWS = 3
@@ -191,7 +192,7 @@ private fun SpeedDialTile(
             .size(size)
             .clip(SPEED_DIAL_TILE_SHAPE)
             .thumbnailBorder(SPEED_DIAL_TILE_SHAPE)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .coverGround()
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .contextClick(onLongPress),
     ) {
