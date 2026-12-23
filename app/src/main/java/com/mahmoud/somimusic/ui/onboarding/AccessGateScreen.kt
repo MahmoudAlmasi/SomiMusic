@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +48,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,6 +67,17 @@ import com.mahmoud.somimusic.ui.player.WelcomeMeshPalettes
 import com.mahmoud.somimusic.ui.player.cyclingMeshPalette
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
+import com.mahmoud.somimusic.ui.theme.SomiMusicTheme
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 /**
  * The sign-in SomiMusic opens with, and the only thing drawn until it is passed.
@@ -99,42 +108,65 @@ internal fun AccessGateScreen(
         }
     }
 
+    // Night, whichever theme the app is in: this is the door, not a page.
+    SomiMusicTheme(darkTheme = true) {
+        BoxWithConstraints(
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                // A tap on the backdrop puts the keyboard away.
+                .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
+        ) {
+            NightLight(Modifier.fillMaxWidth().height(maxHeight * 0.62f))
+            if (status is AccessGateStatus.Checking && !submitted) {
+                LaunchCheck(Modifier.align(Alignment.Center))
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        // As tall as the screen at least, so that the form stands in its middle.
+                        .heightIn(min = maxHeight - 96.dp)
+                        .padding(horizontal = 28.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    SignInForm(
+                        status = status,
+                        username = username,
+                        onUsernameChange = { username = it.take(USERNAME_LIMIT) },
+                        password = password,
+                        onPasswordChange = { password = it.take(PASSWORD_LIMIT) },
+                        onSubmit = submit,
+                        onRetry = onRetry.takeUnless { submitted },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The app's own colours, moving, and gone into the dark where the form begins. */
+@Composable
+private fun NightLight(modifier: Modifier) {
     Box(
         modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            // A tap on the backdrop puts the keyboard away.
-            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Black, 0.35f to Color.Black.copy(alpha = 0.7f), 1f to Color.Transparent),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
     ) {
         MeshGradientBackground(
             palette = cyclingMeshPalette(WelcomeMeshPalettes),
             trackKey = "access-gate",
             continuous = true,
         )
-        if (status is AccessGateStatus.Checking && !submitted) {
-            LaunchCheck(Modifier.align(Alignment.Center))
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .systemBarsPadding()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                SignInCard(
-                    status = status,
-                    username = username,
-                    onUsernameChange = { username = it.take(USERNAME_LIMIT) },
-                    password = password,
-                    onPasswordChange = { password = it.take(PASSWORD_LIMIT) },
-                    onSubmit = submit,
-                    onRetry = onRetry.takeUnless { submitted },
-                )
-            }
-        }
     }
 }
 
@@ -152,18 +184,18 @@ private fun LaunchCheck(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        BrandPortrait(72.dp)
-        CircularProgressIndicator(color = Color.White)
+        BrandPortrait(96.dp)
+        CircularProgressIndicator()
         Text(
             text = stringResource(R.string.access_checking),
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.8f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun SignInCard(
+private fun SignInForm(
     status: AccessGateStatus,
     username: String,
     onUsernameChange: (String) -> Unit,
@@ -176,97 +208,125 @@ private fun SignInCard(
     val checking = status is AccessGateStatus.Checking
     val failure = (status as? AccessGateStatus.Denied)?.failure
 
-    Surface(
-        modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        // Said outright: Material only knows the text colour for a surface that
-        // is exactly the theme's, and leaves the title black on this one.
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 8.dp,
+    Column(
+        modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            BrandPortrait(58.dp)
-            Text(
-                text = stringResource(failure?.titleRes() ?: R.string.access_gate_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(failure?.messageRes() ?: R.string.access_gate_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (failure == null) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-
-            OutlinedTextField(
-                value = username,
-                onValueChange = onUsernameChange,
-                enabled = !checking,
-                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
-                label = { Text(stringResource(R.string.access_username)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                ),
-            )
-            OutlinedTextField(
-                value = password,
-                onValueChange = onPasswordChange,
-                enabled = !checking,
-                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Password },
-                label = { Text(stringResource(R.string.access_password)) },
-                singleLine = true,
-                visualTransformation = if (passwordShown) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                trailingIcon = {
-                    IconButton(onClick = { passwordShown = !passwordShown }) {
-                        Icon(
-                            if (passwordShown) AppIcons.VisibilityOff else AppIcons.Visibility,
-                            contentDescription = stringResource(
-                                if (passwordShown) R.string.access_hide_password else R.string.access_show_password,
-                            ),
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-            )
-            Button(
-                onClick = onSubmit,
-                enabled = !checking && username.isNotBlank() && password.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (checking) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else {
-                    Text(stringResource(R.string.access_continue))
+        BrandPortrait(128.dp)
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(failure?.titleRes() ?: R.string.app_name),
+            style = if (failure?.titleRes() == null) {
+                MaterialTheme.typography.displayLarge
+            } else {
+                MaterialTheme.typography.headlineSmall
+            },
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(failure?.messageRes() ?: R.string.access_gate_description),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (failure == null) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.error
+            },
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(top = 8.dp, bottom = 28.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        GateField(
+            value = username,
+            onValueChange = onUsernameChange,
+            hint = stringResource(R.string.access_username),
+            enabled = !checking,
+            type = ContentType.Username,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
+        )
+        Spacer(Modifier.height(12.dp))
+        GateField(
+            value = password,
+            onValueChange = onPasswordChange,
+            hint = stringResource(R.string.access_password),
+            enabled = !checking,
+            type = ContentType.Password,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+            hidden = !passwordShown,
+            trailingIcon = {
+                IconButton(onClick = { passwordShown = !passwordShown }) {
+                    Icon(
+                        if (passwordShown) AppIcons.VisibilityOff else AppIcons.Visibility,
+                        contentDescription = stringResource(
+                            if (passwordShown) R.string.access_hide_password else R.string.access_show_password,
+                        ),
+                    )
                 }
+            },
+        )
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = onSubmit,
+            enabled = !checking && username.isNotBlank() && password.isNotEmpty(),
+            shape = FieldShape,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+        ) {
+            if (checking) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    strokeWidth = 2.dp,
+                )
+            } else {
+                Text(stringResource(R.string.access_continue), style = MaterialTheme.typography.titleMedium)
             }
-            if (onRetry != null && failure.isWorthRetrying()) {
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.access_try_again)) }
-            }
+        }
+        if (onRetry != null && failure.isWorthRetrying()) {
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.access_try_again)) }
         }
     }
 }
+
+@Composable
+private fun GateField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    enabled: Boolean,
+    type: ContentType,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    hidden: Boolean = false,
+    trailingIcon: (@Composable () -> Unit)? = null,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().semantics { contentType = type },
+        label = { Text(hint) },
+        singleLine = true,
+        shape = FieldShape,
+        visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
+        trailingIcon = trailingIcon,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+        ),
+    )
+}
+
+private val FieldShape = RoundedCornerShape(16.dp)
 
 @Composable
 private fun BrandPortrait(size: Dp) {
@@ -278,11 +338,11 @@ private fun BrandPortrait(size: Dp) {
     )
 }
 
-@StringRes
-private fun AccessFailure.titleRes(): Int = when (this) {
+/** What stands in place of the app's name when it is about more than a wrong key. */
+private fun AccessFailure.titleRes(): Int? = when (this) {
     AccessFailure.SUBSCRIPTION_EXPIRED -> R.string.access_expired_title
     AccessFailure.DISABLED, AccessFailure.DEVICE_MISMATCH -> R.string.access_denied_title
-    else -> R.string.access_gate_title
+    else -> null
 }
 
 @StringRes

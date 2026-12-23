@@ -1,7 +1,6 @@
 package com.mahmoud.somimusic
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -30,7 +29,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -47,18 +45,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -110,7 +105,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,7 +145,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import com.mahmoud.somimusic.data.model.durationMillis
 import com.mahmoud.somimusic.data.scrobbling.LastFM
-import com.mahmoud.somimusic.data.scrobbling.ResonanceManager
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.BitPerfectMode
 import com.mahmoud.somimusic.ui.AddonBlockedAlert
@@ -195,7 +188,6 @@ import com.mahmoud.somimusic.ui.components.SourceProxyEditorAlert
 import com.mahmoud.somimusic.ui.screens.SettingsScreen
 import com.mahmoud.somimusic.ui.screens.SourceEditorAlert
 import com.mahmoud.somimusic.ui.screens.SourcesScreen
-import com.mahmoud.somimusic.data.sources.TrackMatcher
 import com.mahmoud.somimusic.ui.screens.SpotifyCanvasAuthScreen
 import com.mahmoud.somimusic.ui.screens.SpotifyLibraryScreen
 import com.mahmoud.somimusic.data.spotify.SPOTIFY_PAGE_PREFIX
@@ -204,7 +196,6 @@ import com.mahmoud.somimusic.playback.LinkRequest
 import com.mahmoud.somimusic.playback.MusicLink
 import com.mahmoud.somimusic.playback.OriginalVersion
 import com.mahmoud.somimusic.playback.PlayerDeepLink
-import com.mahmoud.somimusic.playback.QueueBuilder
 import com.mahmoud.somimusic.playback.QueueCoordinator
 import com.mahmoud.somimusic.playback.QueueCoordinator.asQueueEntry
 import com.mahmoud.somimusic.playback.QueueShuffle
@@ -213,7 +204,6 @@ import com.mahmoud.somimusic.playback.QueueSource
 import com.mahmoud.somimusic.playback.cast.CastController
 import com.mahmoud.somimusic.data.model.QueueTier
 import com.mahmoud.somimusic.playback.autoplayEnabledFor
-import com.mahmoud.somimusic.playback.autoplaySectionStart
 import com.mahmoud.somimusic.playback.beginRadioQueue
 import com.mahmoud.somimusic.playback.commitRadioQueue
 import com.mahmoud.somimusic.playback.moveQueueEntryToUser
@@ -232,14 +222,12 @@ import com.mahmoud.somimusic.playback.playBoundedContext
 import com.mahmoud.somimusic.playback.contextEntryKey
 import com.mahmoud.somimusic.playback.toMediaItem
 import com.mahmoud.somimusic.playback.toSong
-import com.mahmoud.somimusic.playback.toDirectYouTubeMediaItem
 import com.mahmoud.somimusic.playback.toggleAutoplay
 import com.mahmoud.somimusic.playback.toggleShuffle
 import com.mahmoud.somimusic.playback.upgradeQuality
 import com.mahmoud.somimusic.playback.revertToOriginal
 import com.mahmoud.somimusic.playback.swapToVersion
 import com.mahmoud.somimusic.playback.smart.VersionAudioAligner
-import com.mahmoud.somimusic.download.DownloadSession
 import com.mahmoud.somimusic.download.DownloadStore
 import com.mahmoud.somimusic.download.MediaTagger
 import com.mahmoud.somimusic.download.DownloadTarget
@@ -401,6 +389,11 @@ import dev.chrisbanes.haze.materials.HazeMaterials
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import java.util.Locale
+import com.mahmoud.somimusic.ui.components.greeting
+import com.mahmoud.somimusic.ui.components.TopBarTitles
+import com.mahmoud.somimusic.ui.components.TopBarContentHeight
+import com.mahmoud.somimusic.ui.components.LocalTopBarTitles
+import com.mahmoud.somimusic.ui.icons.SomiMark
 
 /** A full first screen of a native YouTube Music radio before AutoPlay tops it up. */
 /** How much of an artist page's header scrolls away before the top fade begins. */
@@ -1363,33 +1356,11 @@ private fun SomiMusicApp(
         MainViewModel.Feed.MIXES -> mixesPull
         null -> null
     }
-    val scrolled by remember(currentListState) {
-        derivedStateOf {
-            currentListState.firstVisibleItemIndex > 0 ||
-                currentListState.firstVisibleItemScrollOffset > 24
-        }
-    }
-
-    // A pushed album/artist/playlist page has a large header of its own — the
-    // sleeve, or an artist's photo running edge to edge — which owns the title
-    // until it is scrolled away, exactly as a tab's big heading does. The state
-    // is hoisted because the bar lives beside that page rather than inside it,
-    // and is rebuilt per page: pushing a second one must not inherit the
-    // first's scroll offset.
-    // As [detailListState], for Replay: its own large heading owns the title
-    // until it is scrolled away, and the bar lives out here rather than on the
-    // page. Rebuilt per opening so reopening starts at the top, but kept while
-    // that opening is on the stack, so back from a page opened off it returns
-    // to where it was.
+    // As [detailListState], for Replay. Rebuilt per opening so reopening starts
+    // at the top, but kept while that opening is on the stack, so back from a
+    // page opened off it returns to where it was.
     val replayEntryId = navigator.entries.lastOrNull { it.route == AppRoute.Replay }?.id
     val replayListState = remember(replayEntryId, replayLandingPage) { LazyListState() }
-    val replayScrolled by remember(replayListState) {
-        derivedStateOf {
-            replayListState.firstVisibleItemIndex > 0 ||
-                replayListState.firstVisibleItemScrollOffset > 24
-        }
-    }
-
     // AnimatedContent keeps the outgoing page composed during its fade. A
     // single state remembered from only the *current* detail id is therefore
     // handed to both the outgoing and incoming LazyColumns for that interval.
@@ -1421,14 +1392,6 @@ private fun SomiMusicApp(
         gone.forEach(pageStates::removeState)
         pageKeysSeen.removeAll(gone.toSet())
     }
-    val detailTitleDrop = with(LocalDensity.current) { DETAIL_TITLE_DROP.toPx() }
-    val detailScrolled by remember(detailListState, detailTitleDrop) {
-        derivedStateOf {
-            detailListState.firstVisibleItemIndex > 0 ||
-                detailListState.firstVisibleItemScrollOffset > detailTitleDrop
-        }
-    }
-
     // Held, not rebuilt. `listOf` hands back a new instance on every pass, and a
     // List is not a type the compiler can call stable, so under strong skipping
     // the bar this is handed to compares it by identity, never matches, and so
@@ -2578,6 +2541,12 @@ private fun SomiMusicApp(
         bottom = if (player.song != null) 210.dp else 140.dp,
     )
 
+    // Where a page's name rests, on the bar's own line — see [PageTitle].
+    val topBarTop = rememberUpdatedState(
+        with(LocalDensity.current) { (topBarHeight() - TopBarContentHeight).toPx() },
+    )
+    val topBarTitles = remember { TopBarTitles { topBarTop.value } }
+
     // What colour the page currently under the bars is. The fades either end
     // of the screen are flat colour wherever their blur has least to say, so
     // handing them the theme's background puts a black band on a page that is
@@ -3665,7 +3634,7 @@ private fun SomiMusicApp(
                                     listState = homeListState,
                                     currentSong = player.song,
                                     isPlaying = player.isPlaying,
-                                    title = stringResource(R.string.listen_now),
+                                    title = greeting(),
                                     signedIn = signedIn,
                                     onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                     onItemClick = { item, shelfTitle ->
@@ -4026,7 +3995,10 @@ private fun SomiMusicApp(
                         // the background, or this page on its way out: each frame of
                         // them redraws the page under the glass, for nobody.
                         val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
-                        CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
+                        CompositionLocalProvider(
+                            LocalPlayingBarsMotion provides barsMotion,
+                            LocalTopBarTitles provides topBarTitles,
+                        ) {
                             if (destination is AppDestination.Tab) {
                                 pageContent()
                             } else {
@@ -4061,26 +4033,20 @@ private fun SomiMusicApp(
                     // the page scrolls past that header, when content starts passing
                     // under the bar and needs the cover.
                     //
-                    // Home's wordmark sits up there too, lifted under the bar by
-                    // HOME_TITLE_LIFT, and at rest the fade washed it out. It is held
-                    // off the same way, from the first pixel of scroll rather than
-                    // partway through, since the wordmark is the top of its heading.
+                    // A page's name stands on the bar's own line, where the fade would
+                    // wash it out: it comes in as the name goes up with the page.
                     val artistListState = detail
                         ?.takeIf { isDetailVisible && it.type == BrowseType.ARTIST }
                         ?.let { detailListStates.getOrPut(it.browseId) { LazyListState() } }
-                    val homeHeadingVisible = route == null && detail == null && selectedTab == TAB_HOME
-                    val headerListState = artistListState ?: homeListState.takeIf { homeHeadingVisible }
-                    val fadeStart = if (artistListState != null) TOP_FADE_START else 0f
-                    val fadeRamp = if (artistListState != null) TOP_FADE_RAMP else 1f
-                    val topFadeAlpha by remember(headerListState, fadeStart, fadeRamp) {
+                    val topFadeAlpha by remember(artistListState) {
                         derivedStateOf {
-                            val list = headerListState ?: return@derivedStateOf 1f
+                            val list = artistListState ?: return@derivedStateOf topBarTitles.fade() ?: 1f
                             if (list.firstVisibleItemIndex > 0) return@derivedStateOf 1f
                             val header = list.layoutInfo.visibleItemsInfo
                                 .firstOrNull { it.index == 0 }?.size?.toFloat()
                                 ?: return@derivedStateOf 0f
-                            ((list.firstVisibleItemScrollOffset - header * fadeStart) /
-                                (header * fadeRamp)).coerceIn(0f, 1f)
+                            ((list.firstVisibleItemScrollOffset - header * TOP_FADE_START) /
+                                (header * TOP_FADE_RAMP)).coerceIn(0f, 1f)
                         }
                     }
                     if (reduceDynamicBlur || !glassActive || !progressiveBlur) {
@@ -4102,58 +4068,11 @@ private fun SomiMusicApp(
                     }
 
                     FrostedTopBar(
-                        title = when (route) {
-                            AppRoute.Spotify -> stringResource(R.string.spotify)
-                            AppRoute.Downloads -> stringResource(R.string.downloads)
-                            AppRoute.Discord -> "Discord"
-                            AppRoute.History -> stringResource(R.string.history)
-                            is AppRoute.LibraryShowAll -> route.shelf.title
-                            is AppRoute.ArtistShelf -> route.shelf.title
-                            AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                            AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
-                            AppRoute.Sources -> stringResource(R.string.sources)
-                            AppRoute.ListenTogether -> stringResource(R.string.listen_together)
-                            AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
-                            AppRoute.About -> stringResource(R.string.about)
-                            AppRoute.Credits -> stringResource(R.string.credits)
-                            is AppRoute.LicenseText -> route.license.label
-                            AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
-                            AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
-                            AppRoute.Equalizer -> stringResource(R.string.equalizer)
-                            AppRoute.Settings -> stringResource(R.string.settings)
-                            is AppRoute.SettingsSection -> stringResource(route.category.title)
-                            is AppRoute.SettingsChoice -> stringResource(route.choice.title)
-                            AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
-                            AppRoute.Replay -> stringResource(R.string.replay)
-                            null -> when {
-                                detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
-                                detail != null -> detail.title
-                                selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                                else -> tabs[selectedTab].let {
-                                    if (it.label == "Play") stringResource(R.string.listen_now) else it.label
-                                }
-                            }
-                        },
                         // Every page, in either material, uses separated floating
                         // circles over the shared gradient — no full-width pane.
                         transparentBackdrop = true,
                         artworkPageChrome = true,
                         backButtonHazeState = hazeState,
-                        trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
-                        // Search has no large in-list header to hand the title back to —
-                        // the field takes that space — so its bar title is always up.
-                        scrolled = {
-                            when {
-                                // The page leads with its own large "Replay", so the bar
-                                // stays out of the way until that has been scrolled off.
-                                route == AppRoute.Replay -> replayScrolled
-                                route != null -> true
-                                detail != null && detailActiveShelf != null -> true
-                                detail != null -> detailScrolled
-                                selectedMoodGenre != null -> true
-                                else -> scrolled || selectedTab == TAB_SEARCH
-                            }
-                        },
                         refreshing = currentFeed != null && currentFeed in refreshing,
                         pullFraction = { currentPull?.distanceFraction ?: 0f },
                         // The same step the back gesture takes — see [goBack] —
@@ -4420,10 +4339,16 @@ private fun SomiMusicApp(
                                     }
                                 }
                                 IconButton(onClick = { showSomiStudio = true }) {
+                                    // Lit while the DJ behind it is on.
                                     Icon(
-                                        AppIcons.AutoAwesome,
+                                        SomiMark,
                                         contentDescription = stringResource(R.string.studio_title),
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = if (autoplayEnabled) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        modifier = Modifier.size(28.dp),
                                     )
                                 }
                                 // Left of the account photo, and only there while
@@ -6720,16 +6645,6 @@ private fun formatDurationText(ms: Long): String {
  * from the end plays the outro instead.
  */
 private const val SEEK_END_GUARD_MS = 1_000L
-
-/**
- * How far a detail page scrolls before its title moves up into the bar.
- *
- * Roughly the height of the sleeve and the credit stacked above the Play pair,
- * so the two titles hand over as the header one leaves rather than sitting on
- * screen together. The bar cross-fades over 220ms, which absorbs the difference
- * between that estimate and a particular page's real header.
- */
-private val DETAIL_TITLE_DROP = 320.dp
 
 /**
  * How fast, a second, a mini-player pull has to be moving when the finger

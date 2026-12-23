@@ -2,14 +2,11 @@ package com.mahmoud.somimusic.ui.screens
 
 import com.mahmoud.somimusic.ui.components.trackArtSize
 import com.mahmoud.somimusic.ui.components.contextClick
-import com.mahmoud.somimusic.ui.AppUi
 import com.mahmoud.somimusic.sharedui.resources.*
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.DrawableResource
-import androidx.compose.foundation.Image
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,14 +35,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.mahmoud.somimusic.ui.haptics.HapticsSettings
 import com.mahmoud.somimusic.ui.components.ShelfRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -100,9 +95,8 @@ import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.components.trackColumnWidth
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.MeshPalette
-
-/** How far the Listen now heading and feed sit above the shared top inset. */
-private val HOME_TITLE_LIFT = 28.dp
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
 
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
@@ -210,16 +204,7 @@ fun HomeScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            // The heading sits higher than the other tabs' first row: pull the
-            // whole feed up by [HOME_TITLE_LIFT] with it.
-            contentPadding = if (title != null) {
-                PaddingValues(
-                    top = (contentPadding.calculateTopPadding() - HOME_TITLE_LIFT).coerceAtLeast(0.dp),
-                    bottom = contentPadding.calculateBottomPadding(),
-                )
-            } else {
-                contentPadding
-            },
+            contentPadding = contentPadding,
         ) {
             if (title != null) {
                 item { HomeTitle(title, replayYear) }
@@ -655,56 +640,20 @@ fun CompactTrackRow(
     }
 }
 
-/**
- * Listen now's large heading, with the brand portrait stacked above it.
- *
- * Only the home tab carries it — the top bar no longer shows the logo, so this
- * is where the app's mark lives. Its size is taken from the heading's own
- * font size rather than a fixed dp, so the two keep their proportion under the
- * system font scale.
- */
+/** What Home opens with, and under it, while there is a year to tell, the button to its story. */
 @Composable
-private fun HomeTitle(
-    title: String,
-    replayYear: ReplayYearBadge? = null,
-    modifier: Modifier = Modifier,
-) {
-    val style = MaterialTheme.typography.displayLarge
-    val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
-    Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
-        // The brand portrait, and the year story's button right after it when
-        // there is a year to tell. Sized off the heading so the two keep their
-        // proportion under the system font scale.
-        Row(
-            modifier = Modifier.padding(bottom = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(Res.drawable.ic_logo),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(logoHeight)
-                    .clip(CircleShape),
-            )
-            if (replayYear != null) {
-                Spacer(Modifier.width(14.dp))
-                ReplayYearButton(replayYear, height = logoHeight * 0.68f)
+private fun HomeTitle(title: String, replayYear: ReplayYearBadge? = null) {
+    Column {
+        PageTitle(title, end = TITLE_BESIDE_ACTIONS)
+        if (replayYear != null) {
+            Box(Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 14.dp)) {
+                ReplayYearButton(replayYear, height = 34.dp)
             }
         }
-        // "Listen now" is hidden for now; the brand portrait above stays.
-        // Text(
-        //     text = title,
-        //     style = style,
-        //     color = MaterialTheme.colorScheme.onBackground,
-        // )
     }
 }
 
-/** The brand portrait's size against the heading's font size. */
-private const val LOGO_TO_FONT = 0.9f
-
-/** Home's section headings, big and bold as on Apple Music's Home. */
+/** Home's section headings. */
 @Composable
 private fun largeSectionTitleStyle(): TextStyle =
     MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp)

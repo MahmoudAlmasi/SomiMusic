@@ -5,7 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 
 /** The lenses of Somi's glasses. It marks what is on, playing or next, and nothing else. */
@@ -19,12 +21,15 @@ val Ink = Color(0xFF080A0E)
 
 /**
  * One of the lenses, evened out left and right: the outline of every button that
- * starts the music, and of nothing else.
+ * starts the music, and what a mood is seen through on its card.
  *
  * Its weight sits above the middle of its box, so what is drawn on it does too;
  * see [LENS_CENTER].
  */
-val LensShape: Shape = GenericShape { size, _ ->
+val LensShape: Shape = GenericShape { size, _ -> lens(size) }
+
+/** The outline of [LensShape], filling a box of [size] at the origin. */
+fun Path.lens(size: Size) {
     val x = size.width / 100f
     val y = size.height / 100f
     moveTo(50f * x, 8f * y)

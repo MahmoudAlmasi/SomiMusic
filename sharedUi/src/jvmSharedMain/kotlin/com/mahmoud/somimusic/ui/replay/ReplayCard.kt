@@ -1,7 +1,6 @@
 package com.mahmoud.somimusic.ui.replay
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +24,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -38,11 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.mahmoud.somimusic.sharedui.resources.*
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
 import java.util.Locale
+import com.mahmoud.somimusic.ui.icons.SomiMark
+import androidx.compose.material3.Icon
 
 /**
  * One headline number, as a card you could keep in a wallet.
@@ -138,21 +135,13 @@ fun ReplayCreditCard(
             // a card and an advert.
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    text = stringResource(Res.string.your_listening_experience).uppercase(Locale.getDefault()),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.W700,
-                    letterSpacing = 1.4.sp,
-                    lineHeight = 13.sp,
+                    text = stringResource(Res.string.your_listening_experience),
+                    style = MaterialTheme.typography.titleSmall,
                     color = Color.White.copy(alpha = 0.72f),
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(10.dp))
-                Image(
-                    painter = painterResource(Res.drawable.ic_logo),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(22.dp).clip(CircleShape),
-                )
+                Icon(SomiMark, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
             }
 
             Spacer(Modifier.weight(1f))

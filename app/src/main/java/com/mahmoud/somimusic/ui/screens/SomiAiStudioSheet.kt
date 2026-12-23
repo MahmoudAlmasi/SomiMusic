@@ -4,18 +4,14 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -23,13 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -38,11 +32,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -58,13 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,12 +85,25 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private val OledSurface = Color(0xFF07070A)
-private val GlassCard = Color(0xFF12131A)
-private val GlassBorder = Color(0x1FFFFFFF)
-private val AccentCyan = Color(0xFF38BDF8)
-private val AccentViolet = Color(0xFFA855F7)
+import com.mahmoud.somimusic.ui.icons.SomiMark
+import com.mahmoud.somimusic.ui.components.SomiSwitch
+import com.mahmoud.somimusic.data.model.ROW_ART_PX
+import com.mahmoud.somimusic.ui.components.PlayLensButton
+import com.mahmoud.somimusic.ui.components.PillSegmentedControl
+import com.mahmoud.somimusic.data.model.artworkAt
+import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,7 +123,7 @@ fun SomiAiStudioSheet(
     val aiClient = remember(tasteStore) { SomiAiClient(tasteStore) }
     val soundTuner = remember { SomiAiSoundTuner() }
     val languageCode = context.resources.configuration.locales[0]?.language
-        ?.takeIf { it == "de" } ?: "en"
+        ?.takeIf { it == "de" || it == "fa" } ?: "en"
 
     LaunchedEffect(context) { withContext(Dispatchers.IO) { SomiAudioBridge.init(context) } }
     val activeProfile by SomiAudioBridge.profile.collectAsStateWithLifecycle()
@@ -130,7 +131,6 @@ fun SomiAiStudioSheet(
     val outputRoute = rememberOutputRoute()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    var advancedKeysExpanded by remember { mutableStateOf(false) }
 
     // AI DJ states
     var promptText by remember { mutableStateOf("") }
@@ -237,52 +237,36 @@ fun SomiAiStudioSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = OledSurface,
-        contentColor = Color.White,
-        dragHandle = null,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 20.dp),
         ) {
-            // Header
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(listOf(AccentCyan, AccentViolet)),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        AppIcons.AutoAwesome,
-                        contentDescription = null,
-                        tint = Color.Black,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
+                Icon(
+                    SomiMark,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(38.dp),
+                )
                 Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = stringResource(R.string.studio_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
-                    Text(
-                        text = currentSong?.let { "${it.artist} • ${it.title}" }
+                        text = currentSong?.let { "${it.title}, ${it.artist}" }
                             ?: stringResource(R.string.studio_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.65f),
-                        maxLines = 1,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (currentSong == null) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -290,411 +274,61 @@ fun SomiAiStudioSheet(
                     Icon(
                         AppIcons.Close,
                         contentDescription = stringResource(R.string.studio_close),
-                        tint = Color.White.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-
-            Spacer(Modifier.height(16.dp))
-
-            // Modern Pill Tabs
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(GlassCard)
-                    .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                StudioTabPill(
-                    label = stringResource(R.string.studio_tab_dj),
-                    icon = AppIcons.AutoAwesome,
-                    selected = selectedTab == 0,
-                    modifier = Modifier.weight(1f),
-                    onClick = { selectedTab = 0 },
-                )
-                StudioTabPill(
-                    label = stringResource(R.string.studio_tab_hires),
-                    icon = AppIcons.GraphicEq,
-                    selected = selectedTab == 1,
-                    modifier = Modifier.weight(1f),
-                    onClick = { selectedTab = 1 },
-                )
-                StudioTabPill(
-                    label = stringResource(R.string.studio_tab_settings),
-                    icon = AppIcons.Key,
-                    selected = selectedTab == 2,
-                    modifier = Modifier.weight(1f),
-                    onClick = { selectedTab = 2 },
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-
+            PillSegmentedControl(
+                options = listOf(
+                    stringResource(R.string.studio_tab_dj),
+                    stringResource(R.string.studio_tab_hires),
+                    stringResource(R.string.studio_tab_settings),
+                ),
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+                modifier = Modifier.padding(horizontal = GROUP_INSET),
+            )
             when (selectedTab) {
-                0 -> {
-                    Surface(
-                        color = GlassCard,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, GlassBorder),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.studio_auto_dj),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text(
-                                    stringResource(R.string.studio_auto_dj_description),
-                                    color = Color.White.copy(alpha = 0.65f),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            Switch(
-                                checked = autoAiDjEnabled,
-                                onCheckedChange = { onToggleAutoAiDj() },
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(10.dp))
-                    if (!settings.hasKey) {
-                        Text(
-                            localNote,
-                            color = Color.White.copy(alpha = 0.6f),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                    }
-
-                    // Quick mood presets
-                    val quickPrompts = listOf(
-                        stringResource(R.string.studio_prompt_bass),
-                        stringResource(R.string.studio_prompt_discover),
-                        stringResource(R.string.studio_prompt_night),
-                        stringResource(R.string.studio_prompt_focus),
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        quickPrompts.forEach { preset ->
-                            FilterChip(
-                                selected = promptText == preset,
-                                onClick = { promptText = preset },
-                                label = { Text(preset, maxLines = 1) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = GlassCard,
-                                    labelColor = Color.White.copy(alpha = 0.85f),
-                                    selectedContainerColor = AccentCyan.copy(alpha = 0.22f),
-                                    selectedLabelColor = AccentCyan,
-                                ),
-                                border = BorderStroke(1.dp, GlassBorder),
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = promptText,
-                        onValueChange = { promptText = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(
-                                stringResource(R.string.studio_prompt_hint),
-                                color = Color.White.copy(alpha = 0.45f),
-                            )
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = GlassCard,
-                            unfocusedContainerColor = GlassCard,
-                        ),
-                        maxLines = 3,
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Button(
-                            onClick = { runAiDj(promptText) },
-                            enabled = !djLoading,
-                            modifier = Modifier.weight(1f).height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AccentCyan,
-                                contentColor = Color.Black,
-                            ),
-                        ) {
-                            if (djLoading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = Color.Black,
-                                )
-                            } else {
-                                Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    if (promptText.isBlank()) {
-                                        stringResource(R.string.studio_build_queue)
-                                    } else {
-                                        stringResource(R.string.studio_create_with_ai)
-                                    },
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
-                        }
-                    }
-
-                    djError?.let { error ->
-                        Spacer(Modifier.height(10.dp))
-                        Text(error, color = Color(0xFFF87171), style = MaterialTheme.typography.bodySmall)
-                    }
-
-                    djMoodSummary?.let { summary ->
-                        Spacer(Modifier.height(14.dp))
-                        Surface(
-                            color = AccentViolet.copy(alpha = 0.14f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, AccentViolet.copy(alpha = 0.35f)),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                text = summary,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White,
-                                modifier = Modifier.padding(12.dp),
-                            )
-                        }
-                    }
-
-                    if (matchedSongs.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Button(
-                                onClick = { onPlaySongs(matchedSongs.map { it.second }) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = Color.Black,
-                                ),
-                            ) {
-                                Icon(AppIcons.Play, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    stringResource(R.string.studio_play_count, matchedSongs.size),
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = { onAddSongsToQueue(matchedSongs.map { it.second }) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, GlassBorder),
-                            ) {
-                                Icon(AppIcons.Queue, contentDescription = null, tint = Color.White)
-                                Spacer(Modifier.width(4.dp))
-                                Text(stringResource(R.string.studio_add_to_queue), color = Color.White)
-                            }
-                        }
-
-                        Spacer(Modifier.height(12.dp))
-                        matchedSongs.forEach { (rec, song) ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { onPlaySongs(listOf(song)) }
-                                    .padding(vertical = 8.dp, horizontal = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = song.title,
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = buildString {
-                                            append(song.artist)
-                                            rec.targetBpm?.let { append(" • ${it.toInt()} BPM") }
-                                            if (rec.reason.isNotBlank()) append(" • ${rec.reason}")
-                                        },
-                                        color = Color.White.copy(alpha = 0.6f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                1 -> {
-                    // Output route + DSP status badge
-                    val routeIcon = when (outputRoute) {
-                        AudioOutputRoute.USB_DAC -> AppIcons.Usb
-                        AudioOutputRoute.WIRED_HEADPHONES -> AppIcons.Headphones
-                        AudioOutputRoute.BLUETOOTH_AUDIO -> AppIcons.BluetoothConnected
-                        AudioOutputRoute.SPEAKER -> AppIcons.Speaker
-                    }
-                    val routeLabel = when (outputRoute) {
-                        AudioOutputRoute.USB_DAC -> stringResource(R.string.studio_route_usb)
-                        AudioOutputRoute.WIRED_HEADPHONES -> stringResource(R.string.studio_route_wired)
-                        AudioOutputRoute.BLUETOOTH_AUDIO -> stringResource(R.string.studio_route_bluetooth)
-                        AudioOutputRoute.SPEAKER -> stringResource(R.string.studio_route_speaker)
-                    }
-
-                    Surface(
-                        color = GlassCard,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, GlassBorder),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(routeIcon, contentDescription = null, tint = AccentCyan)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(routeLabel, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    text = when (dspState) {
-                                        DspState.WAITING -> stringResource(R.string.studio_dsp_waiting)
-                                        DspState.ACTIVE ->
-                                            stringResource(R.string.studio_dsp_active, activeProfile.preampDb)
-                                        DspState.BYPASSED -> stringResource(R.string.studio_dsp_bypassed)
-                                        DspState.UNSUPPORTED -> stringResource(R.string.studio_dsp_unsupported)
-                                    },
-                                    color = Color.White.copy(alpha = 0.6f),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    // Visual 10-band EQ curve
-                    SoundCurveVisualizer(profile = activeProfile)
-
-                    Spacer(Modifier.height(14.dp))
-
-                    // Presets
-                    SomiAudioPresets.ALL.forEach { preset ->
-                        val selected = activeProfile.name == preset.name
-                        val profileTitle = preset.title()
-                        val profileDescription = preset.summary()
-                        Surface(
-                            color = if (selected) AccentCyan.copy(alpha = 0.14f) else GlassCard,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, if (selected) AccentCyan else GlassBorder),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 8.dp)
-                                .clickable {
-                                    SomiAudioBridge.applyProfile(context, preset)
-                                    onNotice(context.getString(R.string.studio_profile_applied, profileTitle))
-                                },
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        profileTitle,
-                                        color = if (selected) AccentCyan else Color.White,
-                                        fontWeight = FontWeight.SemiBold,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                    Text(
-                                        profileDescription,
-                                        color = Color.White.copy(alpha = 0.65f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                                if (selected) {
-                                    Spacer(Modifier.width(12.dp))
-                                    Icon(AppIcons.Check, contentDescription = null, tint = AccentCyan)
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    // AI Acoustic Auto-Tune
-                    OutlinedTextField(
-                        value = soundGoal,
-                        onValueChange = { soundGoal = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(
-                                stringResource(R.string.studio_sound_goal_hint),
-                                color = Color.White.copy(alpha = 0.45f),
-                            )
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentViolet,
-                            unfocusedBorderColor = GlassBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = GlassCard,
-                            unfocusedContainerColor = GlassCard,
-                        ),
-                        singleLine = true,
-                    )
-
-                    Spacer(Modifier.height(10.dp))
-
-                    Button(
-                        onClick = {
-                            val song = currentSong
-                            if (song == null) {
-                                tuningError = context.getString(R.string.studio_play_track_first)
-                                return@Button
-                            }
+                0 -> DjTab(
+                    autoDj = autoAiDjEnabled,
+                    onToggleAutoDj = onToggleAutoAiDj,
+                    prompt = promptText,
+                    onPromptChange = { promptText = it },
+                    note = localNote.takeUnless { settings.hasKey },
+                    loading = djLoading,
+                    onBuild = { runAiDj(promptText) },
+                    error = djError,
+                    summary = djMoodSummary,
+                    found = matchedSongs,
+                    onPlay = onPlaySongs,
+                    onQueue = onAddSongsToQueue,
+                )
+                1 -> SoundTab(
+                    route = outputRoute,
+                    dsp = dspState,
+                    active = activeProfile,
+                    onProfile = { preset, title ->
+                        SomiAudioBridge.applyProfile(context, preset)
+                        onNotice(context.getString(R.string.studio_profile_applied, title))
+                    },
+                    goal = soundGoal,
+                    onGoalChange = { soundGoal = it },
+                    loading = tuningLoading,
+                    error = tuningError,
+                    onTune = {
+                        val song = currentSong
+                        if (song == null) {
+                            tuningError = context.getString(R.string.studio_play_track_first)
+                        } else {
                             scope.launch {
                                 tuningLoading = true
                                 tuningError = null
-                                val goal = soundGoal.ifBlank {
-                                    context.getString(R.string.studio_tune_default_goal)
-                                }
                                 soundTuner.tuneForTrack(
                                     settings = settings,
                                     trackTitle = song.title,
                                     artist = song.artist,
                                     outputRoute = outputRoute,
-                                    goal = goal,
+                                    goal = soundGoal.ifBlank { context.getString(R.string.studio_tune_default_goal) },
                                     languageCode = languageCode,
                                 ).fold(
                                     onSuccess = { profile ->
@@ -705,160 +339,341 @@ fun SomiAiStudioSheet(
                                 )
                                 tuningLoading = false
                             }
-                        },
-                        enabled = !tuningLoading,
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentViolet,
-                            contentColor = Color.White,
-                        ),
-                    ) {
-                        if (tuningLoading) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-                        } else {
-                            Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                stringResource(R.string.studio_tune_current_track),
-                                fontWeight = FontWeight.SemiBold,
+                        }
+                    },
+                )
+                else -> CloudTab(
+                    provider = selectedProvider,
+                    onProvider = editProvider,
+                    key = apiKeyInput,
+                    onKeyChange = { apiKeyInput = it },
+                    model = customModelInput,
+                    onModelChange = { customModelInput = it },
+                    onSave = {
+                        settings = settings.with(selectedProvider, apiKeyInput, customModelInput)
+                        scope.launch {
+                            val saved = settingsStore.save(settings)
+                            onNotice(
+                                context.getString(
+                                    if (saved) R.string.studio_settings_saved else R.string.studio_settings_not_saved,
+                                ),
                             )
+                            selectedTab = 0
                         }
-                    }
-
-                    tuningError?.let { err ->
-                        Spacer(Modifier.height(8.dp))
-                        Text(err, color = Color(0xFFF87171), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-
-                else -> {
-                    Text(
-                        text = stringResource(R.string.studio_ai_settings_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.7f),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    TextButton(onClick = { advancedKeysExpanded = !advancedKeysExpanded }) {
-                        Text(stringResource(R.string.studio_advanced_ai_keys), color = AccentCyan)
-                    }
-
-                    if (advancedKeysExpanded) {
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            // Both cards as tall as the one with more to say.
-                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            AiProvider.entries.forEach { provider ->
-                                val isSelected = selectedProvider == provider
-                                Surface(
-                                    color = if (isSelected) AccentCyan.copy(alpha = 0.16f) else GlassCard,
-                                    shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(1.dp, if (isSelected) AccentCyan else GlassBorder),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                        .clickable { editProvider(provider) },
-                                ) {
-                                    Column(Modifier.padding(12.dp)) {
-                                        Text(
-                                            text = provider.displayName,
-                                            color = if (isSelected) AccentCyan else Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                        )
-                                        Text(
-                                            text = stringResource(
-                                                if (provider == AiProvider.GEMINI) {
-                                                    R.string.studio_gemini_description
-                                                } else {
-                                                    R.string.studio_groq_description
-                                                },
-                                            ),
-                                            color = Color.White.copy(alpha = 0.6f),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(12.dp))
-                        OutlinedTextField(
-                            value = apiKeyInput,
-                            onValueChange = { apiKeyInput = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.studio_api_key)) },
-                            visualTransformation = PasswordVisualTransformation(),
-                            // Tells the keyboard not to learn what is typed here.
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedContainerColor = GlassCard,
-                                unfocusedContainerColor = GlassCard,
-                            ),
-                        )
-
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(
-                            value = customModelInput,
-                            onValueChange = { customModelInput = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.studio_custom_model)) },
-                            placeholder = {
-                                Text(selectedProvider.models.first(), color = Color.White.copy(alpha = 0.4f))
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = GlassBorder,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedContainerColor = GlassCard,
-                                unfocusedContainerColor = GlassCard,
-                            ),
-                        )
-
-                        Spacer(Modifier.height(14.dp))
-                        Button(
-                            onClick = {
-                                settings = settings.with(selectedProvider, apiKeyInput, customModelInput)
-                                scope.launch {
-                                    val saved = settingsStore.save(settings)
-                                    onNotice(
-                                        context.getString(
-                                            if (saved) R.string.studio_settings_saved else R.string.studio_settings_not_saved,
-                                        ),
-                                    )
-                                    selectedTab = 0
-                                    advancedKeysExpanded = false
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AccentCyan,
-                                contentColor = Color.Black,
-                            ),
-                        ) {
-                            Icon(AppIcons.Check, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.studio_save_settings), fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
+                    },
+                )
             }
-
-            Spacer(Modifier.height(12.dp))
         }
     }
+}
+
+/** A queue from the listener's taste, or from a wish in their own words. */
+@Composable
+private fun DjTab(
+    autoDj: Boolean,
+    onToggleAutoDj: () -> Unit,
+    prompt: String,
+    onPromptChange: (String) -> Unit,
+    /** Where the queue comes from as long as no cloud is asked. */
+    note: String?,
+    loading: Boolean,
+    onBuild: () -> Unit,
+    error: String?,
+    summary: String?,
+    found: List<Pair<AiTrackRecommendation, Song>>,
+    onPlay: (List<Song>) -> Unit,
+    onQueue: (List<Song>) -> Unit,
+) {
+    SettingsGroup(topSpacing = 16.dp) {
+        SettingsRow(
+            icon = AppIcons.Infinity,
+            title = stringResource(R.string.studio_auto_dj),
+            subtitle = stringResource(R.string.studio_auto_dj_description),
+            onClick = onToggleAutoDj,
+            trailing = { SomiSwitch(checked = autoDj, onCheckedChange = null) },
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    StudioField(
+        value = prompt,
+        onValueChange = onPromptChange,
+        hint = stringResource(R.string.studio_prompt_hint),
+        minLines = 2,
+    )
+    val wishes = listOf(
+        stringResource(R.string.studio_prompt_bass),
+        stringResource(R.string.studio_prompt_discover),
+        stringResource(R.string.studio_prompt_night),
+        stringResource(R.string.studio_prompt_focus),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = GROUP_INSET, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        wishes.forEach { wish ->
+            FilterChip(
+                selected = prompt == wish,
+                onClick = { onPromptChange(if (prompt == wish) "" else wish) },
+                label = { Text(wish, maxLines = 1) },
+                shape = CircleShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                border = null,
+            )
+        }
+    }
+    StudioButton(
+        label = stringResource(if (prompt.isBlank()) R.string.studio_build_queue else R.string.studio_create_with_ai),
+        icon = SomiMark,
+        loading = loading,
+        onClick = onBuild,
+    )
+    note?.let { StudioNote(it) }
+    error?.let { StudioNote(it, MaterialTheme.colorScheme.error) }
+
+    if (found.isEmpty()) return
+    val songs = found.map { it.second }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = GROUP_INSET, top = 22.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = summary?.takeIf { it.isNotBlank() }
+                    ?: pluralStringResource(R.plurals.studio_found, songs.size, songs.size),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            TextButton(onClick = { onQueue(songs) }, contentPadding = PaddingValues(vertical = 8.dp)) {
+                Text(stringResource(R.string.studio_add_to_queue))
+            }
+        }
+        PlayLensButton(onClick = { onPlay(songs) }, size = 64.dp)
+    }
+    found.forEach { (pick, song) ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onPlay(listOf(song)) }
+                .padding(horizontal = 20.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                model = song.thumbnailUrl.artworkAt(ROW_ART_PX),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (pick.reason.isBlank()) song.artist else "${song.artist}. ${pick.reason}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** What the sound goes through, and what it is made to sound like on the way. */
+@Composable
+private fun SoundTab(
+    route: AudioOutputRoute,
+    dsp: DspState,
+    active: SomiSoundProfile,
+    onProfile: (SomiSoundProfile, String) -> Unit,
+    goal: String,
+    onGoalChange: (String) -> Unit,
+    loading: Boolean,
+    error: String?,
+    onTune: () -> Unit,
+) {
+    SettingsGroup(topSpacing = 16.dp) {
+        SettingsRow(
+            icon = when (route) {
+                AudioOutputRoute.USB_DAC -> AppIcons.Usb
+                AudioOutputRoute.WIRED_HEADPHONES -> AppIcons.Headphones
+                AudioOutputRoute.BLUETOOTH_AUDIO -> AppIcons.BluetoothConnected
+                AudioOutputRoute.SPEAKER -> AppIcons.Speaker
+            },
+            title = stringResource(
+                when (route) {
+                    AudioOutputRoute.USB_DAC -> R.string.studio_route_usb
+                    AudioOutputRoute.WIRED_HEADPHONES -> R.string.studio_route_wired
+                    AudioOutputRoute.BLUETOOTH_AUDIO -> R.string.studio_route_bluetooth
+                    AudioOutputRoute.SPEAKER -> R.string.studio_route_speaker
+                },
+            ),
+            subtitle = when (dsp) {
+                DspState.WAITING -> stringResource(R.string.studio_dsp_waiting)
+                DspState.ACTIVE -> stringResource(R.string.studio_dsp_active, active.preampDb)
+                DspState.BYPASSED -> stringResource(R.string.studio_dsp_bypassed)
+                DspState.UNSUPPORTED -> stringResource(R.string.studio_dsp_unsupported)
+            },
+        )
+        SoundCurve(active)
+    }
+    SettingsGroup(topSpacing = 16.dp) {
+        SomiAudioPresets.ALL.forEachIndexed { index, preset ->
+            val title = preset.title()
+            if (index > 0) RowDivider(start = ROW_INSET)
+            SettingsRow(
+                title = title,
+                subtitle = preset.summary(),
+                onClick = { onProfile(preset, title) },
+                trailing = {
+                    if (active.name == preset.name) {
+                        Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                },
+            )
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    StudioField(
+        value = goal,
+        onValueChange = onGoalChange,
+        hint = stringResource(R.string.studio_sound_goal_hint),
+        minLines = 2,
+    )
+    Spacer(Modifier.height(10.dp))
+    StudioButton(
+        label = stringResource(R.string.studio_tune_current_track),
+        icon = AppIcons.Tune,
+        loading = loading,
+        onClick = onTune,
+    )
+    error?.let { StudioNote(it, MaterialTheme.colorScheme.error) }
+}
+
+/** The key of whoever would rather ask a cloud AI. */
+@Composable
+private fun CloudTab(
+    provider: AiProvider,
+    onProvider: (AiProvider) -> Unit,
+    key: String,
+    onKeyChange: (String) -> Unit,
+    model: String,
+    onModelChange: (String) -> Unit,
+    onSave: () -> Unit,
+) {
+    StudioNote(stringResource(R.string.studio_ai_settings_description))
+    SettingsGroup(topSpacing = 12.dp) {
+        AiProvider.entries.forEachIndexed { index, entry ->
+            if (index > 0) RowDivider(start = ROW_INSET)
+            SettingsRow(
+                title = entry.displayName,
+                subtitle = stringResource(
+                    if (entry == AiProvider.GEMINI) R.string.studio_gemini_description else R.string.studio_groq_description,
+                ),
+                onClick = { onProvider(entry) },
+                trailing = {
+                    if (entry == provider) {
+                        Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                },
+            )
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    StudioField(
+        value = key,
+        onValueChange = onKeyChange,
+        hint = stringResource(R.string.studio_api_key),
+        secret = true,
+    )
+    Spacer(Modifier.height(10.dp))
+    StudioField(
+        value = model,
+        onValueChange = onModelChange,
+        hint = stringResource(R.string.studio_custom_model, provider.models.first()),
+    )
+    Spacer(Modifier.height(14.dp))
+    StudioButton(
+        label = stringResource(R.string.studio_save_settings),
+        icon = AppIcons.Check,
+        onClick = onSave,
+    )
+}
+
+@Composable
+private fun StudioField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    minLines: Int = 1,
+    /** Not shown, and the keyboard is told not to learn it. */
+    secret: Boolean = false,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = GROUP_INSET),
+        placeholder = { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        singleLine = minLines == 1,
+        minLines = minLines,
+        maxLines = if (minLines == 1) 1 else 4,
+        shape = GroupShape,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    )
+}
+
+@Composable
+private fun StudioButton(label: String, icon: ImageVector, onClick: () -> Unit, loading: Boolean = false) {
+    Button(
+        onClick = onClick,
+        enabled = !loading,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = GROUP_INSET).height(50.dp),
+        shape = GroupShape,
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(9.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun StudioNote(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
+    )
 }
 
 /** Follows the output as headphones come and go while the studio is open. */
@@ -893,40 +708,6 @@ private fun Throwable.aiMessageRes(): Int = when ((this as? AiException)?.failur
     AiFailure.SERVICE, null -> R.string.studio_ai_error
 }
 
-@Composable
-private fun StudioTabPill(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.14f) else Color.Transparent)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = if (selected) AccentCyan else Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = label,
-            color = if (selected) Color.White else Color.White.copy(alpha = 0.65f),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-        )
-    }
-}
-
 /** What a profile is called on screen: translated for the built-in ones, the AI's own words for the rest. */
 @Composable
 private fun SomiSoundProfile.title(): String = when (name) {
@@ -944,75 +725,42 @@ private fun SomiSoundProfile.summary(): String = when (name) {
     else -> description
 }
 
+/** The ten bands: up from the middle in amber where the profile lifts one, down from it where it holds one back. */
 @Composable
-private fun SoundCurveVisualizer(profile: SomiSoundProfile) {
-    val labels = listOf("32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
-    Surface(
-        color = GlassCard,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, GlassBorder),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = profile.title(),
-                    color = AccentCyan,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(
-                        if (profile.bypassAllDsp) R.string.studio_eq_off else R.string.studio_eq_10_band,
-                    ),
-                    color = Color.White.copy(alpha = 0.55f),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().height(84.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                labels.forEachIndexed { idx, hz ->
-                    val gain = if (profile.bypassAllDsp) 0f else profile.gainsDb.getOrElse(idx) { 0f }
-                    val norm = ((gain + 6f) / 12f).coerceIn(0.08f, 1f)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .height(54.dp)
-                                .width(8.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Color.White.copy(alpha = 0.08f)),
-                            contentAlignment = Alignment.BottomCenter,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight(norm)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(
-                                        if (gain >= 0f) AccentCyan else AccentViolet,
-                                    ),
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = hz,
-                            color = Color.White.copy(alpha = 0.55f),
-                            style = MaterialTheme.typography.labelSmall,
+private fun SoundCurve(profile: SomiSoundProfile) {
+    val lift = MaterialTheme.colorScheme.primary
+    val cut = MaterialTheme.colorScheme.secondary
+    val line = MaterialTheme.colorScheme.outline
+    // Low to high from left to right, like every equalizer.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp)) {
+            BANDS.forEachIndexed { index, band ->
+                val gain = if (profile.bypassAllDsp) 0f else profile.gainsDb.getOrElse(index) { 0f }
+                val shown by animateFloatAsState(gain.coerceIn(-6f, 6f) / 6f, label = "band")
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Canvas(Modifier.width(9.dp).height(64.dp)) {
+                        val middle = size.height / 2f
+                        val radius = size.width / 2f
+                        drawLine(line, Offset(radius, radius), Offset(radius, size.height - radius), 2.dp.toPx(), StrokeCap.Round)
+                        val reach = shown * (middle - radius)
+                        drawLine(
+                            color = if (shown >= 0f) lift else cut,
+                            start = Offset(radius, middle),
+                            end = Offset(radius, middle - reach),
+                            strokeWidth = size.width,
+                            cap = StrokeCap.Round,
                         )
                     }
+                    Text(
+                        text = band,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             }
         }
     }
 }
+
+private val BANDS = listOf("32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")

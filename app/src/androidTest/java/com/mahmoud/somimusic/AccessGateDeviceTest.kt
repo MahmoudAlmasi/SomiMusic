@@ -80,7 +80,7 @@ class AccessGateDeviceTest {
     @Test
     fun withoutAnAccountThereIsNothingButTheSignIn() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            waitForText(R.string.access_gate_title)
+            waitForText(R.string.access_gate_description)
             screenshot("sign-in")
             assertFalse("the app must not be there behind it", device.hasObject(By.desc(context.getString(R.string.studio_title))))
         }
@@ -105,7 +105,7 @@ class AccessGateDeviceTest {
             screenshot("studio-settings")
             // Access ending takes the app away again, sheets and all.
             signOut()
-            waitForText(R.string.access_gate_title)
+            waitForText(R.string.access_gate_description)
             assertFalse(device.hasObject(By.text(context.getString(R.string.studio_tab_hires))))
         }
     }

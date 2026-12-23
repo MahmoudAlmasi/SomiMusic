@@ -14,8 +14,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -130,6 +127,9 @@ import com.mahmoud.somimusic.ui.player.fullBleedArtworkAvailable
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import java.util.Locale
+import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import com.mahmoud.somimusic.ui.components.PageTitle
 
 /**
  * Grouped settings, in the shape phones have taught people to expect: inset
@@ -2678,18 +2678,10 @@ private inline fun SearchableSettingsGroup(
     }
 }
 
-/**
- * The large heading a Settings page leads with, under the bar's own small one —
- * the main page's "Settings", and every page opened from it.
- */
+/** A settings page's name, beside the back button. [end] is what else stands on that line. */
 @Composable
-internal fun SettingsPageTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
-    )
+internal fun SettingsPageTitle(text: String, end: Dp = PAGE_GUTTER) {
+    PageTitle(text, start = TITLE_BESIDE_BACK, end = end)
 }
 
 /**

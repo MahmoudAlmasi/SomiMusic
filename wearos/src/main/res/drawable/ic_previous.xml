@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The triangle first and the bar after it: PlayerSkipGlyph moves the one against the other. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="40dp"
     android:height="40dp"
@@ -5,9 +7,5 @@
     android:viewportHeight="960">
     <path
         android:fillColor="#FFFFFFFF"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="60"
-        android:strokeLineJoin="round"
-        android:strokeLineCap="round"
-        android:pathData="M872.74,732.51L503.18,480L872.74,227.49L872.74,732.51ZM456.82,732.51L87.26,480L456.82,227.49L456.82,732.51Z" />
+        android:pathData="M764,666.2 A58,58 0 0 1 678.2 717.1 L337.2,530.9 A58,58 0 0 1 337.2 429.1 L678.2,242.9 A58,58 0 0 1 764 293.8 Z M176,256 A42,42 0 0 1 260 256 L260,704 A42,42 0 0 1 176 704 Z" />
 </vector>

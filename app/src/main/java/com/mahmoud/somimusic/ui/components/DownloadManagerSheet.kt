@@ -211,6 +211,9 @@ fun DownloadManagerPage(
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
+        item(key = "title") {
+            PageTitle(stringResource(R.string.downloads), start = TITLE_BESIDE_BACK, end = TITLE_BESIDE_ACTIONS)
+        }
         item(key = "header") {
             Column(Modifier.fillMaxWidth()) {
                 Row(
@@ -219,8 +222,6 @@ fun DownloadManagerPage(
                         .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // The title is the bar's, in the same style as the new-playlist
-                    // form's; a second one here would only repeat it.
                     Text(
                         text = session.summary(),
                         style = MaterialTheme.typography.bodyMedium,

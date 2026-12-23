@@ -3,11 +3,6 @@ package com.mahmoud.somimusic.ui.screens
 import com.mahmoud.somimusic.sharedui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.ScrollableDefaults
@@ -61,6 +56,10 @@ import com.mahmoud.somimusic.ui.components.PullToRefresh
 import com.mahmoud.somimusic.ui.components.SHELF_CARD_WIDTH
 import com.mahmoud.somimusic.ui.components.libraryGrid
 import com.mahmoud.somimusic.ui.components.librarySkeleton
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_MORE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 
 /**
  * The signed-in library: the saved collections, as shelves of cards.
@@ -133,14 +132,7 @@ fun LibraryScreen(
             contentPadding = contentPadding,
         ) {
             if (showTitle) {
-                item {
-                    Text(
-                        text = stringResource(Res.string.library),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
-                    )
-                }
+                item { PageTitle(stringResource(Res.string.library), end = TITLE_BESIDE_MORE_ACTIONS) }
             }
             item(key = "replay") { replay() }
             if (links.isNotEmpty()) {
@@ -449,6 +441,13 @@ fun LibraryGridPage(
             verticalArrangement = Arrangement.spacedBy(20.dp),
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
         ) {
+            item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
+                PageTitle(
+                    text = localizeShelfTitle(shelf.title),
+                    start = TITLE_BESIDE_BACK - PAGE_GUTTER,
+                    end = TITLE_BESIDE_MORE_ACTIONS - PAGE_GUTTER,
+                )
+            }
             if (onNewPlaylist != null) {
                 item(key = "leading") {
                     NewShelfCard(

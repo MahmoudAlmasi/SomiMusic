@@ -53,6 +53,9 @@ import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
 import com.mahmoud.somimusic.ui.components.PullToRefresh
 import com.mahmoud.somimusic.ui.components.ShimmerBox
 import com.mahmoud.somimusic.ui.components.feedSkeleton
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,21 +86,7 @@ fun ExploreScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 if (showTitle) {
-                    item {
-                        Text(
-                            text = stringResource(Res.string.explore),
-                            style = MaterialTheme.typography.displayLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            // 14dp under the title, the same gap Library leaves
-                            // above its first card (8dp title + 6dp Replay row).
-                            modifier = Modifier.padding(
-                                start = PAGE_GUTTER,
-                                end = PAGE_GUTTER,
-                                top = 8.dp,
-                                bottom = 14.dp,
-                            ),
-                        )
-                    }
+                    item { PageTitle(stringResource(Res.string.explore), end = TITLE_BESIDE_ACTIONS) }
                 }
                 when (state) {
                     UiState.Loading -> item { ExploreSkeletonRows(columns) }
@@ -321,16 +310,7 @@ fun MoodGenrePlaylistsScreen(
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize(),
     ) {
-        item {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
-            )
-        }
+        item { PageTitle(title, start = TITLE_BESIDE_BACK, end = TITLE_BESIDE_ACTIONS) }
         when (state) {
             UiState.Loading -> feedSkeleton()
             is UiState.Error -> item {

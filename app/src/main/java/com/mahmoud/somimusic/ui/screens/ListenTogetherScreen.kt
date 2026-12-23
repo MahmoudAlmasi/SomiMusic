@@ -84,6 +84,7 @@ import com.mahmoud.somimusic.data.listentogether.ServerConnectionState
 import com.mahmoud.somimusic.data.listentogether.ServerUrlError
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 
 internal fun ServerUrlError.toMessageRes(): Int = when (this) {
     ServerUrlError.Whitespace -> R.string.listen_together_err_whitespace
@@ -457,7 +458,7 @@ fun ListenTogetherScreen(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(R.string.listen_together))
+        SettingsPageTitle(stringResource(R.string.listen_together), end = TITLE_BESIDE_ACTIONS)
 
         // Both buttons below are off without an account; this says why.
         if (!signedIn) {

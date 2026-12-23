@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Headphones, for the phone's wired and Bluetooth outputs. -->
+<!-- From Phosphor Icons, made by tools/icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:pathData="M4,15L4,12A8,8 0,0 1,20,12L20,15M4,15L4,18.5A1.7,1.7 0,0 0,5.7,20.2L6.8,20.2A1.2,1.2 0,0 0,8,19L8,15.2A1.2,1.2 0,0 0,6.8,14L5,14A1,1 0,0 0,4,15ZM20,15L20,18.5A1.7,1.7 0,0 1,18.3,20.2L17.2,20.2A1.2,1.2 0,0 1,16,19L16,15.2A1.2,1.2 0,0 1,17.2,14L19,14A1,1 0,0 1,20,15Z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="2.2" />
+    <group
+        android:scaleX="0.09375"
+        android:scaleY="0.09375"
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M204.73,51.85A108.07,108.07,0,0,0,20,128v56a28,28,0,0,0,28,28H64a28,28,0,0,0,28-28V144a28,28,0,0,0-28-28H44.84A84.05,84.05,0,0,1,128,44h.64a83.7,83.7,0,0,1,82.52,72H192a28,28,0,0,0-28,28v40a28,28,0,0,0,28,28h16a28,28,0,0,0,28-28V128A107.34,107.34,0,0,0,204.73,51.85ZM64,140a4,4,0,0,1,4,4v40a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V140Zm148,44a4,4,0,0,1-4,4H192a4,4,0,0,1-4-4V144a4,4,0,0,1,4-4h20Z" />
+    </group>
 </vector>

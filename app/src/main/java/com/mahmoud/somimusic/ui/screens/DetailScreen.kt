@@ -165,6 +165,10 @@ import com.mahmoud.somimusic.ui.theme.rememberArtworkPalette
 import kotlin.math.roundToInt
 import java.util.Locale
 import com.mahmoud.somimusic.ui.components.PlayLensButton
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 
 private const val MAX_ARTIST_SONGS = 20
 private const val SONGS_PER_COLUMN = 4
@@ -2286,6 +2290,14 @@ private fun ArtistShelfGridPage(
                 .fillMaxSize()
                 .padding(horizontal = PAGE_GUTTER),
         ) {
+            item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
+                PageTitle(
+                    text = shelf.title,
+                    start = TITLE_BESIDE_BACK - PAGE_GUTTER,
+                    end = TITLE_BESIDE_ACTIONS - PAGE_GUTTER,
+                    color = palette.onBackground,
+                )
+            }
             items(shelf.items, key = { it.browseId ?: it.videoId ?: it.title }) { item ->
                 SectionCard(
                     item = item,

@@ -16,16 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import org.jetbrains.compose.resources.painterResource
-import com.mahmoud.somimusic.sharedui.resources.spotify_logo
-import com.mahmoud.somimusic.sharedui.resources.Res
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +39,8 @@ import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.spotify.SpotifyLibrary
 import com.mahmoud.somimusic.data.spotify.SpotifyPlaylist
-import com.mahmoud.somimusic.data.spotify.SpotifyTrack
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import com.mahmoud.somimusic.ui.components.PageTitle
 
 /**
  * The signed-in Spotify account's playlists. A tap opens one as an ordinary
@@ -83,23 +78,7 @@ fun SpotifyLibraryScreen(
         contentPadding = contentPadding,
     ) {
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.spotify_logo),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(38.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.spotify),
-                    style = MaterialTheme.typography.displayLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
+            PageTitle(stringResource(R.string.spotify), start = TITLE_BESIDE_BACK)
         }
         if (cookie.isBlank()) {
             item {

@@ -20,6 +20,9 @@ import com.mahmoud.somimusic.ui.components.MessageState
 import com.mahmoud.somimusic.ui.components.ROW_DIVIDER_INSET
 import com.mahmoud.somimusic.ui.components.SongRow
 import com.mahmoud.somimusic.ui.components.songListSkeleton
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
 
 /**
  * What the account has been listening to, most recent first.
@@ -50,6 +53,9 @@ fun HistoryScreen(
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
+        item(key = "title") {
+            PageTitle(stringResource(R.string.history), start = TITLE_BESIDE_BACK, end = TITLE_BESIDE_ACTIONS)
+        }
         when (state) {
             is UiState.Loading -> songListSkeleton(count = 10, keyPrefix = "skeleton:history")
 

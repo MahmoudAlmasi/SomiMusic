@@ -11,7 +11,11 @@ internal val ModelJson = Json {
 }
 
 /** The language SomiAI writes its notes in, by the app's own language code. */
-internal fun aiLanguageName(languageCode: String): String = if (languageCode == "de") "German" else "English"
+internal fun aiLanguageName(languageCode: String): String = when (languageCode) {
+    "de" -> "German"
+    "fa" -> "Persian"
+    else -> "English"
+}
 
 /** The cloud half of the AI DJ: tracks picked for this listener, and a line about why. */
 internal class SomiAiClient(

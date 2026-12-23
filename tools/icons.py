@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes AppIcons.kt, and the drawables that stand outside the app, from Phosphor
-Icons (MIT, https://phosphoricons.com).
+"""Writes AppIcons.kt, the drawables that stand outside the app and the watch's
+icons from Phosphor Icons (MIT, https://phosphoricons.com).
 
     npm pack @phosphor-icons/core@2.1.1 && tar xf phosphor-icons-core-2.1.1.tgz
     python3 tools/icons.py package/assets
@@ -115,7 +115,7 @@ MusicOff speaker-simple-slash
 NorthWest arrow-up-left
 Notes text-align-left ~
 Open arrow-square-out ~
-Output speaker-hifi
+PhoneSpeaker device-mobile-speaker
 Pause pause:fill
 Pencil pencil-simple
 Performance gauge
@@ -210,6 +210,22 @@ ic_widget_pause pause:fill
 ic_widget_play play:fill
 ic_widget_previous skip-back:fill
 ic_widget_shuffle shuffle
+"""
+
+# The watch app is a build of its own, with Wear's Compose and none of sharedUi.
+WATCH = """
+ic_check check
+ic_headphones headphones
+ic_heart heart
+ic_heart_filled heart:fill
+ic_more dots-three
+ic_phone device-mobile
+ic_queue queue
+ic_repeat repeat
+ic_shuffle shuffle
+ic_speaker speaker-hifi
+ic_volume speaker-high
+ic_watch watch
 """
 
 HEADER = '''package com.mahmoud.somimusic.ui.icons
@@ -310,10 +326,11 @@ def main():
         lines.append(f'    val {name} by icon("{glyph_path(assets, glyph)}"{options})\n')
     icons = root / "sharedUi/src/jvmSharedMain/kotlin/com/mahmoud/somimusic/ui/icons/AppIcons.kt"
     icons.write_text(HEADER + "".join(lines) + FOOTER)
-    for entry in DRAWABLES.strip().splitlines():
-        name, glyph, *look = entry.split()
-        file = root / f"app/src/main/res/drawable/{name}.xml"
-        file.write_text(drawable(glyph_path(assets, glyph), "".join(look)))
+    for table, module in ((DRAWABLES, "app"), (WATCH, "wearos")):
+        for entry in table.strip().splitlines():
+            name, glyph, *look = entry.split()
+            file = root / f"{module}/src/main/res/drawable/{name}.xml"
+            file.write_text(drawable(glyph_path(assets, glyph), "".join(look)))
 
 
 if __name__ == "__main__":

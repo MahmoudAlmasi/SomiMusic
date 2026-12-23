@@ -1,7 +1,6 @@
 package com.mahmoud.somimusic.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +43,6 @@ import com.mahmoud.somimusic.data.model.ShelfItem
 import com.mahmoud.somimusic.data.model.UiState
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.sharedui.resources.Res
-import com.mahmoud.somimusic.sharedui.resources.ic_logo
 import com.mahmoud.somimusic.sharedui.resources.mixes_none
 import com.mahmoud.somimusic.sharedui.resources.mixes_yours
 import com.mahmoud.somimusic.sharedui.resources.retry
@@ -59,8 +56,11 @@ import com.mahmoud.somimusic.ui.components.feedSkeleton
 import com.mahmoud.somimusic.ui.components.longPressMenuClickable
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.theme.rememberArtworkPalette
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.components.PageTitle
+import com.mahmoud.somimusic.ui.icons.SomiMark
+import androidx.compose.material3.Icon
 
 /**
  * YouTube Music's "Mixed for you" cards, laid out the way Apple Music lays out
@@ -104,21 +104,7 @@ fun MixesScreen(
             contentPadding = contentPadding,
         ) {
             if (title != null) {
-                item(key = "title") {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        // Explore's exact spacing, so the heading stays put when
-                        // switching between the tabs that carry one.
-                        modifier = Modifier.padding(
-                            start = PAGE_GUTTER,
-                            end = PAGE_GUTTER,
-                            top = 8.dp,
-                            bottom = 14.dp,
-                        ),
-                    )
-                }
+                item(key = "title") { PageTitle(title, end = TITLE_BESIDE_ACTIONS) }
             }
             // Every mix here is made from an account's listening; signed out
             // there is nothing to show but the way in.
@@ -259,14 +245,11 @@ private fun StationTile(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.ic_logo),
+                Icon(
+                    SomiMark,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth(TILE_LOGO_FRACTION)
-                        .aspectRatio(1f)
-                        .clip(CircleShape),
+                    tint = Color.White,
+                    modifier = Modifier.fillMaxWidth(TILE_LOGO_FRACTION).aspectRatio(1f),
                 )
             }
             Text(

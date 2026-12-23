@@ -110,10 +110,10 @@ fun AmbientPlayer(np: NowPlaying, ambient: Ambient) {
                 .align(Alignment.BottomCenter)
                 .offset(shift.x.dp, shift.y.dp)
                 .padding(bottom = h * 0.09f)
-                .size(width = h * 0.11f * LOGO_ASPECT, height = h * 0.11f),
+                .size(width = h * 0.07f * LOGO_ASPECT, height = h * 0.07f),
         )
     }
 }
 
 /** ic_logo's viewport. */
-private const val LOGO_ASPECT = 14.6f / 18.4f
+private const val LOGO_ASPECT = 22f / 11.5f
