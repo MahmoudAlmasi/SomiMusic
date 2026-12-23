@@ -206,8 +206,8 @@ ic_notification_shuffle_off shuffle dim
 ic_widget_heart heart
 ic_widget_heart_filled heart:fill
 ic_widget_next skip-forward:fill
-ic_widget_pause pause:fill
-ic_widget_play play:fill
+ic_widget_pause pause:fill lit
+ic_widget_play play:fill lens
 ic_widget_previous skip-back:fill
 ic_widget_shuffle shuffle
 """
@@ -278,13 +278,30 @@ def glyph_path(assets, glyph):
     return paths[0]
 
 
+# The outline of LensShape in Brand.kt, on its grid of 100.
+LENS = (
+    "M50,8C68,8 80,8.8 87,12.6C94,16.6 96.6,23.6 95.4,33.4C93.6,49 88.6,64.6 80,75.6C72.4,85.4 62,91 50,91"
+    "C38,91 27.6,85.4 20,75.6C11.4,64.6 6.4,49 4.6,33.4C3.4,23.6 6,16.6 13,12.6C20,8.8 32,8 50,8Z"
+)
+
+
+LENS_PATH = f'''    <group
+        android:scaleX="0.48"
+        android:scaleY="0.48">
+        <path
+            android:fillColor="{{color}}"
+            android:pathData="{LENS}" />
+    </group>
+'''
+
+
 def drawable(path, look):
     """The 256 units of a glyph on the grid Android gives an icon of this kind."""
-    size = 48 if look == "tile" else 24
-    glyph = {"tile": 26, "dot": 19}.get(look, 24)
+    size = 48 if look in ("tile", "lens", "lit") else 24
+    glyph = {"tile": 26, "dot": 19, "lens": 19, "lit": 19}.get(look, 24)
     shift = (size - glyph) / 2
-    up = 2.5 if look == "dot" else 0
-    color = "#FF1F1003" if look == "tile" else "#4DFFFFFF" if look == "dim" else "#FFFFFFFF"
+    up = {"dot": 2.5, "lens": 1.7, "lit": 1.7}.get(look, 0)
+    color = {"tile": "#FF1F1003", "dim": "#4DFFFFFF", "lens": "#FF080A0E", "lit": "#FF1F1003"}.get(look, "#FFFFFFFF")
     extra = {
         "tile": f'''    <path
         android:fillColor="@color/amber_deep"
@@ -294,6 +311,8 @@ def drawable(path, look):
         android:fillColor="#FFFFFFFF"
         android:pathData="M12,21m-1.5,0a1.5,1.5 0,1 1,3 0a1.5,1.5 0,1 1,-3 0" />
 ''',
+        "lens": LENS_PATH.format(color="#FFFFFFFF"),
+        "lit": LENS_PATH.format(color="@color/amber"),
     }.get(look, "")
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- From Phosphor Icons, made by tools/icons.py. -->
