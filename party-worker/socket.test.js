@@ -9,19 +9,20 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const SERVER = process.env.PARTY_SERVER ?? "http://localhost:8787";
 const open = new Set();
-let caller = 0;
+let calls = 0;
+/** An address of its own for every call, or the tests run into the limit on new parties. Cloudflare itself allows no such header. */
+const caller = () => (process.env.PARTY_SERVER ? {} : { "cf-connecting-ip": `test-${calls += 1}` });
 after(() => open.forEach((device) => device.socket.close()));
 
 async function call(path, { method = "GET", token, body } = {}) {
   const response = await fetch(SERVER + path, {
     method,
-    // Every call from an address of its own, or the tests run into the limit on new parties.
-    headers: { "cf-connecting-ip": `test-${caller += 1}`, ...(token && { authorization: `Bearer ${token}` }) },
+    headers: { ...caller(), ...(token && { authorization: `Bearer ${token}` }) },
     body: body && (typeof body === "string" ? body : JSON.stringify(body)),
   });
   const answer = { status: response.status, body: await response.json() };
   if (answer.body.error !== "create_rate_limited") return answer;
-  // The deployed server sees through that and counts all of them as one address.
+  // The deployed server knows the real address, and counts all of these as one.
   await sleep(10_000);
   return call(path, { method, token, body });
 }
