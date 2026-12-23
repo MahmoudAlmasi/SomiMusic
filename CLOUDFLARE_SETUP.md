@@ -1,136 +1,132 @@
-# SomiMusic access service
+# The access service
 
-The Android access gate verifies credentials over HTTPS against this Worker.
-User records and password hashes are stored in Cloudflare KV (`USERS_KV`). A
-Durable Object serializes first-device binding; KV alone is eventually
-consistent and cannot safely enforce a one-device lock during concurrent
-logins.
+SomiMusic opens with a sign-in. The app asks a small Cloudflare Worker,
+[`cloudflare-worker/worker.js`](cloudflare-worker/worker.js), whether an account
+may use the app, until when, and on which device. This page covers deploying the
+Worker and managing the accounts.
 
-## Deploy the Worker
+The app talks to `https://somimusic-auth.somitv.workers.dev` unless a build says
+otherwise; see [Pointing the app elsewhere](#pointing-the-app-elsewhere).
 
-1. Install Node.js and Wrangler, then authenticate:
+## Deploy
 
-   ```sh
-   npm install --global wrangler
-   wrangler login
-   ```
-
-2. Create the KV namespace:
-
-   ```sh
-   cd cloudflare-worker
-   wrangler kv namespace create USERS_KV
-   ```
-
-   Replace `REPLACE_WITH_USERS_KV_NAMESPACE_ID` in `wrangler.toml` with the
-   namespace ID printed by Wrangler.
-
-3. Set a long, random admin secret. Keep it in Cloudflare; never place it in
-   this repository or the Android app:
-
-   ```sh
-   wrangler secret put ADMIN_SECRET
-   ```
-
-4. Deploy:
-
-   ```sh
-   wrangler deploy
-   ```
-
-   The deployed base URL is shown by Wrangler. This project is configured for
-   `https://somimusic-auth.somitv.workers.dev`.
-
-5. Add the URL to the ignored root `local.properties` file:
-
-   ```properties
-   CLOUDFLARE_AUTH_URL=https://somimusic-auth.somitv.workers.dev
-   ```
-
-   The Android and TV clients append `/verify`. Both build configurations read
-   `CLOUDFLARE_AUTH_URL` from the root `local.properties`, with the configured
-   endpoint as the default. GitHub Actions supplies the same value when it
-   creates `local.properties`. The Wear OS app is a remote for
-   the phone and relies on the phone's authenticated session rather than storing a
-   separate access credential.
-
-6. Add a Cloudflare rate-limiting rule for `POST /verify` before public use.
-   The Worker rejects oversized requests and uses PBKDF2 password hashes, but
-   subscription credentials still need online rate limiting.
-
-## Create and manage users
-
-`/admin` accepts only POST requests with `Authorization: Bearer <ADMIN_SECRET>`.
-All expiry values are Unix epoch milliseconds. User passwords must be at least
-12 characters; the Worker stores a salted PBKDF2-SHA-256 hash, never the
-password.
-
-Create a user:
+You need a Cloudflare account and Node.js 20 or newer.
 
 ```sh
-curl -X POST "https://<worker-host>/admin" \
-  -H "Authorization: Bearer $ADMIN_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"create","username":"listener01","password":"<strong-password>","expiresAt":1798761600000}'
+cd cloudflare-worker
+npm test
+npx wrangler@latest login
+npx wrangler@latest deploy
 ```
 
-Extend a subscription (set the new absolute expiry):
+`wrangler.toml` names no KV namespace id on purpose. Wrangler keeps the namespace
+that the deployed Worker already uses, so the accounts stay, and creates one on a
+first deployment. The first `deploy` over a Worker that was last edited in the
+dashboard asks whether to overwrite it: that is expected, and secrets are kept.
+
+On a first deployment, set the admin secret too. Use a long random value and keep
+it in a password manager. It must never be committed or built into the app.
 
 ```sh
-curl -X POST "https://<worker-host>/admin" \
-  -H "Authorization: Bearer $ADMIN_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"extend","username":"listener01","expiresAt":1801439999000}'
+openssl rand -base64 32
+npx wrangler@latest secret put ADMIN_SECRET
 ```
 
-Revoke access:
+### Without Wrangler
+
+`worker.js` is one file without dependencies, so it can also be pasted into the
+Worker's editor in the Cloudflare dashboard. Under **Settings → Bindings** it
+needs a KV namespace called `USERS_KV` and a secret called `ADMIN_SECRET`.
+
+Two protections come only with Wrangler, because they need configuration that the
+editor can't add: a limit on password guessing (`RATE_LIMITER`), and a lock that
+settles two devices signing in to a new account at the same moment
+(`DEVICE_LOCKS`). The Worker runs without either.
+
+## Manage accounts
+
+Open the Worker's address in a browser and enter the admin secret. The page
+creates accounts, adds days, sets a new password, unlocks a device, and disables
+or deletes an account. The secret stays in that tab and is forgotten when it
+closes.
+
+The same is available to scripts as `POST /admin`:
 
 ```sh
-curl -X POST "https://<worker-host>/admin" \
+curl https://somimusic-auth.somitv.workers.dev/admin \
   -H "Authorization: Bearer $ADMIN_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"revoke","username":"listener01"}'
+  -d '{"action":"create","username":"listener01","password":"<password>","days":30}'
 ```
 
-If a listener replaces a device, explicitly clear its device binding before
-allowing the replacement to sign in:
+| Action | Also takes | Does |
+| --- | --- | --- |
+| `list` | | Every account, without its password hash |
+| `create` | `password`, `days` or `expiresAt` | A new account |
+| `extend` | `days` or `expiresAt` | `days` adds to the time that is left |
+| `update` | any of `password`, `days`, `expiresAt`, `active`, `resetDevice` | Several changes at once |
+| `disable`, `enable` | | Closes or reopens an account |
+| `reset_device` | | Lets the next device that signs in have the account |
+| `delete` | | Removes the account |
 
-```sh
-curl -X POST "https://<worker-host>/admin" \
-  -H "Authorization: Bearer $ADMIN_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"reset_device","username":"listener01"}'
-```
+Everything but `list` takes a `username` of 3 to 48 letters, digits, dots, dashes
+or underscores. Passwords have at least 8 characters and are stored as a salted
+PBKDF2-SHA-256 hash. `expiresAt` is in milliseconds since 1970.
 
-## Verification contract and offline behavior
+A change can take up to a minute to reach every Cloudflare location.
 
-`POST /verify` accepts `{"username":"...","password":"...","deviceId":"..."}`.
-The response includes the requested fields plus `serverTime`, all in
-milliseconds:
+## How sign-in behaves
+
+- **One device per account.** The first device to sign in is the one the account
+  belongs to. After a new phone, unlock the account and sign in again.
+- **The signing key is part of the device.** Android gives an app a different
+  device id for every key its APK is signed with. An APK signed with another key
+  counts as another device and needs one unlock.
+- **Three days without internet.** A session that was verified within the last
+  three days opens the app at once, and is checked again when there is a
+  connection. After the phone restarts it needs one online check, because
+  Android offers no clock across restarts that can't be set back.
+- **Access ends quickly.** A running app asks again every four hours and when it
+  comes back to the front. Once the service refuses an account the app closes
+  and the music stops.
+- **Trouble is not a refusal.** If the service can't be reached or fails, the
+  three days above still apply.
+
+## The `/verify` contract
+
+`POST /verify` takes `{"username", "password", "deviceId"}`, where `deviceId` is
+a SHA-256 in hex, and answers:
 
 ```json
-{
-  "valid": true,
-  "expiresAt": 1798761600000,
-  "reason": "ok",
-  "serverTime": 1790000000000
-}
+{ "valid": true, "expiresAt": 1798761600000, "reason": "ok", "serverTime": 1790000000000 }
 ```
 
-The server checks subscription expiry and binds the first valid login to one
-device. Subsequent requests from another device return `device_mismatch`.
-Because that binding is per username, a subscription can be active on only one
-phone or TV at a time; use `reset_device` before moving it to another device.
-Revocation and expiration are checked on every online verification.
+| Status | `reason` | Meaning for the app |
+| --- | --- | --- |
+| 200 | `ok` | Open, and remember this for three days |
+| 200 | `invalid_credentials`, `expired`, `disabled`, `device_mismatch` | Sign out and say why |
+| 400 | `invalid_request` | Not a request this app sends |
+| 429 | `rate_limited` | Wait a minute; a recent session stays open |
+| 5xx | | No answer; a recent session stays open |
 
-The Android client caches credentials in encrypted preferences and permits up
-to three days without a successful online check. It measures that grace period
-with Android's monotonic clock and the boot counter, not the wall clock; if the
-device reboots while offline, a fresh online verification is required because
-Android cannot provide a portable, tamper-proof elapsed-time value across
-reboots. A successful response updates the trusted server timestamp. The
-client blocks access immediately when a server response says the account is
-expired, disabled, or bound to another device.
+## Pointing the app elsewhere
 
-The admin API is intentionally not exposed in the app. Treat the admin secret
-as a production credential and rotate it in Cloudflare if it is ever disclosed.
+Put your Worker's address into `local.properties` in the root of the repository,
+or into the environment of the build:
+
+```properties
+CLOUDFLARE_AUTH_URL=https://somimusic-auth.example.workers.dev
+```
+
+It is built into the APK, and it isn't a secret.
+
+## If something goes wrong
+
+- **`not_configured`**: the KV namespace isn't connected as `USERS_KV`.
+- **`admin_secret_not_set`**: the secret `ADMIN_SECRET` is missing.
+- **Error 1102 on sign-in**: the Worker ran out of CPU time. Checking a password
+  takes about 20 to 45 ms, and Cloudflare states 10 ms per request for its Free
+  plan. It has not cut this service off so far; Workers Paid removes the risk.
+- **Anything else**: `npx wrangler@latest tail` shows the errors as they happen.
+
+If the admin secret may have leaked, set a new one with `wrangler secret put`. The
+old one stops working at once.

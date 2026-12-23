@@ -112,7 +112,10 @@ suspend fun loadAutoplayTracks(
     // they would only be converted again, when the station's songs are the answer.
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
     val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
-    val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
+    // Twice what is asked for when there is a taste to choose by, or ranking
+    // could only reorder the first few tracks and never pass one over.
+    val pool = if (tasteStore == null) limit else limit * 2
+    val extra = QueueBuilder.extend(existing, related, pool, preferVideos = videos)
     if (extra.isEmpty()) return Result.success(emptyList())
     val ranked = tasteStore?.rankCandidates(
         candidates = extra,

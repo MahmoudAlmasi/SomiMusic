@@ -1,49 +1,50 @@
-# Security Policy
-
-## Supported versions
-
-SomiMusic ships often, so only the latest release gets security fixes. If you're on an older build, update from the [Releases](https://github.com/MahmoudAlmasi/SomiMusic/releases) page before reporting.
-
-| Version | Supported |
-|---|---|
-| Latest release | Yes |
-| Older releases | No |
-| Beta and dev builds | Best effort |
+# Security policy
 
 ## Reporting a vulnerability
 
-**Please don't open a public issue, discussion or pull request for a security problem.**
+**Please don't open a public issue or pull request for a security problem.**
 
-Report it privately through GitHub: go to the repository's **Security** tab and click **Report a vulnerability**. Only the maintainers can see the report.
+Report it privately on GitHub: open the repository's **Security** tab and choose
+**Report a vulnerability**. Only the maintainer sees the report.
 
 Please include:
 
-- what the problem is and what an attacker could do with it
-- the affected part (Android app, TV, Wear OS, web app, browser extension or Listen Together server) and version
-- steps to reproduce, or a proof of concept
+- what the problem is, and what somebody could do with it
+- the part it is in and its version
+- the steps that show it, or a proof of concept
 - anything you know about a fix
 
-SomiMusic is maintained by volunteers. We aim to acknowledge a report within 7 days and to tell you whether we accept it within 14. Accepted issues are fixed in the next release where possible, and we'll agree a disclosure date with you. We credit reporters in the release notes unless you'd rather stay anonymous.
+You will get an answer there, and credit in the release notes unless you would
+rather stay anonymous. Please give the fix a chance to reach people before you
+publish the details.
 
-## Scope
+## Supported versions
 
-In scope:
+Only the latest release gets security fixes. Please update before you report.
 
-- The SomiMusic apps in this repository: Android (phone, TV, Wear OS), the web app and the browser extension
+## What counts
+
+- The apps in this repository: Android, Android TV, Wear OS, the web player and
+  its browser extension
+- The access service in `cloudflare-worker/`: accounts, device locks and the
+  admin page
 - The Listen Together server in `backend/`
-- How SomiMusic stores and sends account data: Discord, Google and Drive sign-ins, SMB credentials, backups and party codes
-- The build and release pipeline in `.github/workflows`
-- Official release artifacts published on this repository's Releases page
+- How SomiMusic keeps and sends account data: its own sign-in, Google, Spotify,
+  Discord and network share credentials, AI keys, backups and party codes
+- The workflows in `.github/` and the files on this repository's releases page
 
-Out of scope:
+What doesn't:
 
-- Vulnerabilities in third-party services SomiMusic talks to (YouTube, Deezer, Discord, Google and others). Report those to the service.
-- Builds from forks, mirrors or app stores this project doesn't publish
-- Attacks that need a rooted or jailbroken device, or physical access to an unlocked one
-- Self-hosted copies of the Listen Together server that were changed or misconfigured
-- Outdated dependencies without a working exploit against SomiMusic
-- Denial of service by flooding the public server with traffic
+- Services SomiMusic talks to, such as YouTube, Discord or Google, and the Listen
+  Together server that is set by default, which belongs to
+  [BitChord](https://github.com/kushagrasinghx/BitChord). Report those to them.
+- Copies of SomiMusic that somebody else built or changed
+- Attacks that need a rooted device or an unlocked phone in hand
+- Outdated dependencies without a way to exploit them here
+- Flooding a server with traffic
 
-## Safe harbor
+## Research in good faith
 
-We won't pursue or support legal action against anyone who researches in good faith under this policy: stay within scope, don't access or change other users' data, don't degrade the public Listen Together server, and give us reasonable time to fix the problem before you disclose it.
+Nobody will take action against you for research that stays within this page,
+leaves other people's accounts and data alone, and doesn't disturb a running
+service.

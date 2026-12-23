@@ -1,0 +1,88 @@
+name: Web and servers
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'backend/**'
+      - 'cloudflare-worker/**'
+      - 'web/**'
+      - '.github/workflows/services.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: services-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  worker:
+    name: Access service
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloudflare-worker
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Test
+        run: npm test
+
+  backend:
+    name: Listen Together server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Vet and test
+        run: go vet ./... && go test ./...
+
+  web:
+    name: Web app and extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the pnpm version that web/package.json names.
+      - name: Install pnpm
+        run: npm install --global corepack@latest && corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the types and test
+        run: pnpm typecheck && pnpm test
+
+      - name: Build
+        env:
+          # Any address will do: this only shows that the build still works.
+          VITE_PARTY_SERVER_URL: https://party.example.com
+        run: pnpm build

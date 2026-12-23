@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.download.DownloadStore
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
@@ -647,7 +648,7 @@ fun SettingsScreen(
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
                     onCheckedChange = AppSettings::setExportDownloads,
-                    subtitle = "Music/BitChord".takeIf { exportDownloads },
+                    subtitle = "Music/${DownloadStore.FOLDER}".takeIf { exportDownloads },
                 )
             }
             val syncPlaylistsTitle = stringResource(R.string.sync_downloaded_playlists)
@@ -1946,6 +1947,7 @@ fun SettingsScreen(
         // The version line is the page's colophon, not a setting: it belongs to
         // the whole list, so it goes when the list is narrowed to a few rows.
         if (section == null && searchQuery.isBlank()) {
+        val basedOn = stringResource(R.string.based_on_bitchord)
         Text(
             text = buildAnnotatedString {
                 append("SomiMusic $version  ")
@@ -1957,6 +1959,14 @@ fun SettingsScreen(
                 )
                 withLink(LinkAnnotation.Url("https://github.com/MahmoudAlmasi/SomiMusic", linkStyles)) {
                     append("GitHub")
+                }
+                append("\n")
+                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/BitChord", linkStyles)) {
+                    append(basedOn)
+                }
+                append("  ")
+                withLink(LinkAnnotation.Url("https://github.com/MahmoudAlmasi/SomiMusic/blob/main/LICENSE", linkStyles)) {
+                    append("GPL-3.0")
                 }
             },
             style = MaterialTheme.typography.labelSmall,

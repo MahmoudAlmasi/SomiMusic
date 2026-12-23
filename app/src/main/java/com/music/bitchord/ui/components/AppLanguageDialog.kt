@@ -61,7 +61,8 @@ fun languageDisplayNameRes(languageTag: String): Int {
     if (languageTag.isBlank()) return R.string.system_default
     val norm = com.music.bitchord.data.LocaleTags.normalizeAppTag(languageTag)
     return SUPPORTED_LANGUAGES.firstOrNull {
-        com.music.bitchord.data.LocaleTags.normalizeAppTag(it.tag) == norm
+        // The system default has no tag, and an empty one normalizes to English.
+        it.tag.isNotEmpty() && com.music.bitchord.data.LocaleTags.normalizeAppTag(it.tag) == norm
     }?.nameRes ?: R.string.system_default
 }
 

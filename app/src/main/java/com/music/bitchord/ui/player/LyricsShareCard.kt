@@ -17,8 +17,6 @@ import com.music.bitchord.data.lyrics.GrowingWord
 import com.music.bitchord.data.lyrics.LyricLine
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.core.content.res.ResourcesCompat
-import com.music.bitchord.R
 import com.music.bitchord.ui.replay.Fonts
 import com.music.bitchord.ui.replay.drawArtwork
 import com.music.bitchord.ui.replay.drawLogo
@@ -251,20 +249,8 @@ private fun layoutStory(
     if (showLogo) {
         baseline += lineH
         val brand = type.body(30f, 0x99FFFFFF.toInt(), bold = true)
-        val mark = runCatching { ResourcesCompat.getDrawable(context.resources, R.drawable.ic_logo, null) }.getOrNull()
-        var brandX = textX
-        if (mark != null) {
-            val markH = 22f
-            val markW = markH * mark.intrinsicWidth / mark.intrinsicHeight.coerceAtLeast(1)
-            mark.setTint(0x99FFFFFF.toInt())
-            mark.setBounds(
-                brandX.toInt(), (baseline - markH).toInt(),
-                (brandX + markW).toInt(), baseline.toInt(),
-            )
-            mark.draw(canvas)
-            brandX += markW + 8f
-        }
-        canvas.drawText(BRAND, brandX, baseline, brand)
+        drawLogo(canvas, context, textX + STORY_LOGO, baseline, STORY_LOGO)
+        canvas.drawText(BRAND, textX + STORY_LOGO + 10f, baseline, brand)
     }
     return CardLayout(bitmap.width, bitmap.height, bitmap, place(plan, x, top + STORY_PAD))
 }
@@ -676,6 +662,9 @@ private const val CARD_MARGIN = 72f
 private const val CARD_CONTENT_W = CARD_W - CARD_MARGIN * 2
 
 private const val LOGO_GAP = 20f
+
+/** The portrait in a story's credit, beside a brand set at 30. */
+private const val STORY_LOGO = 36f
 private const val BRAND = "SomiMusic"
 
 /** Baseline of the mark at the top right, and just under it where the gap starts. */

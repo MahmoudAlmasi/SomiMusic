@@ -1,127 +1,189 @@
 <div align="center">
 
-<br/>
-<br/>
-
-<img src="Logo.png" alt="SomiMusic app icon" width="200" />
+<img src="Banner.png" alt="SomiMusic: an AI DJ, a player with word-by-word lyrics and a 10-band equalizer on three phones" width="100%" />
 
 # SomiMusic
 
-### A Personal YouTube Music Client
+A YouTube Music client for Android with an AI DJ that learns on your phone,
+beat-matched mixes and word-by-word lyrics.
 
-<br/>
+[![Android build](https://img.shields.io/github/actions/workflow/status/MahmoudAlmasi/SomiMusic/build-somimusic.yml?branch=main&label=build)](https://github.com/MahmoudAlmasi/SomiMusic/actions/workflows/build-somimusic.yml)
+[![Latest release](https://img.shields.io/github/v/release/MahmoudAlmasi/SomiMusic?label=release)](https://github.com/MahmoudAlmasi/SomiMusic/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/github/license/MahmoudAlmasi/SomiMusic)](LICENSE)
 
-[![Latest release](https://img.shields.io/github/v/release/MahmoudAlmasi/SomiMusic?style=for-the-badge&labelColor=0d1117)](https://github.com/MahmoudAlmasi/SomiMusic/releases)
-[![License](https://img.shields.io/github/license/MahmoudAlmasi/SomiMusic?style=for-the-badge&labelColor=0d1117)](https://github.com/MahmoudAlmasi/SomiMusic/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/MahmoudAlmasi/SomiMusic/total?style=for-the-badge&labelColor=0d1117)](https://github.com/MahmoudAlmasi/SomiMusic/releases)
-<br/>
-
-[**Download**](#download) · [**Features**](#features) · [**Disclaimer**](#disclaimer)
-
-<br/>
+[Install](#install) · [Features](#features) · [Build](#build) · [Release](#releasing) · [Credits](#credits)
 
 </div>
 
 > [!IMPORTANT]
-> SomiMusic is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+> SomiMusic is not affiliated with, endorsed by or connected to YouTube, Google
+> or any other service named here. Use it at your own discretion.
 
----
+## Install
 
-<div align="center">
+You need a 64-bit ARM phone with Android 8.0 or newer, and a SomiMusic account.
+Accounts are handed out personally: the app opens with a sign-in and there is no
+public registration.
 
-<img src="Banner.png" alt="SomiMusic banner" width="100%" />
+1. Download the APK from the
+   [latest release](https://github.com/MahmoudAlmasi/SomiMusic/releases/latest).
+2. Open it and allow your browser or file manager to install apps.
+3. Sign in with the username and password you were given.
 
-<h1><a id="features"></a>Features</h1>
+The app looks for new releases by itself and offers to install them. One account
+works on one device at a time; ask for it to be unlocked when you change phones.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
+## Features
 
-#### Playback
-- **Search, browse and play** anything available on YouTube Music.
-- **Hi-Res lossless audio** — FLAC/ALAC from a configured module source, with YouTube Music as fallback.
-- **Gapless playback with true crossfade**, adjustable 0–12s.
-- **Automix [Beta]** — DJ-style transitions with beat-matching and tempo-stretching.
-- **Offline downloads** — save tracks with embedded metadata.
-- **Local music library** integration.
-- **Background playback** via a proper foreground media session.
-- **Apple-like lyrics animation** — credit to [binimum](https://github.com/binimum/am-lyrics).
+**SomiAI Studio**, SomiMusic's own addition
 
-#### Connectivity & Accounts
-- **Sign in with your Google account** for personalized content.
-- **Spotify integration** — connect your account to play your playlists and Liked Songs.
-- **Discord Rich Presence** — in-app login, live track/artist/album and progress.
-- **Scrobbling** to Last.fm and ListenBrainz.
-- **Pluggable sources** — add, edit, test and health-check module sources.
+- An AI DJ that orders your radio by what you play through, skip and like. It
+  learns and runs on the phone, without a key.
+- With your own Gemini or Groq key, a queue made from a sentence, and an
+  equalizer curve drawn up for the track and the headphones you are using.
+- A 10-band equalizer with an automatic preamp and a limiter.
 
-    </td>
-    <td width="50%" valign="top">
+**Playback**
 
-#### Experience
-- **Animated album canvas** — motion artwork on the now-playing screen.
-- **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
-- **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net) and [Genius](https://genius.com).
-- **Dynamic, artwork-driven theming** — Material palette extracted from album art.
-- **Frosted-glass UI** — Telegram-style translucent bars via Haze, Material 3 theming.
+- Everything on YouTube Music, plus lossless audio from sources you configure.
+- Gapless playback, crossfade up to 12 seconds, and Automix, which matches beats
+  and tempo between tracks.
+- Bit-perfect output to a USB DAC, at each track's own rate and bit depth.
+- Offline downloads with embedded tags, and the music already on the phone.
+- Separate quality limits for Wi-Fi and mobile data, speed control, skipping of
+  silence, and a sleep timer.
 
-#### Controls & Tweaks
-- **Per-network audio quality** — separate quality ceilings for Wi-Fi and mobile data.
-- **Playback speed control** (0.5×–2.0×) and **skip silence**.
-- **Sleep timer** — fixed presets or "stop after this track".
-- **System equalizer** integration.
-- **Bit-perfect USB exclusive output** — sends lossless tracks to a USB DAC unchanged, at each track's own rate and bit depth. Thanks to [Mornye](https://github.com/mornyeapp/Mornye) for the reference.
-- **Stats for nerds** — codec, bit depth, sample rate, and more on the now-playing screen.
+**Lyrics and looks**
 
-    </td>
-  </tr>
-</table>
+- Lyrics highlighted by word or syllable, from
+  [lrc.red](https://lrc.red),
+  [BiniLyrics](https://github.com/binimum),
+  [BetterLyrics](https://github.com/better-lyrics/better-lyrics),
+  [LyricsPlus](https://github.com/ibratabian17/YouLyPlus),
+  [SimpMusic](https://github.com/maxrave-dev/SimpMusic),
+  [Unison](https://unison.boidu.dev),
+  [Megalobiz](https://www.megalobiz.com),
+  [KuGou](https://www.kugou.com),
+  [LRCLIB](https://lrclib.net) and
+  [Genius](https://genius.com).
+- Animated album art, colours taken from the cover, and frosted glass.
 
-</div>
+**Connections**
 
----
+- Your YouTube Music library through your Google account, and your Spotify
+  playlists and Liked Songs.
+- Listen Together: up to five devices play the same thing at the same time.
+- Google Cast, Discord Rich Presence, and scrobbling to Last.fm and
+  ListenBrainz.
 
-<div align="center">
+## Build
 
-<h1><a id="download"></a>Download</h1>
+You need JDK 17 and the Android SDK with platform 37, the NDK and CMake 3.22.1.
+Android Studio installs all three.
 
-<a href="https://github.com/MahmoudAlmasi/SomiMusic/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
+```sh
+./gradlew :app:installDevDebug                    # onto a connected phone
+./gradlew :app:testDevDebugUnitTest :shared:jvmTest :sharedUi:jvmTest
+```
 
-Grab the latest signed APK from the [Releases](https://github.com/MahmoudAlmasi/SomiMusic/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
+The `dev` build installs beside the real app instead of replacing it. It opens
+with the same sign-in, so it needs an account too, or an access service of your
+own: see [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md).
 
+Settings go into `local.properties` or the environment. All are optional.
 
-</div>
+| Name | What it is |
+| --- | --- |
+| `CLOUDFLARE_AUTH_URL` | The access service that accounts are checked against |
+| `LISTEN_TOGETHER_SERVER` | The party server that Listen Together starts with |
+| `LASTFM_API_KEY`, `LASTFM_SECRET` | Last.fm credentials for scrobbling |
+| `ADDON_AUTH_SERVER` | The service that issues tokens for addons |
 
----
+The TV and watch apps are not part of a release yet and are left out unless asked
+for, with `-Psomimusic.tv=true` and `-Psomimusic.wear=true`.
 
-<div align="center">
+### What is where
 
-<h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
+| Path | What it is |
+| --- | --- |
+| `app/` | The Android app |
+| `shared/`, `sharedUi/` | Data layer and player UI, shared with the other targets |
+| `tv/`, `wearos/` | Android TV and Wear OS |
+| `cloudflare-worker/` | The access service behind the sign-in |
+| `backend/` | The Listen Together server, in Go |
+| `web/` | Web player and browser extension |
+| `native/` | Native audio code and how its libraries are built |
 
-SomiMusic is an independent third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
+The code keeps BitChord's package name, `com.music.bitchord`, so that changes
+from the original can still be merged. The app itself installs as
+`com.mahmoud.somimusic`.
 
-* **No Media Hosting:** SomiMusic does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
-* **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
-* **No Ad-Blocking Guarantee:** While SomiMusic focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
-* **Copyleft:** SomiMusic is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
+## Releasing
 
-</div>
+Every release has to be signed with the same key. Android refuses to update an
+app whose key has changed, and each account's device lock depends on it as well.
 
----
+**Once**, create the key and store it as repository secrets:
 
-<div align="center">
+```sh
+keytool -genkeypair -keystore somimusic-release.jks -alias somimusic \
+    -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 somimusic-release.jks          # on macOS: base64 -i somimusic-release.jks
+```
 
-<h1><a id="credits"></a>Credits</h1>
+Under **Settings → Secrets and variables → Actions**, add:
 
-SomiMusic is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) and contributors. It is a modified version of [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. Details are in [NOTICE.md](NOTICE.md).
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | The output of the `base64` command |
+| `KEYSTORE_PASSWORD` | The keystore's password |
+| `KEY_ALIAS` | `somimusic` |
+| `KEY_PASSWORD` | The key's password, usually the same one |
 
-</div>
+Keep the `.jks` file and its password somewhere safe outside this repository. If
+they are lost, nobody can update without uninstalling first.
 
----
+**For each release:**
 
-<div align="center">
+1. Raise `somimusicVersionCode` and `somimusicVersionName` in `build.gradle.kts`.
+2. Tag that commit with the version and push it: `git tag v1.10.2 && git push origin v1.10.2`.
+3. The [Release workflow](.github/workflows/release.yml) tests, builds and signs
+   the APK and leaves a draft on the releases page. Check it, then publish it.
 
-<h1><a id="license"></a>License</h1>
+Phones find the update the next time the app starts.
 
-This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
+## Services of the original project
 
-</div>
+A few things still run on servers that belong to BitChord's author, because they
+came with the code: the default Listen Together server and its invitation links,
+the verification that addons ask for, and the application that Discord names in
+Rich Presence. They can stop working without notice. The party server is the one
+you can run yourself; it is in [`backend/`](backend).
+
+## Security
+
+Please report problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## Credits
+
+SomiMusic is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) and
+contributors. It is a modified version of
+[BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and
+contributors; [NOTICE.md](NOTICE.md) has the details.
+
+The lyrics animation follows [am-lyrics](https://github.com/binimum/am-lyrics) by
+binimum, and [Mornye](https://github.com/mornyeapp/Mornye) was the reference for
+the bit-perfect USB output.
+
+## Disclaimer
+
+SomiMusic is an independent player. It hosts, uploads and stores no music: it
+plays files on your device and streams from services you use, with your account
+where you signed in. You are responsible for using it in line with your local law
+and with the terms of those services.
+
+## License
+
+[GNU General Public License v3.0](LICENSE). You may use, study, share and change
+SomiMusic, and whoever passes it on, changed or not, has to pass on its source
+code under the same license.

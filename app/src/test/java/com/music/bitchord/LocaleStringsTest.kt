@@ -20,7 +20,7 @@ class LocaleStringsTest(private val tag: String) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun locales(): List<String> = SUPPORTED_LANGUAGES.map { it.tag }.filter { it != "en" }
+        fun locales(): List<String> = SUPPORTED_LANGUAGES.map { it.tag }.filter { it.isNotEmpty() && it != "en" }
 
         private val resDir: File by lazy {
             val projectRoot = File(".").canonicalFile

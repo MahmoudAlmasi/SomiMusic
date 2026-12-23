@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,14 +33,12 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,14 +54,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.media3.session.MediaController
 import com.music.bitchord.R
+import com.music.bitchord.auth.AccessGate
 import com.music.bitchord.auth.AccessGateStatus
-import com.music.bitchord.auth.CloudflareAccess
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.settings.TvSettings
 import com.music.bitchord.playback.PlayerState
@@ -88,8 +87,6 @@ import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvThemeColors
 import com.music.bitchord.ui.onboarding.AccessGateScreen
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 /** The tabs of the top bar. Now Playing is a tab too, but it opens the player rather than a page. */
 enum class TvDestination(val label: String) {
@@ -118,35 +115,12 @@ fun TvApp(
     playerState: PlayerState,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val accessScope = rememberCoroutineScope()
-    val cloudflareAccess = remember(context) { CloudflareAccess(context.applicationContext) }
-    var accessStatus by remember { mutableStateOf<AccessGateStatus>(AccessGateStatus.Checking) }
-    LaunchedEffect(cloudflareAccess) {
-        accessStatus = cloudflareAccess.restore()
-    }
-    LaunchedEffect(accessStatus) {
-        if (accessStatus == AccessGateStatus.Authorized) {
-            while (isActive) {
-                delay(6L * 60L * 60L * 1000L)
-                val latest = cloudflareAccess.reverify()
-                accessStatus = latest
-                if (latest != AccessGateStatus.Authorized) break
-            }
-        }
-    }
-    DisposableEffect(cloudflareAccess) {
-        onDispose { cloudflareAccess.close() }
-    }
+    val accessStatus by AccessGate.status.collectAsState()
     if (accessStatus != AccessGateStatus.Authorized) {
         AccessGateScreen(
             status = accessStatus,
-            onSubmit = { username, password ->
-                accessScope.launch {
-                    accessStatus = AccessGateStatus.Checking
-                    accessStatus = cloudflareAccess.login(username, password)
-                }
-            },
+            onSubmit = AccessGate::signIn,
+            onRetry = AccessGate::retry,
         )
         return
     }
@@ -597,15 +571,15 @@ private fun TvTopBar(
             .fillMaxWidth()
             .padding(top = 18.dp, start = 38.dp, end = 38.dp),
     ) {
-        // The mark only, as the phone's Home heading shows it.
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
+        // The portrait only, as the phone's Home heading shows it.
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_portrait),
             contentDescription = "SomiMusic",
-            tint = TvGlass.TextPrimary,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .height(21.dp)
-                .aspectRatio(730f / 484f),
+                .size(30.dp)
+                .clip(CircleShape),
         )
         if (signedIn) {
             TvAvatarButton(
@@ -695,23 +669,15 @@ private fun TvAvatarButton(
     }
 }
 
-/** The SomiMusic mark, for the few places that show the app itself. */
+/** The SomiMusic icon, for the few places that show the app itself. */
 @Composable
 fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 96.dp) {
-    Box(
+    Image(
+        painter = painterResource(R.drawable.ic_launcher_portrait),
+        contentDescription = "SomiMusic",
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFFFF5468), Color(0xFFE3173A))),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = "SomiMusic",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.52f),
-        )
-    }
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.225f)),
+    )
 }

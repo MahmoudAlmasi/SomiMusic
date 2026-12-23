@@ -1,5 +1,6 @@
 package com.music.bitchord
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,18 +19,27 @@ class CredentialBackupPolicyTest {
         "bitchord_listen_together.xml",
         "bitchord_party_secret.xml",
         "bitchord_party_secret_plain.xml",
+        "somimusic_access_session.xml",
+        "somimusic_access_session_plain.xml",
+        "somi_ai_secure_prefs.xml",
+        "somi_ai_secure_prefs_plain.xml",
     )
 
     @Test
     fun `addon token and tester credentials are excluded from backups`() {
         val backup = rules("backup_rules.xml")
-        excluded.forEach { name -> assertTrue("$name missing from backup_rules", backup.contains(name)) }
+        excluded.forEach { name ->
+            assertTrue("$name missing from backup_rules", backup.contains("path=\"$name\""))
+        }
     }
 
     @Test
     fun `legacy and current extraction rules exclude addon credentials`() {
         val extraction = rules("data_extraction_rules.xml")
-        excluded.forEach { name -> assertTrue("$name missing from data_extraction_rules", extraction.contains(name)) }
+        // Once for cloud backups and once for a transfer to a new phone.
+        excluded.forEach { name ->
+            assertEquals("$name in data_extraction_rules", 2, extraction.split("path=\"$name\"").size - 1)
+        }
     }
 
     @Test

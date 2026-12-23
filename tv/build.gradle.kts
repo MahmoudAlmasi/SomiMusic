@@ -33,16 +33,17 @@ val lastfmSecret: String = (
         ?: System.getenv("LASTFM_SECRET")
         ?: ""
     ).trim()
-val cloudflareAuthUrl: String = (
-    localProps.getProperty("CLOUDFLARE_AUTH_URL")
-        ?: System.getenv("CLOUDFLARE_AUTH_URL")
-        ?: "https://somimusic-auth.somitv.workers.dev"
-    ).trim().trimEnd('/')
-val geminiApiKey: String = (
-    localProps.getProperty("GEMINI_API_KEY")
-        ?: System.getenv("GEMINI_API_KEY")
-        ?: ""
-    ).trim()
+
+/*
+ * The access service every install signs in to; see cloudflare-worker/. A public
+ * address rather than a secret. Blank counts as unset, because an empty value is
+ * what a CI job is handed for a variable nobody has defined.
+ */
+val cloudflareAuthUrl: String = listOfNotNull(
+    localProps.getProperty("CLOUDFLARE_AUTH_URL"),
+    System.getenv("CLOUDFLARE_AUTH_URL"),
+    "https://somimusic-auth.somitv.workers.dev",
+).first { it.isNotBlank() }.trim().trimEnd('/')
 
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
@@ -62,32 +63,18 @@ val listenTogetherServer: String = (
         ?: "https://bitchord-listen-together.onrender.com"
     ).trim().trimEnd('/')
 
-/*
- * Bump this by hand before cutting each sideloaded test build ("beta2",
- * "beta3", ...) and blank it out before cutting the real release. Marks the
- * versionName below as a pre-release: AppUpdateChecker.isNewer() treats any
- * "-suffix" as older than a clean release of the same number, so testers
- * still get the update prompt once the matching tag is actually published.
- *
- * Applied to release builds as well as debug ones, and that is the whole
- * point of it. A sideloaded beta is a *release* build — signed with the real
- * key, installed over the real package — so leaving the marker off it is
- * exactly the case that strands a tester: their build calls itself 1.6.1,
- * the published 1.6.1 then matches it, isNewer() says no, and no prompt ever
- * comes. Blanking this line is the one step that turns a beta into a release,
- * so it is the one place to get right.
- */
-val betaSuffix = ""
+// See the root build.gradle.kts: one version for the phone, the watch and the TV.
+val betaSuffix = rootProject.extra["somimusicBetaSuffix"] as String
 
 android {
     namespace = "com.music.bitchord"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
 
-    // Automix's models stay in src/main/assets (the desktop build and the
-    // release that hosts them read them from there) but are not packaged: the
-    // app downloads them on first use, see AutomixModels. The rest is AGP's
-    // default pattern, which setting this replaces.
+    // Automix's models stay in src/main/assets (the desktop build reads them
+    // from there) but are not packaged: the app downloads them from this
+    // repository on first use, see AutomixModels. The rest is AGP's default
+    // pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
         localeFilters += listOf("en", "de")
@@ -96,13 +83,13 @@ android {
     defaultConfig {
         // Its own id, so the TV app is a separate install from the phone app
         // rather than an upgrade over it (or under it).
-        applicationId = "com.music.bitchord.tv"
+        applicationId = "com.mahmoud.somimusic.tv"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = 43
-        versionName = "1.10.1"
+        versionCode = rootProject.extra["somimusicVersionCode"] as Int
+        versionName = rootProject.extra["somimusicVersionName"] as String
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -113,11 +100,6 @@ android {
             "String",
             "CLOUDFLARE_AUTH_URL",
             "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
-        )
-        buildConfigField(
-            "String",
-            "GEMINI_API_KEY",
-            "\"${geminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
         buildConfigField(
             "String",
