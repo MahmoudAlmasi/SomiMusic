@@ -394,6 +394,7 @@ import com.mahmoud.somimusic.ui.components.TopBarTitles
 import com.mahmoud.somimusic.ui.components.TopBarContentHeight
 import com.mahmoud.somimusic.ui.components.LocalTopBarTitles
 import com.mahmoud.somimusic.ui.icons.SomiMark
+import androidx.compose.runtime.rememberUpdatedState
 
 /** A full first screen of a native YouTube Music radio before AutoPlay tops it up. */
 /** How much of an artist page's header scrolls away before the top fade begins. */
