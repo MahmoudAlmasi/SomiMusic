@@ -34,16 +34,17 @@ val lastfmSecret: String = (
         ?: System.getenv("LASTFM_SECRET")
         ?: ""
     ).trim()
-val cloudflareAuthUrl: String = (
-    localProps.getProperty("CLOUDFLARE_AUTH_URL")
-        ?: System.getenv("CLOUDFLARE_AUTH_URL")
-        ?: "https://somimusic-auth.somitv.workers.dev"
-    ).trim().trimEnd('/')
-val bundledGeminiApiKey: String = (
-    localProps.getProperty("GEMINI_API_KEY")
-        ?: System.getenv("GEMINI_API_KEY")
-        ?: ""
-    ).trim()
+
+/*
+ * The access service every install signs in to; see cloudflare-worker/. A public
+ * address rather than a secret. Blank counts as unset, because an empty value is
+ * what a CI job is handed for a variable nobody has defined.
+ */
+val cloudflareAuthUrl: String = listOfNotNull(
+    localProps.getProperty("CLOUDFLARE_AUTH_URL"),
+    System.getenv("CLOUDFLARE_AUTH_URL"),
+    "https://somimusic-auth.somitv.workers.dev",
+).first { it.isNotBlank() }.trim().trimEnd('/')
 
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
@@ -120,11 +121,6 @@ android {
             "String",
             "CLOUDFLARE_AUTH_URL",
             "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
-        )
-        buildConfigField(
-            "String",
-            "GEMINI_API_KEY",
-            "\"${bundledGeminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"SomiMusic-\"")
     }

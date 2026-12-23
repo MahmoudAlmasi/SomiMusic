@@ -37,9 +37,10 @@ val androidSdk: String? = file("local.properties")
 
 if (androidSdk != null && file(androidSdk).isDirectory) {
     include(":app")
-    // Disabled for faster Android phone-only builds:
-    // include(":tv")
-    // include(":wearos")
+    // The TV and watch apps are built only when asked for, which keeps the
+    // phone's build quick: -Psomimusic.tv=true, -Psomimusic.wear=true.
+    if (providers.gradleProperty("somimusic.tv").orNull.toBoolean()) include(":tv")
+    if (providers.gradleProperty("somimusic.wear").orNull.toBoolean()) include(":wearos")
 } else {
     logger.lifecycle("No Android SDK found — building the desktop targets only.")
 }
