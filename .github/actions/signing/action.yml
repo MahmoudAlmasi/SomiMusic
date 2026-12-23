@@ -1,0 +1,42 @@
+name: Set up signing
+description: Puts the release key where the Gradle build looks for it.
+
+inputs:
+  keystore-base64:
+    description: The keystore file, encoded with base64.
+    required: true
+  keystore-password:
+    description: The keystore's password.
+    required: true
+  key-alias:
+    description: The key's name inside the keystore.
+    required: true
+  key-password:
+    description: The key's own password.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Write the keystore and its properties
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+      run: |
+        for secret in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+          if [ -z "${!secret}" ]; then
+            echo "::error title=Signing::The repository secret $secret is not set. See \"Releasing\" in the README."
+            exit 1
+          fi
+        done
+        base64 --decode <<< "$KEYSTORE_BASE64" > release.jks
+        # A properties file reads a backslash as the start of an escape.
+        {
+          echo "storeFile=release.jks"
+          echo "storePassword=${KEYSTORE_PASSWORD//\\/\\\\}"
+          echo "keyAlias=${KEY_ALIAS//\\/\\\\}"
+          echo "keyPassword=${KEY_PASSWORD//\\/\\\\}"
+        } > keystore.properties
