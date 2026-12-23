@@ -47,7 +47,7 @@ object AutomixModels {
      * and new numbers there.
      */
     private const val WEIGHTS_URL =
-        "https://raw.githubusercontent.com/MahmoudAlmasi/SomiMusic/57d9639c3207287d33b864d9881da98c53907e5f/app/src/main/assets/"
+        "https://raw.githubusercontent.com/MahmoudAlmasi/SomiMusic/12733e60a5ab70c8a6d8d355911ebd7689b8029a/app/src/main/assets/"
 
     val BEAT = Model(
         BeatTracker.MODEL_ASSET,
