@@ -3,6 +3,7 @@ package com.music.bitchord
 import com.music.bitchord.ui.components.SUPPORTED_LANGUAGES
 import com.music.bitchord.ui.components.languageDisplayNameRes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -11,8 +12,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 class LocalizationTest {
 
     @Test
-    fun supportedLanguages_areEnglishGermanAndSystemDefault() {
-        assertEquals(listOf("", "en", "de"), SUPPORTED_LANGUAGES.map { it.tag })
+    fun supportedLanguages_areEnglishGermanPersianAndSystemDefault() {
+        assertEquals(listOf("", "en", "de", "fa"), SUPPORTED_LANGUAGES.map { it.tag })
         assertEquals(R.string.system_default, languageDisplayNameRes(""))
         assertEquals(R.string.english, languageDisplayNameRes("en"))
         assertEquals(R.string.german, languageDisplayNameRes("de"))

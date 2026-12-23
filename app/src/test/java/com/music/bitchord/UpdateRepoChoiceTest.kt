@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The update checker asks the new repo and the old one, and takes the newest release either has. */
+/** Should the project ever move, the update checker asks both addresses and takes the newest release. */
 class UpdateRepoChoiceTest {
 
     private fun candidate(version: String, repo: String) = AppUpdateChecker.Candidate(
@@ -21,41 +21,41 @@ class UpdateRepoChoiceTest {
 
     @Test
     fun `before the move only the old repo answers`() {
-        val best = AppUpdateChecker.newest(listOf(null, candidate("1.11.1", "kushagrasinghx/BitChord")))
-        assertEquals("1.11.1", best?.version)
+        val best = AppUpdateChecker.newest(listOf(null, candidate("2.0.1", "MahmoudAlmasi/SomiMusic")))
+        assertEquals("2.0.1", best?.version)
     }
 
     @Test
     fun `a newer release on the new repo wins`() {
         val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.11.1", "kushagrasinghx/BitChord")),
+            listOf(candidate("2.1", "MahmoudAlmasi/SomiMusic-Next"), candidate("2.0.1", "MahmoudAlmasi/SomiMusic")),
         )
-        assertEquals("1.12", best?.version)
-        assertEquals("TeamBitChord/BitChord", repoOf(best))
+        assertEquals("2.1", best?.version)
+        assertEquals("MahmoudAlmasi/SomiMusic-Next", repoOf(best))
     }
 
     @Test
     fun `a newer release on the old repo wins too`() {
         val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.12.1", "kushagrasinghx/BitChord")),
+            listOf(candidate("2.1", "MahmoudAlmasi/SomiMusic-Next"), candidate("2.1.1", "MahmoudAlmasi/SomiMusic")),
         )
-        assertEquals("1.12.1", best?.version)
+        assertEquals("2.1.1", best?.version)
     }
 
     @Test
     fun `the same release through the old address goes by the new repo`() {
         val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.12", "kushagrasinghx/BitChord")),
+            listOf(candidate("2.1", "MahmoudAlmasi/SomiMusic-Next"), candidate("2.1", "MahmoudAlmasi/SomiMusic")),
         )
-        assertEquals("TeamBitChord/BitChord", repoOf(best))
+        assertEquals("MahmoudAlmasi/SomiMusic-Next", repoOf(best))
     }
 
     @Test
     fun `a release beats the beta of the same version`() {
         val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12-beta1", "TeamBitChord/BitChord"), candidate("1.12", "kushagrasinghx/BitChord")),
+            listOf(candidate("2.1-beta1", "MahmoudAlmasi/SomiMusic-Next"), candidate("2.1", "MahmoudAlmasi/SomiMusic")),
         )
-        assertEquals("1.12", best?.version)
+        assertEquals("2.1", best?.version)
     }
 
     @Test
