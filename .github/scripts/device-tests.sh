@@ -12,10 +12,16 @@ mkdir -p "$results"
 trap 'adb logcat -d > "$results/logcat.txt" || true' EXIT
 adb logcat -c
 
+# A runner's emulator is slow enough right after it has booted for Android to
+# report its own launcher as hanging, in a dialog that covers whatever is tested.
+adb shell settings put global hide_error_dialogs 1
+
 # The build people install has been through R8, which can break what every other
 # test sees working. So first: does it start?
 package=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2" dump packagename "$release_apk")
 adb install -g "$release_apk"
+# Closes a report that was up before they were switched off.
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 for attempt in $(seq 1 30); do
   sleep 3
