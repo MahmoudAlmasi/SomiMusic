@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,6 +45,7 @@ import com.mahmoud.somimusic.sharedui.resources.*
 import com.mahmoud.somimusic.ui.AppUi
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -266,7 +264,7 @@ internal fun QueueSwipeRow(
             contentAlignment = if (action == QueueSwipeAction.REMOVE) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
             Icon(
-                imageVector = if (action == QueueSwipeAction.REMOVE) Icons.Rounded.Delete else Icons.AutoMirrored.Rounded.PlaylistAdd,
+                imageVector = if (action == QueueSwipeAction.REMOVE) AppIcons.Trash else AppIcons.AddToPlaylist,
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(24.dp),

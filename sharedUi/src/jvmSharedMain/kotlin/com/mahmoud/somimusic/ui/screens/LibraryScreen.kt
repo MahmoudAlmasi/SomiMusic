@@ -53,7 +53,7 @@ import com.mahmoud.somimusic.data.model.ShelfItem
 import com.mahmoud.somimusic.data.model.UiState
 import com.mahmoud.somimusic.data.settings.LibrarySort
 import com.mahmoud.somimusic.ui.AppUi
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.components.LIBRARY_GRID_SPACING
 import com.mahmoud.somimusic.ui.components.MessageState
 import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
@@ -279,7 +279,7 @@ private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Un
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    imageVector = SomiMusicIcons.ChevronRight,
+                    imageVector = AppIcons.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f),
                     modifier = Modifier.size(20.dp),
@@ -317,14 +317,14 @@ private fun PlaylistShelf(
     val creationCards: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) {
             NewShelfCard(
-                icon = SomiMusicIcons.Plus,
+                icon = AppIcons.Add,
                 label = stringResource(Res.string.new_playlist),
                 subtitle = stringResource(Res.string.saved_to_youtube_music),
                 onClick = onNewPlaylist,
             )
             if (onImportSpotifyPlaylist != null) {
                 NewShelfCard(
-                    icon = SomiMusicIcons.Download,
+                    icon = AppIcons.Download,
                     label = stringResource(Res.string.import_spotify),
                     subtitle = stringResource(Res.string.import_spotify_subtitle),
                     onClick = onImportSpotifyPlaylist,
@@ -452,7 +452,7 @@ fun LibraryGridPage(
             if (onNewPlaylist != null) {
                 item(key = "leading") {
                     NewShelfCard(
-                        icon = SomiMusicIcons.Plus,
+                        icon = AppIcons.Add,
                         label = stringResource(Res.string.new_playlist),
                         subtitle = stringResource(Res.string.saved_to_youtube_music),
                         onClick = onNewPlaylist,

@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cast
-import androidx.compose.material.icons.rounded.CastConnected
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +37,7 @@ import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.playback.cast.CastController
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -134,7 +131,7 @@ private fun CastDeviceRow(
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = if (connected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
+                imageVector = if (connected) AppIcons.CastConnected else AppIcons.Cast,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (connected) 1f else 0.8f),
                 modifier = Modifier.size(20.dp),
@@ -170,7 +167,7 @@ private fun CastDeviceRow(
                 strokeWidth = 1.75.dp,
             )
             connected -> Icon(
-                imageVector = Icons.Rounded.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(18.dp),

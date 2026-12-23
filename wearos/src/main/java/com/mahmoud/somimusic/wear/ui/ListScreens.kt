@@ -108,7 +108,7 @@ private fun QueueCell(row: QueueRow, isCurrent: Boolean, isPast: Boolean, onClic
                 Text(
                     text = stringResource(R.string.playing_now).uppercase(),
                     style = WearType.caption,
-                    color = AccentRed,
+                    color = Amber,
                     maxLines = 1,
                 )
             }
@@ -187,7 +187,7 @@ fun MoreScreen(np: NowPlaying?, link: PhoneLink, onOpenOutput: () -> Unit) {
                     label = stringResource(if (np.liked) R.string.loved else R.string.love),
                     value = null,
                     active = np.liked,
-                    activeTint = AccentRed,
+                    activeTint = Amber,
                     onClick = link::toggleLike,
                 )
             }

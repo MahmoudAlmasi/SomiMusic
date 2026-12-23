@@ -139,12 +139,8 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"), LIGHT("Light"), DARK("Dark")
 }
 
-/**
- * How the app's SF Pro Display is set. [DEFAULT] draws each weight one cut
- * lighter and spaces it to Apple Music's own screens; [LEGACY] is the cut the
- * app shipped with before that, every weight its own and spaced tight.
- */
-enum class AppFont { DEFAULT, LEGACY }
+/** What the app is set in: SomiMusic's own typeface, or the one the phone uses everywhere else. */
+enum class AppFont { DEFAULT, SYSTEM }
 
 /**
  * Which of the equaliser's two tabs is driving the sound.

@@ -1,167 +1,144 @@
 package com.mahmoud.somimusic.ui.theme
 
-import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.mahmoud.somimusic.R
+import androidx.core.view.WindowCompat
 import com.mahmoud.somimusic.data.settings.AppFont
 
-// Apple Music's signature red. No longer the primary accent, but kept for the
-// spots (Replay's rank badge) that want that specific red regardless of theme.
-val AccentRed = Color(0xFFFA2D48)
-
-private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color(0xFF0D0D0F),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
-)
-
-private val LightColors = lightColorScheme(
-    primary = Color.Black,
-    onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
-)
-
-/**
- * SF Pro Display, the face Apple Music itself is set in, drawn one weight
- * lighter than it is asked for.
- *
- * Measured against Apple Music's own screens, every weight here came out a
- * cut heavier than the same text there: its titles are Semibold where these
- * asked for Bold, its metadata Medium where these asked for Semibold. The
- * shift is made once, in the family, so it reaches the type scale and every
- * weight set in place alike and keeps the steps between them: Heavy draws
- * Bold, Bold draws Semibold, Semibold draws Medium, Medium draws Regular.
- * Regular stays Regular — no lighter cut is bundled, and Apple's body text is
- * Regular too. A FontWeight in this app therefore names the step it sits at in
- * the scale, not the cut it draws.
- *
- * Compose synthesises nothing, so a weight outside these falls back to the
- * nearest one listed.
- */
-val SFProDisplay = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_regular, FontWeight.W500),
-    Font(R.font.sf_pro_display_medium, FontWeight.W600),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W700),
-    Font(R.font.sf_pro_display_bold, FontWeight.W800),
-)
+/** The lenses of Somi's glasses. It marks what is on, playing or next, and nothing else. */
+val Amber = Color(0xFFFFA040)
 
 /*
- * Letter spacing measured off Apple Music's own screens: the spacing the
- * bundled Display cut needs, at the weight it draws, to set a line to the
- * width Apple sets it. Apple sets text under 20pt in SF Pro Text, which is
- * spaced looser than Display, so the small sizes open up — about +0.25 to
- * +0.4 at 12 to 14 — and the spacing closes as the size grows, to just under
- * nothing for semibold titles at 18 to 24. The large titles had nothing to
- * measure against and follow the same trend.
+ * Amber on the blue-black of her hair. The covers bring every other colour, so
+ * the rest of the scheme keeps to one cool grey in five depths.
  */
-private val SomiMusicTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 34.sp, letterSpacing = (-0.5).sp),
-    headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 30.sp, letterSpacing = (-0.4).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 22.sp, letterSpacing = (-0.25).sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 20.sp, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp, letterSpacing = 0.05.sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp, letterSpacing = 0.2.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.3.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp, letterSpacing = 0.25.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp, letterSpacing = 0.3.sp),
-).withFamily(SFProDisplay)
+private val DarkColors = darkColorScheme(
+    primary = Amber,
+    onPrimary = Color(0xFF1F1003),
+    primaryContainer = Color(0xFF3A2410),
+    onPrimaryContainer = Color(0xFFFFD3A6),
+    inversePrimary = Color(0xFFAD4B00),
+    secondary = Color(0xFFA9C1DE),
+    onSecondary = Color(0xFF0E1A28),
+    secondaryContainer = Color(0xFF1F2D3E),
+    onSecondaryContainer = Color(0xFFD5E4F5),
+    tertiary = Color(0xFFF0A3A8),
+    onTertiary = Color(0xFF3A0F14),
+    tertiaryContainer = Color(0xFF4A2226),
+    onTertiaryContainer = Color(0xFFFFDADB),
+    background = Color(0xFF080A0E),
+    onBackground = Color(0xFFF4F6F8),
+    surface = Color(0xFF10141A),
+    onSurface = Color(0xFFF4F6F8),
+    surfaceVariant = Color(0xFF1A2028),
+    onSurfaceVariant = Color(0xFF96A1B0),
+    surfaceContainerLowest = Color(0xFF080A0E),
+    surfaceContainerLow = Color(0xFF10141A),
+    surfaceContainer = Color(0xFF151A21),
+    surfaceContainerHigh = Color(0xFF1A2028),
+    surfaceContainerHighest = Color(0xFF222A34),
+    surfaceBright = Color(0xFF2C3541),
+    surfaceDim = Color(0xFF080A0E),
+    inverseSurface = Color(0xFFF4F6F8),
+    inverseOnSurface = Color(0xFF10151C),
+    outline = Color(0xFF2C3541),
+    outlineVariant = Color(0xFF222A34),
+    error = Color(0xFFFF7A70),
+    onError = Color(0xFF3B0704),
+    errorContainer = Color(0xFF4E1713),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
+
+/** The same by day. Amber can't be read on white, so here it is the amber of the frame's shadow. */
+private val LightColors = lightColorScheme(
+    primary = Color(0xFFAD4B00),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE3C7),
+    onPrimaryContainer = Color(0xFF3A1800),
+    inversePrimary = Amber,
+    secondary = Color(0xFF33597F),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD9E6F4),
+    onSecondaryContainer = Color(0xFF0B2136),
+    tertiary = Color(0xFF97404A),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFDADC),
+    onTertiaryContainer = Color(0xFF3E0610),
+    background = Color.White,
+    onBackground = Color(0xFF10151C),
+    surface = Color(0xFFF5F7FA),
+    onSurface = Color(0xFF10151C),
+    surfaceVariant = Color(0xFFECEFF4),
+    onSurfaceVariant = Color(0xFF5A6573),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF5F7FA),
+    surfaceContainer = Color(0xFFF0F3F7),
+    surfaceContainerHigh = Color(0xFFECEFF4),
+    surfaceContainerHighest = Color(0xFFE3E8EE),
+    surfaceBright = Color.White,
+    surfaceDim = Color(0xFFDDE3EA),
+    inverseSurface = Color(0xFF1A2028),
+    inverseOnSurface = Color(0xFFF4F6F8),
+    outline = Color(0xFFD9DFE7),
+    outlineVariant = Color(0xFFE6EAF0),
+    error = Color(0xFFC22F25),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+)
 
 /**
- * SF Pro Display as the app first shipped it, before [SFProDisplay] moved every
- * weight a cut lighter: each weight draws its own cut, Heavy included. Kept for
- * [AppFont.LEGACY].
+ * The type scale. [title] is what screens, shelves and songs are announced in,
+ * [text] everything else.
+ *
+ * Arabic letters join, and stay joined only without letter spacing, so spacing
+ * is left to the large sizes, and to languages that aren't written in them. They
+ * also reach further above and below the line, which [leading] makes room for.
  */
-val SFProDisplayLegacy = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_medium, FontWeight.W500),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W600),
-    Font(R.font.sf_pro_display_bold, FontWeight.W700),
-    Font(R.font.sf_pro_display_heavy, FontWeight.W800),
-)
-
-// Heavy, tight typography — the original scale [AppFont.LEGACY] restores.
-private val LegacyTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 34.sp, letterSpacing = (-0.8).sp),
-    headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 30.sp, letterSpacing = (-0.7).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 22.sp, letterSpacing = (-0.4).sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 20.sp, letterSpacing = (-0.3).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp, letterSpacing = (-0.2).sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
-).withFamily(SFProDisplayLegacy)
-
-/**
- * Vazirmatn for Persian UI, where SF Pro Display lacks Arabic-script glyphs.
- * Letter spacing stays at 0 so cursive Persian letters stay joined cleanly.
- */
-val Vazirmatn = FontFamily(
-    Font(R.font.vazirmatn_regular, FontWeight.W400),
-    Font(R.font.vazirmatn_medium, FontWeight.W500),
-    Font(R.font.vazirmatn_semibold, FontWeight.W600),
-    Font(R.font.vazirmatn_bold, FontWeight.W700),
-    Font(R.font.vazirmatn_extrabold, FontWeight.W800),
-)
-
-private val VazirmatnTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 34.sp),
-    headlineLarge = TextStyle(fontWeight = FontWeight.W800, fontSize = 30.sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 22.sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 20.sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 16.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
-).withFamily(Vazirmatn)
-
-/** Applies [family] to every style in the scale, so nothing is left on Roboto. */
-private fun Typography.withFamily(family: FontFamily) = Typography(
-    displayLarge = displayLarge.copy(fontFamily = family),
-    displayMedium = displayMedium.copy(fontFamily = family),
-    displaySmall = displaySmall.copy(fontFamily = family),
-    headlineLarge = headlineLarge.copy(fontFamily = family),
-    headlineMedium = headlineMedium.copy(fontFamily = family),
-    headlineSmall = headlineSmall.copy(fontFamily = family),
-    titleLarge = titleLarge.copy(fontFamily = family),
-    titleMedium = titleMedium.copy(fontFamily = family),
-    titleSmall = titleSmall.copy(fontFamily = family),
-    bodyLarge = bodyLarge.copy(fontFamily = family),
-    bodyMedium = bodyMedium.copy(fontFamily = family),
-    bodySmall = bodySmall.copy(fontFamily = family),
-    labelLarge = labelLarge.copy(fontFamily = family),
-    labelMedium = labelMedium.copy(fontFamily = family),
-    labelSmall = labelSmall.copy(fontFamily = family),
-)
+private fun typography(title: FontFamily, text: FontFamily, arabic: Boolean): Typography {
+    val leading = if (arabic) 1.5.em else 1.22.em
+    fun style(family: FontFamily, size: Float, weight: FontWeight, tracking: Float = 0f) = TextStyle(
+        fontFamily = family,
+        fontWeight = weight,
+        fontSize = size.sp,
+        letterSpacing = if (arabic) 0.sp else tracking.sp,
+        lineHeight = leading,
+        // Also for a single line, which would otherwise take the height that the font asks for.
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    return Typography(
+        displayLarge = style(title, 34f, FontWeight.W800, -0.3f),
+        displayMedium = style(title, 32f, FontWeight.W800, -0.3f),
+        displaySmall = style(title, 28f, FontWeight.W800, -0.2f),
+        headlineLarge = style(title, 30f, FontWeight.W800, -0.2f),
+        headlineMedium = style(title, 22f, FontWeight.W700, -0.1f),
+        headlineSmall = style(title, 24f, FontWeight.W700, -0.1f),
+        titleLarge = style(title, 20f, FontWeight.W700),
+        titleMedium = style(text, 16f, FontWeight.W600),
+        titleSmall = style(text, 14f, FontWeight.W600),
+        bodyLarge = style(text, 16f, FontWeight.W400),
+        bodyMedium = style(text, 14f, FontWeight.W400),
+        bodySmall = style(text, 12f, FontWeight.W400),
+        labelLarge = style(text, 14f, FontWeight.W600),
+        labelMedium = style(text, 12f, FontWeight.W600),
+        labelSmall = style(text, 11f, FontWeight.W600),
+    )
+}
 
 @Composable
 fun SomiMusicTheme(
@@ -169,14 +146,16 @@ fun SomiMusicTheme(
     font: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
+    val arabic = LocalConfiguration.current.locales[0]?.language == "fa"
+    val typography = remember(font, arabic) {
+        when (font) {
+            AppFont.DEFAULT -> typography(SomiType.Title, SomiType.Text, arabic)
+            AppFont.SYSTEM -> typography(FontFamily.Default, FontFamily.Default, arabic)
+        }
+    }
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = when {
-            isPersian -> VazirmatnTypography
-            font == AppFont.LEGACY -> LegacyTypography
-            else -> SomiMusicTypography
-        },
+        typography = typography,
         content = content,
     )
 }

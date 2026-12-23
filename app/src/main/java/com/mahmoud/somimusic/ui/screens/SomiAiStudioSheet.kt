@@ -28,19 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BluetoothAudio
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -103,6 +90,7 @@ import com.mahmoud.somimusic.data.model.SearchFilter
 import com.mahmoud.somimusic.data.model.SearchResult
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.playback.loadAutoplayTracks
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -275,7 +263,7 @@ fun SomiAiStudioSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Rounded.AutoAwesome,
+                        AppIcons.AutoAwesome,
                         contentDescription = null,
                         tint = Color.Black,
                         modifier = Modifier.size(22.dp),
@@ -300,7 +288,7 @@ fun SomiAiStudioSheet(
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        Icons.Rounded.Close,
+                        AppIcons.Close,
                         contentDescription = stringResource(R.string.studio_close),
                         tint = Color.White.copy(alpha = 0.7f),
                     )
@@ -321,21 +309,21 @@ fun SomiAiStudioSheet(
             ) {
                 StudioTabPill(
                     label = stringResource(R.string.studio_tab_dj),
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = AppIcons.AutoAwesome,
                     selected = selectedTab == 0,
                     modifier = Modifier.weight(1f),
                     onClick = { selectedTab = 0 },
                 )
                 StudioTabPill(
                     label = stringResource(R.string.studio_tab_hires),
-                    icon = Icons.Rounded.GraphicEq,
+                    icon = AppIcons.GraphicEq,
                     selected = selectedTab == 1,
                     modifier = Modifier.weight(1f),
                     onClick = { selectedTab = 1 },
                 )
                 StudioTabPill(
                     label = stringResource(R.string.studio_tab_settings),
-                    icon = Icons.Rounded.Key,
+                    icon = AppIcons.Key,
                     selected = selectedTab == 2,
                     modifier = Modifier.weight(1f),
                     onClick = { selectedTab = 2 },
@@ -462,7 +450,7 @@ fun SomiAiStudioSheet(
                                     color = Color.Black,
                                 )
                             } else {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     if (promptText.isBlank()) {
@@ -513,7 +501,7 @@ fun SomiAiStudioSheet(
                                     contentColor = Color.Black,
                                 ),
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                Icon(AppIcons.Play, contentDescription = null)
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     stringResource(R.string.studio_play_count, matchedSongs.size),
@@ -526,7 +514,7 @@ fun SomiAiStudioSheet(
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, GlassBorder),
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = null, tint = Color.White)
+                                Icon(AppIcons.Queue, contentDescription = null, tint = Color.White)
                                 Spacer(Modifier.width(4.dp))
                                 Text(stringResource(R.string.studio_add_to_queue), color = Color.White)
                             }
@@ -571,10 +559,10 @@ fun SomiAiStudioSheet(
                 1 -> {
                     // Output route + DSP status badge
                     val routeIcon = when (outputRoute) {
-                        AudioOutputRoute.USB_DAC -> Icons.Rounded.Usb
-                        AudioOutputRoute.WIRED_HEADPHONES -> Icons.Rounded.Headphones
-                        AudioOutputRoute.BLUETOOTH_AUDIO -> Icons.Rounded.BluetoothAudio
-                        AudioOutputRoute.SPEAKER -> Icons.Rounded.Speaker
+                        AudioOutputRoute.USB_DAC -> AppIcons.Usb
+                        AudioOutputRoute.WIRED_HEADPHONES -> AppIcons.Headphones
+                        AudioOutputRoute.BLUETOOTH_AUDIO -> AppIcons.BluetoothConnected
+                        AudioOutputRoute.SPEAKER -> AppIcons.Speaker
                     }
                     val routeLabel = when (outputRoute) {
                         AudioOutputRoute.USB_DAC -> stringResource(R.string.studio_route_usb)
@@ -655,7 +643,7 @@ fun SomiAiStudioSheet(
                                 }
                                 if (selected) {
                                     Spacer(Modifier.width(12.dp))
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AccentCyan)
+                                    Icon(AppIcons.Check, contentDescription = null, tint = AccentCyan)
                                 }
                             }
                         }
@@ -729,7 +717,7 @@ fun SomiAiStudioSheet(
                         if (tuningLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
                         } else {
-                            Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 stringResource(R.string.studio_tune_current_track),
@@ -860,7 +848,7 @@ fun SomiAiStudioSheet(
                                 contentColor = Color.Black,
                             ),
                         ) {
-                            Icon(Icons.Rounded.Check, contentDescription = null)
+                            Icon(AppIcons.Check, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.studio_save_settings), fontWeight = FontWeight.Bold)
                         }

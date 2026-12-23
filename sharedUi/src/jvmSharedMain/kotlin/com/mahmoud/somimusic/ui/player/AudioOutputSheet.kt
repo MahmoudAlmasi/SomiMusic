@@ -14,23 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Cast
-import androidx.compose.material.icons.rounded.CastConnected
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.Earbuds
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.sharedui.resources.*
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -170,7 +154,7 @@ private fun AudioPipelineRow(onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Rounded.GraphicEq,
+                imageVector = AppIcons.GraphicEq,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.size(20.dp),
@@ -195,7 +179,7 @@ private fun AudioPipelineRow(onClick: () -> Unit) {
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = AppIcons.ChevronRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.35f),
             modifier = Modifier.size(20.dp),
@@ -235,7 +219,7 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (casting) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
+                imageVector = if (casting) AppIcons.CastConnected else AppIcons.Cast,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (casting) 1f else 0.7f),
                 modifier = Modifier.size(21.dp),
@@ -268,7 +252,7 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = AppIcons.ChevronRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.35f),
             modifier = Modifier.size(20.dp),
@@ -283,7 +267,7 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
  */
 @Composable
 private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) = RemoteRow(
-    icon = Icons.Rounded.Watch,
+    icon = AppIcons.Watch,
     title = watch.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.watch_output),
     subtitle = stringResource(if (watch.active) Res.string.audio_output_playing else Res.string.watch_output_subtitle),
     active = watch.active,
@@ -352,7 +336,7 @@ private fun RemoteRow(
         }
         if (active) {
             Icon(
-                imageVector = Icons.Rounded.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(20.dp),
@@ -425,7 +409,7 @@ private fun OutputRow(
         }
         if (active) {
             Icon(
-                imageVector = Icons.Rounded.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(20.dp),
@@ -478,7 +462,7 @@ private fun VolumeRow(routeKey: Any) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (level > 0f) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+            imageVector = if (level > 0f) AppIcons.VolumeUp else AppIcons.VolumeOff,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp),
@@ -500,19 +484,19 @@ private fun VolumeRow(routeKey: Any) {
 }
 
 private fun iconFor(device: AudioOutputDevice): ImageVector = when (device.kind) {
-    AudioOutputKind.PHONE -> Icons.Rounded.PhoneAndroid
-    AudioOutputKind.WIRED -> Icons.Rounded.Headphones
-    AudioOutputKind.USB -> Icons.Rounded.Usb
+    AudioOutputKind.PHONE -> AppIcons.Phone
+    AudioOutputKind.WIRED -> AppIcons.Headphones
+    AudioOutputKind.USB -> AppIcons.Usb
     // The same reading the output pill draws — see AudioOutputDevice.form.
     AudioOutputKind.BLUETOOTH -> when (device.form) {
-        BluetoothForm.BUDS -> Icons.Rounded.Earbuds
-        BluetoothForm.HEADPHONES -> Icons.Rounded.Headphones
-        BluetoothForm.SPEAKER -> Icons.Rounded.Speaker
-        BluetoothForm.CAR -> Icons.Rounded.DirectionsCar
-        BluetoothForm.UNKNOWN -> Icons.Rounded.Bluetooth
+        BluetoothForm.BUDS -> AppIcons.Headphones
+        BluetoothForm.HEADPHONES -> AppIcons.Headphones
+        BluetoothForm.SPEAKER -> AppIcons.Speaker
+        BluetoothForm.CAR -> AppIcons.Car
+        BluetoothForm.UNKNOWN -> AppIcons.Bluetooth
     }
-    AudioOutputKind.HDMI -> Icons.Rounded.Tv
-    AudioOutputKind.OTHER -> Icons.Rounded.Speaker
+    AudioOutputKind.HDMI -> AppIcons.Tv
+    AudioOutputKind.OTHER -> AppIcons.Speaker
 }
 
 /** How many times the level is re-read after a route change, and how far apart. */

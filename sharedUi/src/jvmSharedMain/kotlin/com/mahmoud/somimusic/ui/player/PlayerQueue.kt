@@ -40,11 +40,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -112,7 +108,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Velocity
 import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.QueueEntryIdentity
 import com.mahmoud.somimusic.data.model.QueueTier
@@ -1021,7 +1017,7 @@ private fun QueueSelectionHeading(
                             Text(stringResource(Res.string.queue_select_all), color = Color.White)
                         }
                         IconButton(onClick = state::clear, enabled = interactive) {
-                            Icon(Icons.Rounded.Close, stringResource(Res.string.queue_close_selection), tint = Color.White)
+                            Icon(AppIcons.Close, stringResource(Res.string.queue_close_selection), tint = Color.White)
                         }
                     }
                 }
@@ -1167,7 +1163,7 @@ private fun QueueAddAllButton(locked: Boolean, interactive: Boolean, onClick: ()
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = {
-            PlainTooltip(containerColor = Color(0xFF282828), contentColor = Color.White) {
+            PlainTooltip(containerColor = Color(0xFF222A34), contentColor = Color.White) {
                 Text(label, color = Color.White)
             }
         },
@@ -1177,7 +1173,7 @@ private fun QueueAddAllButton(locked: Boolean, interactive: Boolean, onClick: ()
     ) {
         IconButton(onClick = onClick, enabled = !locked && interactive) {
             Icon(
-                Icons.AutoMirrored.Rounded.PlaylistAdd,
+                AppIcons.AddToPlaylist,
                 contentDescription = label,
                 tint = Color.White.copy(alpha = if (locked) 0.25f else 0.75f),
                 modifier = Modifier.size(20.dp),
@@ -1210,7 +1206,7 @@ private fun StandaloneAutoplayHeading(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            SomiMusicIcons.Infinity,
+            AppIcons.Infinity,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.75f),
             modifier = Modifier.size(18.dp),
@@ -1499,7 +1495,7 @@ private fun InlineQueueRow(
     val handle: @Composable () -> Unit = {
         if (draggable) {
             Icon(
-                Icons.Rounded.DragHandle,
+                AppIcons.DragHandle,
                 contentDescription = stringResource(Res.string.drag_to_reorder),
                 tint = Color.White.copy(alpha = 0.4f),
                 modifier = Modifier

@@ -27,10 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.mahmoud.somimusic.data.stats.ReplaySummary
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -171,7 +168,7 @@ fun ReplayShareSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShareAction(
                 label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
-                icon = Icons.Rounded.Download,
+                icon = AppIcons.Download,
                 accent = false,
                 enabled = ready && !saved,
                 modifier = Modifier.weight(1f),
@@ -181,7 +178,7 @@ fun ReplayShareSheet(
             }
             ShareAction(
                 label = stringResource(R.string.share),
-                icon = Icons.Rounded.IosShare,
+                icon = AppIcons.Share,
                 accent = true,
                 enabled = ready,
                 modifier = Modifier.weight(1f),
@@ -286,7 +283,7 @@ internal fun ShareAction(
                     }
                 } else {
                     Icon(
-                        imageVector = if (now == ActionState.SAVED) Icons.Rounded.Check else icon,
+                        imageVector = if (now == ActionState.SAVED) AppIcons.Check else icon,
                         contentDescription = null,
                         tint = foreground,
                         modifier = Modifier.size(19.dp),

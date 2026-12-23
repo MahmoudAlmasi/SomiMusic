@@ -20,9 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -66,6 +63,7 @@ import com.mahmoud.somimusic.auth.AccessFailure
 import com.mahmoud.somimusic.auth.AccessGateStatus
 import com.mahmoud.somimusic.sharedui.resources.Res
 import com.mahmoud.somimusic.sharedui.resources.ic_logo
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.WelcomeMeshPalettes
 import com.mahmoud.somimusic.ui.player.cyclingMeshPalette
@@ -239,7 +237,7 @@ private fun SignInCard(
                 trailingIcon = {
                     IconButton(onClick = { passwordShown = !passwordShown }) {
                         Icon(
-                            if (passwordShown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                            if (passwordShown) AppIcons.VisibilityOff else AppIcons.Visibility,
                             contentDescription = stringResource(
                                 if (passwordShown) R.string.access_hide_password else R.string.access_show_password,
                             ),

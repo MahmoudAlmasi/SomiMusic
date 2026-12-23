@@ -262,7 +262,7 @@ fun NowPlayingScreen(
                     description = stringResource(if (np.liked) R.string.loved else R.string.love),
                     size = chip,
                     iconSize = glyph,
-                    tint = if (np.liked) AccentRed else Color.White,
+                    tint = if (np.liked) Amber else Color.White,
                     background = Color.White.copy(alpha = 0.14f),
                     onClick = actions.toggleLike,
                 )
@@ -381,7 +381,7 @@ private fun PlayDisc(
                     )
                 } else if (fraction * 360f > 0.5f) {
                     drawArc(
-                        color = if (scrubMs != null) AccentRed else Color.White,
+                        color = if (scrubMs != null) Amber else Color.White,
                         startAngle = -90f,
                         sweepAngle = 360f * fraction.coerceIn(0f, 1f),
                         useCenter = false,

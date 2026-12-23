@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +53,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.data.lyrics.LyricsSource
 import com.mahmoud.somimusic.data.settings.AppSettings
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.edgeScrollSpeed
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -235,7 +233,7 @@ private fun SyllableSyncToggle(checked: Boolean, onToggle: () -> Unit) {
         Spacer(Modifier.width(10.dp))
         if (checked) {
             Icon(
-                imageVector = Icons.Rounded.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = stringResource(R.string.enabled),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(19.dp),
@@ -455,7 +453,7 @@ private fun ReorderableSourceList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.DragHandle,
+                            imageVector = AppIcons.DragHandle,
                             contentDescription = stringResource(R.string.drag_to_reorder),
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
                             modifier = Modifier
@@ -515,7 +513,7 @@ private fun ReorderableSourceList(
                         Spacer(Modifier.width(10.dp))
                         if (checked) {
                             Icon(
-                                imageVector = Icons.Rounded.Check,
+                                imageVector = AppIcons.Check,
                                 contentDescription = stringResource(R.string.enabled),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(19.dp),

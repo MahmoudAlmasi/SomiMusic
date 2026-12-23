@@ -30,9 +30,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,10 +71,11 @@ import com.mahmoud.somimusic.data.model.HEADER_ART_PX
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.data.stats.ReplaySummary
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.MeshPalette
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
-import com.mahmoud.somimusic.ui.theme.AccentRed
+import com.mahmoud.somimusic.ui.theme.Amber
 import kotlinx.coroutines.launch
 
 /**
@@ -294,7 +292,7 @@ private fun Stage(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF17171A))
+            .background(Color(0xFF141920))
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -374,7 +372,7 @@ private fun StoryChrome(
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
             Icon(
-                imageVector = Icons.Rounded.Close,
+                imageVector = AppIcons.Close,
                 contentDescription = stringResource(R.string.close_replay),
                 tint = Color.White,
                 modifier = Modifier
@@ -496,7 +494,7 @@ private fun StoryPage(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.IosShare,
+                    imageVector = AppIcons.Share,
                     contentDescription = stringResource(R.string.share_my_replay),
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),
@@ -651,7 +649,7 @@ private fun ColumnScope.Leaderboard(
             Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RankBadge(row.rank, AccentRed)
+            RankBadge(row.rank, Amber)
             Cover(row.artworkUrl, row.title, 36.dp, shape, ROW_ART_PX)
             Spacer(Modifier.width(12.dp))
             Text(
@@ -700,7 +698,7 @@ private fun ColumnScope.Genres(summary: ReplaySummary, headline: List<HeadlineRu
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RankBadge(row.rank, AccentRed)
+            RankBadge(row.rank, Amber)
             Text(
                 text = row.title,
                 style = MaterialTheme.typography.titleMedium,

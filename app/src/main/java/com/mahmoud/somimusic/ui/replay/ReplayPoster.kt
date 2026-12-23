@@ -12,7 +12,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
 import coil3.SingletonImageLoader
@@ -24,6 +23,7 @@ import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.CARD_ART_PX
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.data.stats.ReplaySummary
+import com.mahmoud.somimusic.ui.theme.SomiType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -727,24 +727,12 @@ internal fun ellipsised(text: String, paint: Paint, width: Float): String {
  *
  * The poster is the one thing from this app that ends up somewhere else, so it
  * has more reason than any screen to be set in the type the app is set in.
- * Falls back to the platform sans if a weight can't be loaded, which keeps a
- * missing font resource a slightly plainer picture rather than a crash on the
- * share button.
  */
 internal class Fonts(context: Context) {
     private val isPersian = context.resources.configuration.locales.get(0)?.language == "fa"
-    private val heavy = font(
-        context,
-        if (isPersian) R.font.vazirmatn_extrabold else R.font.sf_pro_display_heavy,
-    ) ?: Typeface.DEFAULT_BOLD
-    private val semibold = font(
-        context,
-        if (isPersian) R.font.vazirmatn_semibold else R.font.sf_pro_display_semibold,
-    ) ?: Typeface.DEFAULT_BOLD
-    private val regular = font(
-        context,
-        if (isPersian) R.font.vazirmatn_regular else R.font.sf_pro_display_regular,
-    ) ?: Typeface.DEFAULT
+    private val heavy = SomiType.typeface(context, 800, wide = true)
+    private val semibold = SomiType.typeface(context, 600)
+    private val regular = SomiType.typeface(context, 400)
 
     fun heading(size: Float, color: Int) = paint(heavy, size, color)
 
@@ -760,9 +748,6 @@ internal class Fonts(context: Context) {
             textSize = size
             this.color = color
         }
-
-    private fun font(context: Context, id: Int): Typeface? =
-        runCatching { ResourcesCompat.getFont(context, id) }.getOrNull()
 }
 
 internal suspend fun loadBitmap(context: Context, url: String): Bitmap? = runCatching {
@@ -800,7 +785,7 @@ private const val CARD_ROWS = 5
 private const val COLUMN_GAP = 36f
 private const val ROW_HEIGHT = 116f
 private const val ART = 84f
-private const val ACCENT = 0xFFFA2D48.toInt()
+private const val ACCENT = 0xFFFFA040.toInt()
 
 private const val POSTER_ROWS = 5
 private const val POSTER_ALBUMS = 3

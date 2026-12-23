@@ -149,7 +149,7 @@ private val FullFade = { 1f }
  * out of it, so whatever sits behind — a list row, the player's artwork —
  * shows through the letter. Used everywhere a track is marked explicit.
  *
- * A square tile with the capital centred in it, as Apple's is. The cut-out is
+ * A square tile with the capital centred in it. The cut-out is
  * a real hole rather than the letter painted in a background colour, which is
  * why it draws into its own offscreen layer: DstOut can then only erase the
  * tile, never what's under it.
@@ -157,8 +157,7 @@ private val FullFade = { 1f }
 @Composable
 fun ExplicitBadge(color: Color, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
-    // W800, the Bold cut in this app's family: a step up from the Semibold
-    // the label's Bold draws. No tracking, which sat the letter left of centre.
+    // No tracking, which sat the letter left of centre.
     val style = MaterialTheme.typography.labelSmall.copy(
         fontSize = BADGE_LETTER_SIZE,
         fontWeight = FontWeight.W800,
@@ -167,7 +166,7 @@ fun ExplicitBadge(color: Color, modifier: Modifier = Modifier) {
     val letter = remember(measurer, style) { measurer.measure("E", style) }
     val density = LocalDensity.current
     val capPx = with(density) { style.fontSize.toPx() } * CAP_HEIGHT
-    // Square, as Apple's is, sized off the capital so it scales with the text.
+    // Sized off the capital so it scales with the text.
     val side = with(density) { (capPx / BADGE_CAP_SHARE).toDp() }
     Canvas(
         modifier
@@ -188,11 +187,7 @@ fun ExplicitBadge(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The badge's letter, and how much of the tile's height its capital takes —
- * 0.52, measured off Apple Music's — which with SF Pro's capital height, 0.705
- * of the size, makes the tile about the 13dp it has always been.
- */
+/** The badge's letter, how much of the tile its capital takes, and how tall Mona Sans draws one. */
 private val BADGE_LETTER_SIZE = 9.5.sp
 private const val BADGE_CAP_SHARE = 0.52f
-private const val CAP_HEIGHT = 0.705f
+private const val CAP_HEIGHT = 0.729f

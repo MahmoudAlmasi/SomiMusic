@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +53,7 @@ import com.mahmoud.somimusic.data.model.HomeLayout
 import com.mahmoud.somimusic.data.model.HomeSectionPref
 import com.mahmoud.somimusic.data.model.editableSections
 import com.mahmoud.somimusic.data.settings.AppSettings
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.edgeScrollSpeed
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -307,7 +305,7 @@ private fun ReorderableHomeSectionList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.DragHandle,
+                            imageVector = AppIcons.DragHandle,
                             contentDescription = stringResource(R.string.drag_to_reorder),
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
                             modifier = Modifier
@@ -356,7 +354,7 @@ private fun ReorderableHomeSectionList(
                         Spacer(Modifier.width(10.dp))
                         if (section.visible) {
                             Icon(
-                                imageVector = Icons.Rounded.Check,
+                                imageVector = AppIcons.Check,
                                 contentDescription = stringResource(R.string.enabled),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(19.dp),

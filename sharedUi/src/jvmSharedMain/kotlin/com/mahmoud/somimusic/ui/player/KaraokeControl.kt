@@ -18,10 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MicExternalOn
-import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -72,6 +68,7 @@ import com.mahmoud.somimusic.sharedui.resources.karaoke_stem_drums
 import com.mahmoud.somimusic.sharedui.resources.karaoke_stem_other
 import com.mahmoud.somimusic.sharedui.resources.karaoke_stem_vocals
 import com.mahmoud.somimusic.sharedui.resources.karaoke_stop
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -184,7 +181,7 @@ internal fun KaraokeControl(enabled: Boolean = true, onTouch: () -> Unit = {}) {
         if (preparing) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), color = tint, strokeWidth = 1.7.dp)
         } else {
-            Icon(Icons.Rounded.MicExternalOn, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+            Icon(AppIcons.Artist, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
         }
         // In a popup rather than laid out: the column stands over the lyrics, outside the
         // mic's own slot, and has to take touches there.
@@ -301,10 +298,10 @@ private val KaraokeStem.label: StringResource
 
 private val KaraokeStem.icon: ImageVector
     get() = when (this) {
-        KaraokeStem.Vocals -> Icons.Rounded.Mic
+        KaraokeStem.Vocals -> AppIcons.Microphone
         KaraokeStem.Drums -> DrumIcon
         KaraokeStem.Bass -> BassIcon
-        KaraokeStem.Other -> Icons.Rounded.Piano
+        KaraokeStem.Other -> AppIcons.Piano
     }
 
 /** A snare drum with two sticks over it, drawn in line: Material has no drum. */

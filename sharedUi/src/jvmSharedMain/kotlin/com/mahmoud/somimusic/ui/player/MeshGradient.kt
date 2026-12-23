@@ -289,22 +289,18 @@ const val MESH_CYCLE_MILLIS = 3_600
 
 /**
  * SomiMusic's own colours, for the surfaces that have no artwork to take them
- * from: the welcome pages and the sign-in card on Home. Starts on Apple
- * Music's red and wanders off from there.
+ * from: the sign-in and the account card on Home. Amber light on a night that
+ * goes from ink to blue, as if seen through the glasses in the logo.
  */
 val WelcomeMeshPalettes: List<MeshPalette> = listOf(
-    // Red, violet, ember.
-    MeshPalette(listOf(Color(0xFFFA2D48), Color(0xFF7B2FF7), Color(0xFFFF7A45), Color(0xFF2E1A8A))),
-    // Sunset.
-    MeshPalette(listOf(Color(0xFFFF4E8A), Color(0xFFFF9A3C), Color(0xFFE0245E), Color(0xFF6A1B9A))),
-    // Ocean.
-    MeshPalette(listOf(Color(0xFF1E88E5), Color(0xFF00BFA5), Color(0xFF5E35B1), Color(0xFF0D47A1))),
-    // Aurora.
-    MeshPalette(listOf(Color(0xFF00C853), Color(0xFF00B8D4), Color(0xFF7C4DFF), Color(0xFF1A237E))),
-    // Grape and rose.
-    MeshPalette(listOf(Color(0xFFD500F9), Color(0xFFFF4081), Color(0xFF651FFF), Color(0xFF4A148C))),
-    // Gold.
-    MeshPalette(listOf(Color(0xFFFFB300), Color(0xFFFF5252), Color(0xFFF06292), Color(0xFF6D2E46))),
+    // The last light.
+    MeshPalette(listOf(Color(0xFFFF9A3C), Color(0xFF1D3F66), Color(0xFFB4541A), Color(0xFF0E1A2B))),
+    // Street lamps.
+    MeshPalette(listOf(Color(0xFFE0701F), Color(0xFF16283F), Color(0xFF6E2F2A), Color(0xFF101623))),
+    // The blue hour.
+    MeshPalette(listOf(Color(0xFF3B6EA5), Color(0xFF132A45), Color(0xFFFFB25E), Color(0xFF0F1A2E))),
+    // Embers.
+    MeshPalette(listOf(Color(0xFFFFA040), Color(0xFF8A2F2B), Color(0xFF1B3350), Color(0xFF17131F))),
 )
 
 /**

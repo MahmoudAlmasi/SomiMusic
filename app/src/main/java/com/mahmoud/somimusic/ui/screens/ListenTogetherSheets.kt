@@ -22,9 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -54,6 +51,7 @@ import com.mahmoud.somimusic.data.listentogether.ListenTogether
 import com.mahmoud.somimusic.data.listentogether.PartyPreview
 import com.mahmoud.somimusic.ui.components.PillTextField
 import com.mahmoud.somimusic.ui.components.QrCode
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 /**
  * Which of the party sheets is up, if any.
@@ -172,7 +170,7 @@ internal fun GlowingAvatar(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Rounded.Person,
+                    AppIcons.Person,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(size * 0.45f),
@@ -411,7 +409,7 @@ private fun PartySheetAvatar(url: String?, size: Dp = 40.dp) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.Person,
+                AppIcons.Person,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(size * 0.5f),
@@ -578,7 +576,7 @@ internal fun JoinConfirmSheet(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Rounded.Person,
+                    AppIcons.Person,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp),
@@ -676,7 +674,7 @@ internal fun InviteSheet(
             shape = RoundedCornerShape(percent = 50),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(AppIcons.Link, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.listen_together_share_link),

@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +40,7 @@ import com.mahmoud.somimusic.sharedui.resources.share
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.Haptics
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -361,7 +359,7 @@ internal fun LyricsPickBar(
     ) {
         PickAction(
             label = stringResource(Res.string.cancel),
-            icon = Icons.Rounded.Close,
+            icon = AppIcons.Close,
             accent = false,
             enabled = true,
             modifier = Modifier.weight(1f),
@@ -372,7 +370,7 @@ internal fun LyricsPickBar(
         )
         PickAction(
             label = stringResource(Res.string.share),
-            icon = Icons.Rounded.IosShare,
+            icon = AppIcons.Share,
             accent = true,
             enabled = shareEnabled,
             modifier = Modifier.weight(1f),
@@ -411,7 +409,7 @@ private fun RowScope.PickAction(
     // The drawer's own base colour, so the label on the solid button reads as
     // cut out of it rather than as black paint laid over white.
     val foreground = if (accent) {
-        Color(0xFF121212).copy(alpha = if (enabled) 1f else 0.4f)
+        Color(0xFF10141A).copy(alpha = if (enabled) 1f else 0.4f)
     } else {
         Color.White.copy(alpha = if (enabled) 0.85f else 0.4f)
     }

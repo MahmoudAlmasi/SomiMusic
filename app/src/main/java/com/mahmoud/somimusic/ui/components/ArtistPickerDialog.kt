@@ -48,7 +48,7 @@ import com.mahmoud.somimusic.data.model.ArtistRef
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.artworkAt
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 /**
  * Which of a collaboration's credited artists to open.
@@ -201,7 +201,7 @@ private fun ArtistAvatar(artist: ArtistRef, size: Dp) {
             )
         } else {
             Icon(
-                imageVector = SfIcons.Artist,
+                imageVector = AppIcons.Artist,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),

@@ -22,21 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -90,7 +75,7 @@ import com.mahmoud.somimusic.ui.components.SongRow
 import com.mahmoud.somimusic.ui.components.longPressMenuClickable
 import com.mahmoud.somimusic.ui.components.rememberRemoteArtworkUrl
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.theme.ArtworkPalette
 
 /**
@@ -432,7 +417,7 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                SomiMusicIcons.Plus,
+                AppIcons.Add,
                 contentDescription = null,
                 tint = palette.accent,
                 modifier = Modifier.size(22.dp),
@@ -516,7 +501,7 @@ private fun SongGridCard(
                 .thumbnailBorder(CARD_SHAPE),
             contentAlignment = Alignment.Center,
         ) {
-            CoverPlaceholder(Icons.Rounded.MusicNote, Modifier.fillMaxSize())
+            CoverPlaceholder(AppIcons.MusicNote, Modifier.fillMaxSize())
             if (song.thumbnailUrl != null) {
                 AsyncImage(
                     model = song.thumbnailUrl.artworkAt(CARD_ART_PX),
@@ -529,7 +514,7 @@ private fun SongGridCard(
                 SearchPlayingBars(Modifier.align(Alignment.Center))
             } else if (isCurrent) {
                 Icon(
-                    Icons.Rounded.GraphicEq,
+                    AppIcons.GraphicEq,
                     contentDescription = stringResource(R.string.now_playing),
                     tint = palette.accent,
                     modifier = Modifier.size(28.dp),
@@ -557,7 +542,7 @@ private fun SongGridCard(
 private fun ArtistAvatar(group: LocalGroup, modifier: Modifier) {
     val art = remember(group.songs) { group.songs.firstNotNullOfOrNull { it.thumbnailUrl } }
     Box(modifier.clip(CircleShape).thumbnailBorder(CircleShape)) {
-        CoverPlaceholder(Icons.Rounded.Person, Modifier.fillMaxSize(), iconFraction = 0.5f)
+        CoverPlaceholder(AppIcons.Person, Modifier.fillMaxSize(), iconFraction = 0.5f)
         if (art != null) {
             AsyncImage(
                 model = art.artworkAt(CARD_ART_PX),
@@ -665,10 +650,10 @@ private fun LocalGroup.coverArt(): String? {
 }
 
 private fun LocalGroup.placeholderIcon(): ImageVector = when {
-    OfflinePlaylists.isLikedPage(browseId) -> Icons.Rounded.Favorite
-    LocalGroups.isDirectory(browseId) -> Icons.Rounded.Folder
-    type == BrowseType.PLAYLIST -> Icons.AutoMirrored.Rounded.QueueMusic
-    else -> Icons.Rounded.Album
+    OfflinePlaylists.isLikedPage(browseId) -> AppIcons.HeartFill
+    LocalGroups.isDirectory(browseId) -> AppIcons.Folder
+    type == BrowseType.PLAYLIST -> AppIcons.Queue
+    else -> AppIcons.Album
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -794,7 +779,7 @@ private fun GroupLabels(title: String, subtitle: String, palette: ArtworkPalette
 @Composable
 private fun TrailingGlyph(selected: Boolean, palette: ArtworkPalette) {
     Icon(
-        imageVector = if (selected) Icons.Rounded.CheckCircle else SomiMusicIcons.ChevronRight,
+        imageVector = if (selected) AppIcons.CheckCircle else AppIcons.ChevronRight,
         contentDescription = if (selected) stringResource(R.string.selected) else null,
         tint = if (selected) MaterialTheme.colorScheme.primary else palette.onBackgroundVariant,
         modifier = Modifier.size(if (selected) 22.dp else 16.dp),
@@ -830,7 +815,7 @@ internal fun LocalFolderSelectionBar(
     ) {
         IconButton(onClick = { state.selectAll(songs) }, enabled = !allSelected) {
             Icon(
-                Icons.Rounded.Check,
+                AppIcons.Check,
                 contentDescription = stringResource(R.string.select_all),
                 tint = if (dark) Color.White else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
@@ -844,7 +829,7 @@ internal fun LocalFolderSelectionBar(
         )
         folder.onUpload?.let { upload ->
             SelectionAction(
-                icon = Icons.Rounded.FileUpload,
+                icon = AppIcons.FileUpload,
                 label = stringResource(R.string.upload_to_webdav),
                 color = MaterialTheme.colorScheme.primary,
                 enabled = count > 0,
@@ -853,7 +838,7 @@ internal fun LocalFolderSelectionBar(
         }
         folder.onDownload?.let { download ->
             SelectionAction(
-                icon = Icons.Rounded.Download,
+                icon = AppIcons.Download,
                 label = stringResource(R.string.download),
                 color = MaterialTheme.colorScheme.primary,
                 enabled = count > 0,
@@ -862,7 +847,7 @@ internal fun LocalFolderSelectionBar(
         }
         folder.onRemoveFromCache?.let { remove ->
             SelectionAction(
-                icon = Icons.Rounded.Delete,
+                icon = AppIcons.Trash,
                 label = stringResource(R.string.cached_song_remove),
                 color = DESTRUCTIVE,
                 enabled = count > 0,
@@ -871,7 +856,7 @@ internal fun LocalFolderSelectionBar(
         }
         folder.onDelete?.let { delete ->
             SelectionAction(
-                icon = Icons.Rounded.Delete,
+                icon = AppIcons.Trash,
                 label = stringResource(R.string.delete),
                 color = DESTRUCTIVE,
                 enabled = count > 0,
@@ -929,13 +914,13 @@ private fun RowDownloadButton(song: Song, palette: ArtworkPalette, onDownload: (
                 )
             }
             is DownloadState.Failed -> Icon(
-                Icons.Rounded.ErrorOutline,
+                AppIcons.ErrorOutline,
                 contentDescription = stringResource(R.string.retry),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp),
             )
             null -> Icon(
-                if (done) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                if (done) AppIcons.CheckCircle else AppIcons.Download,
                 contentDescription = stringResource(if (done) R.string.downloaded else R.string.download),
                 tint = if (done) palette.accent else palette.onBackgroundVariant,
                 modifier = Modifier.size(20.dp),

@@ -20,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +56,7 @@ import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.UiState
 import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.theme.ArtworkPalette
 
 /**
@@ -103,7 +101,7 @@ fun ReorderPlaylistPage(
         ) {
             IconButton(onClick = onClose) {
                 Icon(
-                    Icons.Rounded.Close,
+                    AppIcons.Close,
                     contentDescription = stringResource(R.string.back),
                     tint = palette.onBackground,
                 )
@@ -344,7 +342,7 @@ private fun ReorderRow(
             )
         }
         Icon(
-            imageVector = Icons.Rounded.DragHandle,
+            imageVector = AppIcons.DragHandle,
             contentDescription = stringResource(R.string.drag_to_reorder),
             tint = palette.onBackgroundVariant,
             modifier = Modifier

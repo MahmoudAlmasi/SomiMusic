@@ -27,8 +27,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,10 +60,10 @@ import com.mahmoud.somimusic.data.stats.ArtistFacts
 import com.mahmoud.somimusic.data.stats.ReplayPeriod
 import com.mahmoud.somimusic.data.stats.ReplaySummary
 import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
-import com.mahmoud.somimusic.ui.theme.AccentRed
+import com.mahmoud.somimusic.ui.theme.Amber
 
 /** Whether the Replay page is being shown in dark mode (vs light). */
 @Composable
@@ -193,7 +191,7 @@ fun ReplayScreen(
                         )
                     }
                     item("open") {
-                        ReplayActionRow(SomiMusicIcons.Play, stringResource(R.string.play_your_replay), dark) {
+                        ReplayActionRow(AppIcons.Play, stringResource(R.string.play_your_replay), dark) {
                             onOpenStory(ReplayStoryPage.INTRO)
                         }
                     }
@@ -249,7 +247,7 @@ fun ReplayScreen(
                     item("habits") { Habits(summary, dark) }
                     item("share") {
                         ReplayActionRow(
-                            Icons.Rounded.IosShare,
+                            AppIcons.Share,
                             stringResource(R.string.share_my_replay),
                             dark,
                             onShare,
@@ -430,7 +428,7 @@ private fun ReplayActionRow(icon: ImageVector, label: String, dark: Boolean, onC
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = SomiMusicIcons.ChevronRight,
+            imageVector = AppIcons.ChevronRight,
             contentDescription = null,
             tint = textColor.copy(alpha = 0.5f),
             modifier = Modifier.size(16.dp),
@@ -488,7 +486,7 @@ private fun ReplayChartRow(row: ReplayRow, circular: Boolean, dark: Boolean, onC
             .padding(horizontal = PAGE_GUTTER + 4.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RankBadge(row.rank, AccentRed)
+        RankBadge(row.rank, Amber)
         if (row.artworkUrl != null) {
             AsyncImage(
                 model = row.artworkUrl.artworkAt(ROW_ART_PX),
@@ -616,7 +614,7 @@ private fun EmptyReplay(period: ReplayPeriod, dark: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = SomiMusicIcons.Clock,
+            imageVector = AppIcons.Clock,
             contentDescription = null,
             tint = emptyVariant,
             modifier = Modifier.size(44.dp),

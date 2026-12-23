@@ -65,6 +65,8 @@ import kotlin.math.roundToInt
 data class BottomTab(
     val label: String,
     val icon: ImageVector,
+    /** The same icon filled in, for the tab that is open. */
+    val openIcon: ImageVector,
 )
 
 /**
@@ -127,10 +129,9 @@ internal val TAB_ICON_LABEL_GAP = 1.dp
  */
 internal val TAB_ICON_SIZE = 28.dp
 
-/** A tab's label: Apple's 10pt, letter-spaced as SF Pro Text sets it. */
+/** A tab's label. */
 @Composable
-internal fun tabLabelStyle(): TextStyle =
-    MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp)
+internal fun tabLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp)
 
 /**
  * The spring the selection indicator and the tab glyphs both travel on.
@@ -409,7 +410,7 @@ private fun BottomBarItem(
             .padding(vertical = TAB_VERTICAL_PADDING),
     ) {
         Icon(
-            imageVector = tab.icon,
+            imageVector = if (selected) tab.openIcon else tab.icon,
             contentDescription = tab.label,
             tint = tint,
             modifier = Modifier

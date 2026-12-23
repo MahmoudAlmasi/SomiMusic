@@ -31,9 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.mahmoud.somimusic.ui.components.ExplicitBadge
 import com.mahmoud.somimusic.ui.components.menuAnchor
 import com.mahmoud.somimusic.ui.haptics.Haptic
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.theme.stableStatusBarInsets
 import com.mahmoud.somimusic.data.canvas.CanvasArtwork
 import com.mahmoud.somimusic.data.canvas.CanvasSource
@@ -335,7 +332,7 @@ internal fun LandscapeArtwork(
         ) {
             if (!artLoaded && !canvasRendered) {
                 Icon(
-                    imageVector = SomiMusicIcons.MusicNote,
+                    imageVector = AppIcons.MusicNote,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.35f),
                     modifier = Modifier.fillMaxSize(0.36f),
@@ -514,7 +511,7 @@ internal fun LandscapeCredits(
             if (signedIn || song.usesDeviceLikes(signedIn)) {
                 val liked = likeStatus == LikeStatus.LIKE
                 CircleGlyph(
-                    icon = if (liked) SomiMusicIcons.StarFilled else SomiMusicIcons.Star,
+                    icon = if (liked) AppIcons.HeartFill else AppIcons.Heart,
                     contentDescription = stringResource(
                         if (liked) Res.string.remove_from_liked else Res.string.like,
                     ),
@@ -527,7 +524,7 @@ internal fun LandscapeCredits(
                 Spacer(Modifier.width(8.dp))
             }
             CircleGlyph(
-                icon = if (showRevertCue) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.MoreHoriz,
+                icon = if (showRevertCue) AppIcons.Undo else AppIcons.More,
                 contentDescription = stringResource(Res.string.more),
                 onClick = onOpenMenu,
                 modifier = Modifier.menuAnchor(),

@@ -67,15 +67,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeDown
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.CastConnected
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -134,7 +125,7 @@ import com.mahmoud.somimusic.ui.components.LINE_FADE
 import com.mahmoud.somimusic.ui.graphics.fadingEdges
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.data.NerdStats
 import com.mahmoud.somimusic.data.listentogether.PartyMember
@@ -609,7 +600,7 @@ internal fun BestPartPill(
                 modifier = Modifier.padding(start = 12.dp, end = 15.dp, top = 7.dp, bottom = 7.dp),
             ) {
                 Icon(
-                    imageVector = SomiMusicIcons.MusicNote,
+                    imageVector = AppIcons.MusicNote,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(15.dp),
@@ -752,7 +743,7 @@ internal fun VolumeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.AutoMirrored.Rounded.VolumeDown,
+            AppIcons.VolumeDown,
             contentDescription = null,
             tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
             modifier = Modifier.size(20.dp).brightRowChrome(chrome),
@@ -772,7 +763,7 @@ internal fun VolumeRow(
         )
         Spacer(Modifier.width(10.dp))
         Icon(
-            Icons.AutoMirrored.Rounded.VolumeUp,
+            AppIcons.VolumeUp,
             contentDescription = null,
             tint = if (chrome) brightRowInk() else chromeWhite(0.5f),
             modifier = Modifier.size(20.dp).brightRowChrome(chrome),
@@ -826,7 +817,7 @@ internal fun PlayerActionRow(
                     .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) },
             ) {
                 BottomGlyph(
-                    icon = SomiMusicIcons.LyricsQuote,
+                    icon = AppIcons.Lyrics,
                     contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
                     // Lyrics and the queue are two things to show in one place, so
                     // opening either closes the other; lit to say which is up.
@@ -841,9 +832,9 @@ internal fun PlayerActionRow(
                 onOpenMembers = onOpenListenTogetherMembers,
             )
             val (badgeIcon, badgeStatus) = when {
-                repeatMode == RepeatModes.ONE -> SomiMusicIcons.QueueRepeatOne to Res.string.repeat_one
-                shuffleEnabled -> SomiMusicIcons.QueueShuffle to Res.string.shuffle_on
-                repeatMode == RepeatModes.ALL -> SomiMusicIcons.QueueRepeat to Res.string.repeat_all
+                repeatMode == RepeatModes.ONE -> AppIcons.RepeatOne to Res.string.repeat_one
+                shuffleEnabled -> AppIcons.Shuffle to Res.string.shuffle_on
+                repeatMode == RepeatModes.ALL -> AppIcons.Repeat to Res.string.repeat_all
                 else -> null to null
             }
             // AutoPlay takes the opposite corner, so it shows beside whichever
@@ -873,7 +864,7 @@ internal fun PlayerActionRow(
                     ),
             ) {
                 BottomGlyph(
-                    icon = SomiMusicIcons.Queue,
+                    icon = AppIcons.Queue,
                     contentDescription = stringResource(Res.string.up_next),
                     onClick = onToggleQueue,
                     highlighted = queueOpen,
@@ -889,7 +880,7 @@ internal fun PlayerActionRow(
                 }
                 if (autoplayEnabled) {
                     QueueRepeatBadge(
-                        SomiMusicIcons.Infinity,
+                        AppIcons.Infinity,
                         queueAutoplayBadgePresence,
                         blendInParent,
                         Modifier.matchParentSize(),
@@ -1005,7 +996,7 @@ internal fun QueuePlaybackControls(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             QueuePlaybackPill(
-                icon = SomiMusicIcons.QueueShuffle,
+                icon = AppIcons.Shuffle,
                 label = stringResource(Res.string.queue_shuffle),
                 state = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
                 active = shuffleEnabled,
@@ -1015,7 +1006,7 @@ internal fun QueuePlaybackControls(
                 tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
             )
             QueuePlaybackPill(
-                icon = if (repeatMode == RepeatModes.ONE) SomiMusicIcons.QueueRepeatOne else SomiMusicIcons.QueueRepeat,
+                icon = if (repeatMode == RepeatModes.ONE) AppIcons.RepeatOne else AppIcons.Repeat,
                 label = stringResource(Res.string.queue_repeat),
                 state = when (repeatMode) {
                     RepeatModes.ONE -> stringResource(Res.string.repeat_one)
@@ -1032,7 +1023,7 @@ internal fun QueuePlaybackControls(
                 modifier = Modifier.weight(1f),
             )
             QueuePlaybackPill(
-                icon = SomiMusicIcons.Infinity,
+                icon = AppIcons.Infinity,
                 label = stringResource(Res.string.autoplay),
                 state = stringResource(if (autoplayEnabled) Res.string.autoplay_on else Res.string.autoplay_off),
                 active = autoplayEnabled,
@@ -1050,7 +1041,7 @@ internal fun QueuePlaybackControls(
 @Composable
 fun QueueAutoMixPill(checked: Boolean, enabled: Boolean, onToggle: () -> Unit, modifier: Modifier) {
     QueuePlaybackPill(
-        icon = SomiMusicIcons.QueueAutoMix,
+        icon = AppIcons.AutoMix,
         label = stringResource(Res.string.queue_automix),
         state = stringResource(if (checked) Res.string.queue_automix_on else Res.string.queue_automix_off),
         active = checked,
@@ -1568,7 +1559,7 @@ private fun OutputPartyPill(
             // Person rather than Groups: the three-person glyph is drawn half
             // the height of Headphones and wider than the segment holding it,
             // so the two halves of the capsule never looked like a pair.
-            icon = Icons.Rounded.Person,
+            icon = AppIcons.Person,
             iconSize = PILL_PARTY_SIZE,
             // The count is here and nowhere else: spoken, it is the whole
             // point of the control; drawn, it would cost the capsule its
@@ -1602,23 +1593,23 @@ private fun rememberOutputGlyph(): OutputGlyph {
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
     val active = rememberAudioOutputs().firstOrNull { it.isActive }
     return when {
-        cast.connectedName != null -> OutputGlyph(Icons.Rounded.CastConnected, PILL_OUTPUT_WIDE_SIZE)
-        watch.active -> OutputGlyph(Icons.Rounded.Watch, PILL_OUTPUT_TALL_SIZE)
+        cast.connectedName != null -> OutputGlyph(AppIcons.CastConnected, PILL_OUTPUT_WIDE_SIZE)
+        watch.active -> OutputGlyph(AppIcons.Watch, PILL_OUTPUT_TALL_SIZE)
         else -> when (active?.kind) {
             // No active row is the phone too — the caption under the pill
             // says "This phone" in the same case. AirPlay rather than a phone:
             // on the phone itself the button's job is to send it elsewhere.
-            null, AudioOutputKind.PHONE -> OutputGlyph(SomiMusicIcons.AirPlay, PILL_OUTPUT_AIRPLAY_SIZE)
+            null, AudioOutputKind.PHONE -> OutputGlyph(AppIcons.Output, PILL_OUTPUT_AIRPLAY_SIZE)
             AudioOutputKind.BLUETOOTH -> when (active.form) {
                 BluetoothForm.BUDS -> OutputGlyph(vectorResource(Res.drawable.ic_output_buds), PILL_OUTPUT_BUDS_SIZE)
                 BluetoothForm.SPEAKER -> OutputGlyph(vectorResource(Res.drawable.ic_output_speaker))
-                BluetoothForm.CAR -> OutputGlyph(Icons.Rounded.DirectionsCar)
+                BluetoothForm.CAR -> OutputGlyph(AppIcons.Car)
                 // Headphones doubles as the neutral "some audio device" glyph:
                 // a device that won't say what it is gets that, not a guess.
-                BluetoothForm.HEADPHONES, BluetoothForm.UNKNOWN -> OutputGlyph(Icons.Rounded.Headphones)
+                BluetoothForm.HEADPHONES, BluetoothForm.UNKNOWN -> OutputGlyph(AppIcons.Headphones)
             }
-            AudioOutputKind.WIRED, AudioOutputKind.USB -> OutputGlyph(Icons.Rounded.Headphones)
-            AudioOutputKind.HDMI -> OutputGlyph(Icons.Rounded.Tv, PILL_OUTPUT_WIDE_SIZE)
+            AudioOutputKind.WIRED, AudioOutputKind.USB -> OutputGlyph(AppIcons.Headphones)
+            AudioOutputKind.HDMI -> OutputGlyph(AppIcons.Tv, PILL_OUTPUT_WIDE_SIZE)
             AudioOutputKind.OTHER -> OutputGlyph(vectorResource(Res.drawable.ic_output_speaker))
         }
     }
@@ -2368,7 +2359,7 @@ private fun LosslessOrStats(
         nerdStats?.isHiQuality == true -> LosslessLabel(
             text = stringResource(Res.string.high_quality),
             animated = false,
-            iconPainter = rememberVectorPainter(Icons.Rounded.Headphones),
+            iconPainter = rememberVectorPainter(AppIcons.Headphones),
             // A Material glyph's own size is 24dp; the badge's are drawn small.
             iconSize = 13.dp,
             modifier = modifier,

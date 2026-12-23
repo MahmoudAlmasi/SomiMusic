@@ -1,7 +1,6 @@
 package com.mahmoud.somimusic.ui.components
 
-import com.mahmoud.somimusic.ui.icons.BrokenHeart
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.mahmoud.somimusic.R
@@ -21,8 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -224,7 +221,7 @@ fun SongActionsMenu(
             IosMenuQuickActions {
                 if (canRate) {
                     IosMenuQuickAction(
-                        icon = if (liked) SfIcons.StarFill else SfIcons.Star,
+                        icon = if (liked) AppIcons.HeartFill else AppIcons.Heart,
                         label = stringResource(R.string.like),
                         tint = if (liked) palette.accent else null,
                         onClick = onToggleLike,
@@ -234,14 +231,14 @@ fun SongActionsMenu(
                 // feed on the device for one to steer.
                 if (signedIn && !isOffline) {
                     IosMenuQuickAction(
-                        icon = if (disliked) BrokenHeart.Fill else BrokenHeart.Outline,
+                        icon = if (disliked) AppIcons.BrokenHeartFill else AppIcons.BrokenHeart,
                         label = stringResource(R.string.dislike),
                         tint = if (disliked) palette.accent else null,
                         onClick = onToggleDislike,
                     )
                 }
                 shareAction?.let {
-                    IosMenuQuickAction(icon = SfIcons.Share, label = stringResource(R.string.share), onClick = it)
+                    IosMenuQuickAction(icon = AppIcons.Share, label = stringResource(R.string.share), onClick = it)
                 }
             }
         }
@@ -252,7 +249,7 @@ fun SongActionsMenu(
         onRemoveFromHistory?.let {
             if (startsGroup()) IosMenuSeparator()
             ActionRow(
-                icon = SfIcons.History,
+                icon = AppIcons.History,
                 label = stringResource(R.string.remove_from_history),
                 accent = palette.accent,
                 onClick = it,
@@ -272,7 +269,7 @@ fun SongActionsMenu(
             if (startsGroup()) IosMenuSeparator()
             (onRollbackToOriginal ?: onUpgradeQuality)?.let {
                 ActionRow(
-                    icon = if (onRollbackToOriginal != null) SfIcons.Revert else SfIcons.Upgrade,
+                    icon = if (onRollbackToOriginal != null) AppIcons.Revert else AppIcons.Upgrade,
                     label = stringResource(
                         if (onRollbackToOriginal != null) {
                             R.string.revert_to_original
@@ -290,7 +287,7 @@ fun SongActionsMenu(
             // into it.
             onToggleAudioVersion?.let {
                 ActionRow(
-                    icon = if (isAudioVersion) SfIcons.Video else SfIcons.MusicNote,
+                    icon = if (isAudioVersion) AppIcons.Video else AppIcons.MusicNote,
                     label = stringResource(
                         when {
                             audioVersionMissing && isAudioVersion -> R.string.no_video_version
@@ -316,7 +313,7 @@ fun SongActionsMenu(
             if (startsGroup()) IosMenuSeparator()
             if (canRate) {
                 ActionRow(
-                    icon = SfIcons.AddToPlaylist,
+                    icon = AppIcons.AddToPlaylist,
                     label = stringResource(R.string.add_to_playlist),
                     accent = palette.accent,
                     onClick = onAddToPlaylist,
@@ -324,7 +321,7 @@ fun SongActionsMenu(
             }
             onRemoveFromPlaylist?.let {
                 ActionRow(
-                    icon = SfIcons.RemoveFromPlaylist,
+                    icon = AppIcons.RemoveFromPlaylist,
                     label = stringResource(R.string.remove_from_playlist),
                     accent = palette.accent,
                     onClick = it,
@@ -337,20 +334,20 @@ fun SongActionsMenu(
         // device file they can all be absent, and a group may not be empty.
         if (startsGroup()) IosMenuSeparator()
         ActionRow(
-            icon = SfIcons.Radio,
+            icon = AppIcons.Radio,
             label = stringResource(R.string.start_radio),
             accent = palette.accent,
             onClick = onStartRadio,
         )
         if (!fromQueue) {
             ActionRow(
-                icon = SfIcons.PlayNext,
+                icon = AppIcons.PlayNext,
                 label = stringResource(R.string.play_next),
                 accent = palette.accent,
                 onClick = onPlayNext,
             )
             ActionRow(
-                icon = SfIcons.PlayLast,
+                icon = AppIcons.PlayLast,
                 label = stringResource(R.string.add_to_queue),
                 accent = palette.accent,
                 onClick = onAddToQueue,
@@ -359,7 +356,7 @@ fun SongActionsMenu(
         DownloadRow(song, palette, isOffline, onDownload)
         onRemoveFromCache?.let {
             ActionRow(
-                icon = SfIcons.Trash,
+                icon = AppIcons.Trash,
                 label = stringResource(R.string.remove_from_cache),
                 accent = palette.accent,
                 onClick = it,
@@ -371,10 +368,10 @@ fun SongActionsMenu(
         // Names where each one leads under it, as a menu's "Go to" does.
         when (val id = song.albumId) {
             null -> if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Album, stringResource(R.string.open_album), palette)
+                LoadingActionRow(AppIcons.Album, stringResource(R.string.open_album), palette)
             }
             else -> ActionRow(
-                SfIcons.Album,
+                AppIcons.Album,
                 stringResource(R.string.open_album),
                 accent = palette.accent,
                 description = song.albumName,
@@ -383,17 +380,17 @@ fun SongActionsMenu(
         val creditedArtists = song.openableArtists()
         if (creditedArtists.isEmpty()) {
             if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Artist, stringResource(R.string.open_artist), palette)
+                LoadingActionRow(AppIcons.Artist, stringResource(R.string.open_artist), palette)
             }
         } else {
             ActionRow(
-                SfIcons.Artist,
+                AppIcons.Artist,
                 stringResource(R.string.open_artist),
                 accent = palette.accent,
                 description = song.artist.takeIf { it.isNotBlank() },
             ) { onOpenArtist(creditedArtists) }
         }
-        ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
+        ActionRow(AppIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
             showingSongInfo = true
         }
 
@@ -403,7 +400,7 @@ fun SongActionsMenu(
             if (startsGroup()) IosMenuSeparator()
             if (showSleepTimer) {
                 ActionRow(
-                    icon = SfIcons.SleepTimer,
+                    icon = AppIcons.SleepTimer,
                     label = stringResource(R.string.sleep_timer),
                     value = sleepTimerStatus(),
                     accent = palette.accent,
@@ -413,7 +410,7 @@ fun SongActionsMenu(
             // still to come.
             onAutomixOverview?.let {
                 ActionRow(
-                    icon = SfIcons.GraphicEq,
+                    icon = AppIcons.GraphicEq,
                     label = stringResource(R.string.automix_overview),
                     accent = palette.accent,
                     onClick = it,
@@ -424,7 +421,7 @@ fun SongActionsMenu(
             // control just as much as streamed songs do.
             onLyricsOffset?.let {
                 ActionRow(
-                    icon = SfIcons.Sliders,
+                    icon = AppIcons.Tune,
                     label = stringResource(R.string.lyrics_offset),
                     accent = palette.accent,
                     onClick = it,
@@ -432,7 +429,7 @@ fun SongActionsMenu(
             }
             // Last: the one row here nobody reaches for by accident.
             onCopyLog?.let {
-                ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
+                ActionRow(AppIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
             }
         }
     }
@@ -524,14 +521,14 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
 
     when (val state = active[song.videoId]) {
         is DownloadState.Queued -> ActionRow(
-            icon = SfIcons.Download,
+            icon = AppIcons.Download,
             label = stringResource(R.string.queued),
             value = stringResource(R.string.cancel),
             accent = palette.accent,
         ) { Downloads.cancel(song.videoId) }
 
         is DownloadState.Running -> ActionRow(
-            icon = SfIcons.Download,
+            icon = AppIcons.Download,
             label = stringResource(R.string.download_notification_title),
             // Indeterminate until the first response names a length; a
             // stuck "0%" reads as broken where a bare label reads as starting.
@@ -541,7 +538,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
         ) { Downloads.cancel(song.videoId) }
 
         is DownloadState.Failed -> ActionRow(
-            icon = SfIcons.ErrorOutline,
+            icon = AppIcons.ErrorOutline,
             label = state.reason,
             value = stringResource(R.string.retry),
             // Not the artwork's colour: a failure has to stay legible as a
@@ -553,7 +550,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
 
         null -> if (file != null) {
             ActionRow(
-                icon = SfIcons.Downloaded,
+                icon = AppIcons.Downloaded,
                 label = stringResource(R.string.saved_to_downloads),
                 value = stringResource(R.string.delete),
                 tint = palette.accent,
@@ -561,7 +558,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
             ) { scope.launch { Downloads.delete(context, song.videoId) } }
         } else if (!isOffline) {
             ActionRow(
-                icon = SfIcons.Download,
+                icon = AppIcons.Download,
                 label = stringResource(R.string.download),
                 accent = palette.accent,
                 onClick = onDownload,
@@ -591,7 +588,7 @@ private fun WebDavUploadRow(
     val active by WebDavUploads.active.collectAsStateWithLifecycle()
     when (val state = active[song.videoId]) {
         is WebDavUploads.TrackState.Running -> ActionRow(
-            icon = SfIcons.Upload,
+            icon = AppIcons.Upload,
             label = stringResource(R.string.upload_to_webdav),
             value = "${(state.fraction * 100).toInt()}%",
             tint = palette.accent,
@@ -600,7 +597,7 @@ private fun WebDavUploadRow(
             onClick = {},
         )
         is WebDavUploads.TrackState.Failed -> ActionRow(
-            icon = SfIcons.Upload,
+            icon = AppIcons.Upload,
             label = state.reason,
             value = stringResource(R.string.try_again),
             tint = MaterialTheme.colorScheme.error,
@@ -608,7 +605,7 @@ private fun WebDavUploadRow(
             onClick = onUpload,
         )
         else -> ActionRow(
-            icon = SfIcons.Upload,
+            icon = AppIcons.Upload,
             label = stringResource(R.string.upload_to_webdav),
             accent = palette.accent,
             onClick = onUpload,
@@ -687,13 +684,13 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
         val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
         IosMenuRow(
             label = stringResource(R.string.sleep_timer_fade_out),
-            icon = if (fadeOut) SfIcons.Check else null,
+            icon = if (fadeOut) AppIcons.Check else null,
             onClick = { AppSettings.setSleepTimerFadeOut(!fadeOut) },
             iconTint = palette.accent,
         )
 
         if (chosen != null || afterTrack) {
-            ActionRow(SfIcons.Close, stringResource(R.string.turn_off_timer), accent = palette.accent) {
+            ActionRow(AppIcons.Close, stringResource(R.string.turn_off_timer), accent = palette.accent) {
                 SleepTimer.cancel()
                 onBack()
             }
@@ -717,7 +714,7 @@ private fun SleepTimerHeader(title: String, subtitle: String, onBack: () -> Unit
     ) {
         IconButton(onClick = onBack) {
             Icon(
-                SfIcons.ArrowBack,
+                AppIcons.ArrowBack,
                 contentDescription = stringResource(R.string.back),
                 tint = colors.label,
             )
@@ -728,7 +725,6 @@ private fun SleepTimerHeader(title: String, subtitle: String, onBack: () -> Unit
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 17.sp,
                     lineHeight = 21.sp,
-                    letterSpacing = (-0.3).sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = colors.label,
@@ -806,7 +802,7 @@ private fun CustomSleepTimerPage(
         }
         Spacer(Modifier.height(16.dp))
         HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-        ActionRow(SfIcons.SleepTimer, stringResource(R.string.start_sleep_timer), accent = palette.accent) {
+        ActionRow(AppIcons.SleepTimer, stringResource(R.string.start_sleep_timer), accent = palette.accent) {
             onStart(minutes)
         }
     }
@@ -850,7 +846,7 @@ private fun SleepOption(
     // The tick leads, in the glyph column, as a menu's picker marks its choice.
     IosMenuRow(
         label = label,
-        icon = if (selected) SfIcons.Check else null,
+        icon = if (selected) AppIcons.Check else null,
         onClick = onClick,
         iconTint = accent,
     )

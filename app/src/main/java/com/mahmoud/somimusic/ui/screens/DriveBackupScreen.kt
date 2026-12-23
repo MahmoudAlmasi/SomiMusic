@@ -43,7 +43,7 @@ import com.mahmoud.somimusic.data.backup.DriveBackup
 import com.mahmoud.somimusic.data.backup.RemoteDevice
 import com.mahmoud.somimusic.data.backup.ReplaySync
 import com.mahmoud.somimusic.ui.components.IosSwitch
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 internal fun DriveBackupSettingsRow(title: String, onClick: () -> Unit) {
     val settings by DriveBackup.settings.collectAsStateWithLifecycle()
     SettingsRow(
-        icon = SfIcons.Cloud,
+        icon = AppIcons.Cloud,
         title = title,
         subtitle = stringResource(R.string.drive_backup_row_subtitle),
         value = when {
@@ -181,7 +181,7 @@ fun DriveBackupScreen(
 
         if (!available) {
             SettingsGroup(topSpacing = 0.dp) {
-                SettingsRow(icon = SfIcons.CloudOff, title = stringResource(R.string.drive_backup_unavailable))
+                SettingsRow(icon = AppIcons.CloudOff, title = stringResource(R.string.drive_backup_unavailable))
             }
             return@Column
         }
@@ -189,7 +189,7 @@ fun DriveBackupScreen(
         // ---- Last sync, and the bar while one runs --------------------------
         SettingsGroup(topSpacing = 0.dp) {
             SettingsRow(
-                icon = if (settings.lastSyncAt > 0 && settings.lastError == null) SfIcons.CloudDone else SfIcons.Cloud,
+                icon = if (settings.lastSyncAt > 0 && settings.lastError == null) AppIcons.CloudDone else AppIcons.Cloud,
                 title = stringResource(R.string.drive_sync_last),
                 value = if (settings.lastSyncAt > 0) {
                     formatWhen(context, settings.lastSyncAt)
@@ -239,20 +239,20 @@ fun DriveBackupScreen(
             val account = settings.account
             when {
                 account == null -> SettingsRow(
-                    icon = SfIcons.Person,
+                    icon = AppIcons.Person,
                     title = stringResource(R.string.drive_connect),
                     subtitle = stringResource(R.string.drive_connect_subtitle),
                     onClick = { signIn(afterConnect) },
                 )
                 settings.needsSignIn -> SettingsRow(
-                    icon = SfIcons.Warning,
+                    icon = AppIcons.Warning,
                     title = account,
                     subtitle = stringResource(R.string.drive_sign_in_again_subtitle),
                     value = stringResource(R.string.drive_sign_in_again),
                     onClick = { signIn {} },
                 )
                 else -> SettingsRow(
-                    icon = SfIcons.Person,
+                    icon = AppIcons.Person,
                     title = settings.accountName ?: account,
                     subtitle = account.takeIf { settings.accountName != null },
                     value = stringResource(R.string.disconnect),
@@ -270,7 +270,7 @@ fun DriveBackupScreen(
             ) {
                 if (settings.needsDevice) {
                     SettingsRow(
-                        icon = SfIcons.Warning,
+                        icon = AppIcons.Warning,
                         title = stringResource(R.string.drive_choose_device),
                         subtitle = stringResource(R.string.drive_choose_device_subtitle),
                         enabled = !running,
@@ -278,7 +278,7 @@ fun DriveBackupScreen(
                     )
                 } else {
                     SettingsRow(
-                        icon = SfIcons.Phone,
+                        icon = AppIcons.Phone,
                         title = settings.identity.deviceName,
                         subtitle = stringResource(R.string.drive_this_phone_subtitle),
                         value = stringResource(R.string.drive_rename),
@@ -304,7 +304,7 @@ fun DriveBackupScreen(
         )
         SettingsGroup {
             SettingsRow(
-                icon = SfIcons.SignalCellularAlt,
+                icon = AppIcons.SignalCellularAlt,
                 title = stringResource(R.string.drive_over_cellular),
                 subtitle = stringResource(R.string.drive_over_cellular_subtitle),
                 enabled = ready,
@@ -327,23 +327,23 @@ fun DriveBackupScreen(
             ) {
                 when (val d = devices) {
                     DriveBackup.Devices.Unknown, DriveBackup.Devices.Checking -> SettingsRow(
-                        icon = SfIcons.Cloud,
+                        icon = AppIcons.Cloud,
                         title = stringResource(R.string.drive_devices_checking),
                         trailing = { CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) },
                     )
                     is DriveBackup.Devices.Failed -> SettingsRow(
-                        icon = SfIcons.ErrorOutline,
+                        icon = AppIcons.ErrorOutline,
                         title = stringResource(R.string.drive_devices_failed, d.message),
                         onClick = { scope.launch { DriveBackup.refreshDevices(context) } },
                     )
                     is DriveBackup.Devices.Loaded -> if (d.list.isEmpty()) {
-                        SettingsRow(icon = SfIcons.Cloud, title = stringResource(R.string.drive_devices_none))
+                        SettingsRow(icon = AppIcons.Cloud, title = stringResource(R.string.drive_devices_none))
                     } else {
                         d.list.forEachIndexed { index, device ->
                             if (index > 0) RowDivider()
                             val mine = device.deviceId == settings.identity.deviceId
                             SettingsRow(
-                                icon = SfIcons.Phone,
+                                icon = AppIcons.Phone,
                                 title = device.name,
                                 subtitle = describe(device),
                                 value = if (mine) stringResource(R.string.drive_this_phone) else null,
@@ -362,7 +362,7 @@ fun DriveBackupScreen(
             footer = stringResource(R.string.drive_backup_footer),
         ) {
             SettingsRow(
-                icon = SfIcons.FileDownload,
+                icon = AppIcons.FileDownload,
                 title = stringResource(R.string.drive_restore_as_title),
                 subtitle = stringResource(
                     if (connected) R.string.drive_restore_as_subtitle else R.string.drive_restore_connect_first,

@@ -1,6 +1,6 @@
 package com.mahmoud.somimusic.ui.components
 
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
@@ -176,30 +176,30 @@ fun BrowseActionsMenu(
             if (!target.fromCard) {
                 onAddToPlaylists?.let {
                     ActionRow(
-                        icon = SfIcons.AddToPlaylist,
+                        icon = AppIcons.AddToPlaylist,
                         label = stringResource(R.string.add_to_playlist),
                         onClick = it,
                     )
                 }
             }
-            onPlay?.let { ActionRow(SfIcons.Play, stringResource(R.string.play), onClick = it) }
-            onShuffle?.let { ActionRow(SfIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
+            onPlay?.let { ActionRow(AppIcons.Play, stringResource(R.string.play), onClick = it) }
+            onShuffle?.let { ActionRow(AppIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
             if (target.fromCard) {
                 onAddToPlaylists?.let {
                     ActionRow(
-                        icon = SfIcons.AddToPlaylist,
+                        icon = AppIcons.AddToPlaylist,
                         label = stringResource(R.string.add_to_playlist),
                         onClick = it,
                     )
                 }
             }
             ActionRow(
-                SfIcons.PlayNext,
+                AppIcons.PlayNext,
                 stringResource(R.string.play_next),
                 onClick = onPlayNext,
             )
             ActionRow(
-                SfIcons.PlayLast,
+                AppIcons.PlayLast,
                 stringResource(R.string.add_to_queue),
                 onClick = onAddToQueue,
             )
@@ -231,9 +231,9 @@ fun BrowseActionsMenu(
                 val downloaded = !waiting && ids.isNotEmpty() && ids.all { it in saved }
                 ActionRow(
                     icon = when {
-                        waiting -> SfIcons.Clock
-                        downloaded -> SfIcons.Downloaded
-                        else -> SfIcons.Download
+                        waiting -> AppIcons.Clock
+                        downloaded -> AppIcons.Downloaded
+                        else -> AppIcons.Download
                     },
                     label = stringResource(R.string.download_all),
                     value = when {
@@ -246,23 +246,23 @@ fun BrowseActionsMenu(
             }
             onOpen?.let {
                 ActionRow(
-                    SfIcons.Open,
+                    AppIcons.Open,
                     target.type.localizedOpenLabel(),
                     onClick = it,
                 )
             }
             onShare?.let {
-                ActionRow(SfIcons.Share, stringResource(R.string.share), onClick = it)
+                ActionRow(AppIcons.Share, stringResource(R.string.share), onClick = it)
             }
             onTogglePin?.let {
                 ActionRow(
-                    SfIcons.Pin,
+                    AppIcons.Pin,
                     stringResource(if (isPinned) R.string.unpin else R.string.pin),
                     onClick = it,
                 )
             }
             if (onRename != null) {
-                ActionRow(SfIcons.Pencil, stringResource(R.string.rename)) {
+                ActionRow(AppIcons.Pencil, stringResource(R.string.rename)) {
                     if (onRenameInSheet != null) {
                         onRenameInSheet()
                     } else {
@@ -271,30 +271,30 @@ fun BrowseActionsMenu(
                 }
             }
             onReorder?.let {
-                ActionRow(SfIcons.Reorder, stringResource(R.string.reorder_songs), onClick = it)
+                ActionRow(AppIcons.Reorder, stringResource(R.string.reorder_songs), onClick = it)
             }
             if (onDelete != null) {
                 if (confirmingDelete) {
                     ActionRow(
-                        icon = SfIcons.Trash,
+                        icon = AppIcons.Trash,
                         label = stringResource(R.string.delete_playlist_confirmation, target.title),
                         tint = MaterialTheme.colorScheme.error,
                         onClick = onDelete,
                     )
                 } else {
-                    ActionRow(SfIcons.Trash, stringResource(R.string.delete_playlist)) { confirmingDelete = true }
+                    ActionRow(AppIcons.Trash, stringResource(R.string.delete_playlist)) { confirmingDelete = true }
                 }
             }
             if (onDeleteDownload != null) {
                 if (confirmingDeleteDownload) {
                     ActionRow(
-                        icon = SfIcons.Trash,
+                        icon = AppIcons.Trash,
                         label = stringResource(R.string.delete_download_confirmation, target.title),
                         tint = MaterialTheme.colorScheme.error,
                         onClick = onDeleteDownload,
                     )
                 } else {
-                    ActionRow(SfIcons.Trash, stringResource(R.string.delete_download)) {
+                    ActionRow(AppIcons.Trash, stringResource(R.string.delete_download)) {
                         confirmingDeleteDownload = true
                     }
                 }

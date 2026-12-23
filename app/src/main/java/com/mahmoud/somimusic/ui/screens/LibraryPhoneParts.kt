@@ -2,12 +2,6 @@ package com.mahmoud.somimusic.ui.screens
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Lan
-import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,6 +18,7 @@ import com.mahmoud.somimusic.download.Downloads
 import com.mahmoud.somimusic.download.SavedCollection
 import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
 import com.mahmoud.somimusic.ui.components.ReplayCardRowSkeleton
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.replay.ReplayCardRow
 import com.mahmoud.somimusic.ui.replay.ReplayHeroCard
 import com.mahmoud.somimusic.ui.replay.ReplayStoryPage
@@ -43,7 +38,7 @@ fun libraryLinks(): List<LibraryLink> {
     val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
     val spotifyConnected by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
-    fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
+    fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: AppIcons.Cloud) = LibraryLink(
         item = ShelfItem(
             title = title,
             subtitle = subtitle,
@@ -124,11 +119,11 @@ fun libraryDeviceItems(downloadedReleases: List<SavedCollection>): List<ShelfIte
  * one of the folders.
  */
 fun deviceFolderIcon(browseId: String): ImageVector? = when (browseId) {
-    "local:downloads" -> Icons.Rounded.Download
-    "local:all" -> Icons.Rounded.Folder
-    CACHE_FOLDER_BROWSE_ID -> Icons.Rounded.Storage
-    com.mahmoud.somimusic.data.webdav.WebDavConfig.BROWSE_ID -> Icons.Rounded.Cloud
-    com.mahmoud.somimusic.data.smb.SmbConfig.BROWSE_ID -> Icons.Rounded.Lan
+    "local:downloads" -> AppIcons.Download
+    "local:all" -> AppIcons.Folder
+    CACHE_FOLDER_BROWSE_ID -> AppIcons.Storage
+    com.mahmoud.somimusic.data.webdav.WebDavConfig.BROWSE_ID -> AppIcons.Cloud
+    com.mahmoud.somimusic.data.smb.SmbConfig.BROWSE_ID -> AppIcons.Lan
     else -> null
 }
 

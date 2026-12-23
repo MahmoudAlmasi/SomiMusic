@@ -72,7 +72,7 @@ import com.mahmoud.somimusic.ui.tv.theme.TvGlass
 import com.mahmoud.somimusic.ui.tv.theme.TvType
 import androidx.compose.foundation.layout.heightIn
 import com.mahmoud.somimusic.ui.tv.theme.AppleSpringPreset
-import com.mahmoud.somimusic.ui.tv.theme.TvSFProDisplay
+import com.mahmoud.somimusic.ui.theme.SomiType
 import com.mahmoud.somimusic.ui.tv.theme.TvThemeColors
 import com.mahmoud.somimusic.ui.tv.theme.appleSpring
 import java.util.Locale
@@ -276,7 +276,7 @@ private fun TvBandFader(
             text = formattedGain,
             fontSize = 11.sp,
             fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
-            fontFamily = TvSFProDisplay,
+            fontFamily = SomiType.Text,
             color = if (isFocused) Color.White else if (abs(gainDb) >= 0.5f) Color.White else Color.White.copy(alpha = 0.5f),
             textAlign = TextAlign.Center,
         )
@@ -358,7 +358,7 @@ private fun TvBandFader(
             text = freqLabel,
             fontSize = 11.sp,
             fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal,
-            fontFamily = TvSFProDisplay,
+            fontFamily = SomiType.Text,
             color = if (isFocused) Color.White else Color.White.copy(alpha = 0.65f),
             textAlign = TextAlign.Center,
         )

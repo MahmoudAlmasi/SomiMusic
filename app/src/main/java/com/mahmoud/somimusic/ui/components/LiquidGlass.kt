@@ -146,9 +146,9 @@ fun Modifier.lightweightLiquidGlass(
 ): Modifier {
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color(0xFFFAFAFA)
+        Color(0xFFFAFBFC)
     } else {
-        Color(0xFF121212)
+        Color(0xFF10141A)
     }
     val shapeProvider = ShapeProvider { shape }
 
@@ -233,9 +233,9 @@ fun Modifier.liquidGlass(
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color(0xFFFAFAFA)
+        Color(0xFFFAFBFC)
     } else {
-        Color(0xFF121212)
+        Color(0xFF10141A)
     }
     val surfaceTintColor = surfaceTint ?: themeTint.copy(alpha = SURFACE_OPACITY)
 

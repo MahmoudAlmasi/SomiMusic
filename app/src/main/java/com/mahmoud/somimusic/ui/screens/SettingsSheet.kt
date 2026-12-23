@@ -2,8 +2,7 @@ package com.mahmoud.somimusic.ui.screens
 
 import com.mahmoud.somimusic.BuildConfig
 import com.mahmoud.somimusic.download.DownloadStore
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
@@ -38,51 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOff
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Brightness4
-import androidx.compose.material.icons.rounded.Cached
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.FilterAlt
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
-import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.MotionPhotosOff
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.SurroundSound
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.WebAssetOff
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Waves
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
@@ -494,7 +448,7 @@ fun SettingsScreen(
                 row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
                     val avatarUrl = account?.thumbnailUrl?.takeIf { signedIn }
                     SettingsRow(
-                        icon = SfIcons.Person,
+                        icon = AppIcons.Person,
                         iconContent = avatarUrl?.let { url ->
                             {
                                 AsyncImage(
@@ -517,7 +471,7 @@ fun SettingsScreen(
                 val listenTogetherTitle = stringResource(R.string.listen_together)
                 row(listenTogetherTitle, "jam", "party", "sync", "friends") {
                     SettingsRow(
-                        icon = SfIcons.Groups,
+                        icon = AppIcons.Groups,
                         title = listenTogetherTitle,
                         subtitle = party.code?.let {
                             stringResource(R.string.listen_together_in_party, it)
@@ -539,7 +493,7 @@ fun SettingsScreen(
                 val sourceSubtitle = stringResource(R.string.sources_subtitle)
                 row(sourceTitle, sourceSubtitle, "addon", "lossless") {
                     SettingsRow(
-                        icon = SfIcons.Extension,
+                        icon = AppIcons.Extension,
                         title = sourceTitle,
                         subtitle = sourceSubtitle,
                         onClick = onSources,
@@ -564,7 +518,7 @@ fun SettingsScreen(
                 val onWifiTitle = stringResource(R.string.on_wifi)
                 row(onWifiTitle, "wi-fi", "streaming quality") {
                     SettingsRow(
-                        icon = SfIcons.Wifi,
+                        icon = AppIcons.Wifi,
                         title = onWifiTitle,
                         badge = stringResource(R.string.in_use).takeIf { metered == false },
                         value = wifiQuality.localizedLabel(),
@@ -574,7 +528,7 @@ fun SettingsScreen(
                 val onMobileDataTitle = stringResource(R.string.on_mobile_data)
                 row(onMobileDataTitle, "cellular", "streaming quality") {
                     SettingsRow(
-                        icon = SfIcons.SignalCellularAlt,
+                        icon = AppIcons.SignalCellularAlt,
                         title = onMobileDataTitle,
                         badge = stringResource(R.string.in_use).takeIf { metered == true },
                         value = cellularQuality.localizedLabel(),
@@ -639,7 +593,7 @@ fun SettingsScreen(
             val downloadQualityTitle = stringResource(R.string.download_quality)
             row(downloadQualityTitle, "offline", "lossless") {
                 SettingsRow(
-                    icon = SfIcons.Download,
+                    icon = AppIcons.Download,
                     title = downloadQualityTitle,
                     subtitle = stringResource(R.string.download_quality_subtitle, downloadQuality.perTrack),
                     value = downloadQuality.localizedLabel(),
@@ -695,7 +649,7 @@ fun SettingsScreen(
             val outputPrecisionTitle = stringResource(R.string.output_precision)
             row(outputPrecisionTitle, "pcm", "bit depth", "sample rate", "dac") {
                 SettingsRow(
-                    icon = SfIcons.GraphicEq,
+                    icon = AppIcons.GraphicEq,
                     title = outputPrecisionTitle,
                     subtitle = buildString {
                         append(outputStatus.sink)
@@ -729,7 +683,7 @@ fun SettingsScreen(
                 // go under the title rather than beside it, where they left
                 // the title and status no room.
                 SettingsRow(
-                    icon = SfIcons.Usb,
+                    icon = AppIcons.Usb,
                     title = bitPerfectTitle,
                     subtitleContent = {
                         Column {
@@ -757,7 +711,7 @@ fun SettingsScreen(
                 val dacVolumeTitle = stringResource(R.string.dac_volume)
                 row(dacVolumeTitle, "volume", "usb", "dac", divided = false) {
                     SliderRow(
-                        icon = SfIcons.VolumeUp,
+                        icon = AppIcons.VolumeUp,
                         title = dacVolumeTitle,
                         subtitle = stringResource(R.string.dac_volume_subtitle),
                         value = "%.1f dB".format(volume.currentDb),
@@ -796,7 +750,7 @@ fun SettingsScreen(
             row(loudnessTitle, "loudness", "volume", "normalize", "replaygain", "lufs") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.VolumeUp,
+                        icon = AppIcons.VolumeUp,
                         title = loudnessTitle,
                         subtitle = stringResource(R.string.loudness_normalization_subtitle),
                         trailing = {
@@ -827,7 +781,7 @@ fun SettingsScreen(
                 row(crossfadeTitle, "fade", "gapless") {
                     BypassedByBitPerfect(bitPerfectReady) {
                         SliderRow(
-                            icon = SfIcons.Waves,
+                            icon = AppIcons.Waves,
                             title = crossfadeTitle,
                             subtitle = stringResource(R.string.crossfade_subtitle),
                             value = if (crossfade == 0) stringResource(R.string.off) else "${crossfade}s",
@@ -848,7 +802,7 @@ fun SettingsScreen(
             ) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.AutoAwesome,
+                        icon = AppIcons.AutoAwesome,
                         title = automixTitle,
                         badge = stringResource(R.string.beta),
                         subtitle = stringResource(
@@ -896,7 +850,7 @@ fun SettingsScreen(
                     if (on) KaraokeAlert.asking = true else AppSettings.setKaraokeFeature(false)
                 }
                 SettingsRow(
-                    icon = SfIcons.MusicMicrophone,
+                    icon = AppIcons.Artist,
                     title = karaokeTitle,
                     badge = stringResource(R.string.beta),
                     subtitle = stringResource(
@@ -915,7 +869,7 @@ fun SettingsScreen(
                 val modelMb = (AutomixModels.totalBytes / 1_000_000).toInt()
                 when (val model = automixModels) {
                     is AutomixModels.State.Downloading -> SettingsRow(
-                        icon = SfIcons.Download,
+                        icon = AppIcons.Download,
                         title = automixModelTitle,
                         subtitle = stringResource(
                             R.string.automix_models_downloading,
@@ -926,7 +880,7 @@ fun SettingsScreen(
                     // The action sits under the description rather than on the
                     // right, where it squeezed the title and the text.
                     AutomixModels.State.Failed -> SettingsRow(
-                        icon = SfIcons.Download,
+                        icon = AppIcons.Download,
                         title = automixModelTitle,
                         subtitleContent = {
                             SubtitleWithAction(
@@ -938,7 +892,7 @@ fun SettingsScreen(
                         trailing = {},
                     )
                     AutomixModels.State.Ready -> SettingsRow(
-                        icon = SfIcons.Downloaded,
+                        icon = AppIcons.Downloaded,
                         title = automixModelTitle,
                         subtitleContent = {
                             SubtitleWithAction(
@@ -951,7 +905,7 @@ fun SettingsScreen(
                         trailing = {},
                     )
                     AutomixModels.State.Missing -> SettingsRow(
-                        icon = SfIcons.Download,
+                        icon = AppIcons.Download,
                         title = automixModelTitle,
                         subtitleContent = {
                             SubtitleWithAction(
@@ -968,7 +922,7 @@ fun SettingsScreen(
             row(automixPerformanceTitle, "cpu", "battery") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.Tune,
+                        icon = AppIcons.Tune,
                         title = automixPerformanceTitle,
                         subtitle = stringResource(R.string.automix_performance_subtitle),
                         value = automixPerformance.localizedLabel(),
@@ -980,7 +934,7 @@ fun SettingsScreen(
             row(skipSilenceTitle, "silence") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.VolumeOff,
+                        icon = AppIcons.VolumeOff,
                         title = skipSilenceTitle,
                         // Silence skipping is Media3's own processor, and
                         // `DefaultAudioSink.configure` appends that processor list
@@ -1007,7 +961,7 @@ fun SettingsScreen(
             val hapticFeedbackTitle = stringResource(R.string.haptic_feedback)
             row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch") {
                 SettingsRow(
-                    icon = SfIcons.SmartButton,
+                    icon = AppIcons.SmartButton,
                     title = hapticFeedbackTitle,
                     subtitle = stringResource(R.string.haptic_feedback_subtitle),
                     trailing = {
@@ -1022,7 +976,7 @@ fun SettingsScreen(
             val sleepTimerFadeOutTitle = stringResource(R.string.sleep_timer_fade_out)
             row(sleepTimerFadeOutTitle, "sleep", "timer", "fade") {
                 SettingsRow(
-                    icon = SfIcons.SleepTimer,
+                    icon = AppIcons.SleepTimer,
                     title = sleepTimerFadeOutTitle,
                     subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
                     trailing = {
@@ -1037,7 +991,7 @@ fun SettingsScreen(
             val autoPlayOnBluetoothConnectionTitle = stringResource(R.string.auto_play_on_bluetooth_connection)
             row(autoPlayOnBluetoothConnectionTitle, "bluetooth", "auto", "play") {
                 SettingsRow(
-                    icon = SomiMusicIcons.BluetoothBroadcast,
+                    icon = AppIcons.BluetoothConnected,
                     title = autoPlayOnBluetoothConnectionTitle,
                     subtitle = stringResource(R.string.auto_play_on_bluetooth_connection_subtitle),
                     trailing = {
@@ -1053,7 +1007,7 @@ fun SettingsScreen(
             row(spatialAudioTitle, "surround", "3d") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.SurroundSound,
+                        icon = AppIcons.Speaker,
                         title = spatialAudioTitle,
                         // Widening a JOC stream would fight the object-based mix
                         // Dolby has already spatialized, so the service holds this
@@ -1086,7 +1040,7 @@ fun SettingsScreen(
             row(equalizerTitle, "eq", "bass", "treble") {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
-                        icon = SfIcons.Tune,
+                        icon = AppIcons.Tune,
                         title = equalizerTitle,
                         subtitle = stringResource(R.string.equalizer_subtitle),
                         onClick = onEqualizer,
@@ -1099,7 +1053,7 @@ fun SettingsScreen(
             val customizeHomeTitle = stringResource(R.string.customize_home)
             row(customizeHomeTitle, "home", "feed", "sections", "reorder", "layout") {
                 SettingsRow(
-                    icon = SfIcons.Apps,
+                    icon = AppIcons.Apps,
                     title = customizeHomeTitle,
                     subtitle = stringResource(R.string.customize_home_subtitle),
                     onClick = onCustomizeHome,
@@ -1108,7 +1062,7 @@ fun SettingsScreen(
             val speedDialTitle = stringResource(R.string.speed_dial)
             row(speedDialTitle, "speed dial", "listen again", "most played", "grid", "home", "feed") {
                 SettingsRow(
-                    icon = SfIcons.Apps,
+                    icon = AppIcons.Apps,
                     title = speedDialTitle,
                     subtitle = stringResource(R.string.speed_dial_subtitle),
                     trailing = {
@@ -1123,7 +1077,7 @@ fun SettingsScreen(
             val replaceVideosTitle = stringResource(R.string.prefer_music_only)
             row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track") {
                 SettingsRow(
-                    icon = SfIcons.Video,
+                    icon = AppIcons.Video,
                     title = replaceVideosTitle,
                     subtitle = stringResource(R.string.prefer_music_only_subtitle),
                     trailing = {
@@ -1138,7 +1092,7 @@ fun SettingsScreen(
             val hideRecentsTitle = stringResource(R.string.hide_recents)
             row(hideRecentsTitle, "recents", "recent", "history", "feed", "home") {
                 SettingsRow(
-                    icon = SfIcons.VisibilityOff,
+                    icon = AppIcons.VisibilityOff,
                     title = hideRecentsTitle,
                     trailing = {
                         IosSwitch(
@@ -1152,7 +1106,7 @@ fun SettingsScreen(
             val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
             row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
                 SettingsRow(
-                    icon = SfIcons.VisibilityOff,
+                    icon = AppIcons.VisibilityOff,
                     title = hideHomeVideosTitle,
                     subtitle = stringResource(R.string.hide_home_videos_subtitle),
                     trailing = {
@@ -1167,7 +1121,7 @@ fun SettingsScreen(
             val hideTopPicksTitle = stringResource(R.string.hide_top_picks)
             row(hideTopPicksTitle, "top picks", "recommendations", "feed", "home") {
                 SettingsRow(
-                    icon = SfIcons.AutoAwesome,
+                    icon = AppIcons.AutoAwesome,
                     title = hideTopPicksTitle,
                     trailing = {
                         IosSwitch(
@@ -1181,7 +1135,7 @@ fun SettingsScreen(
             val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
             row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
                 SettingsRow(
-                    icon = SfIcons.Star,
+                    icon = AppIcons.Star,
                     title = hideHomeMoodsTitle,
                     trailing = {
                         IosSwitch(
@@ -1195,7 +1149,7 @@ fun SettingsScreen(
             val hideHomeChipsTitle = stringResource(R.string.hide_home_chips)
             row(hideHomeChipsTitle, "chips", "categories", "tabs", "podcasts", "relax", "feed", "home") {
                 SettingsRow(
-                    icon = SfIcons.VisibilityOff,
+                    icon = AppIcons.VisibilityOff,
                     title = hideHomeChipsTitle,
                     trailing = {
                         IosSwitch(
@@ -1209,7 +1163,7 @@ fun SettingsScreen(
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
             row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
                 SettingsRow(
-                    icon = SfIcons.Apps,
+                    icon = AppIcons.Apps,
                     title = squareVideoThumbnailsTitle,
                     subtitle = stringResource(R.string.square_video_thumbnails_subtitle),
                     trailing = {
@@ -1226,7 +1180,7 @@ fun SettingsScreen(
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
             val themeTitle = stringResource(R.string.theme)
             row(themeTitle, "dark mode", "light mode") {
-                SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
+                SettingsRow(icon = AppIcons.SleepTimer, title = themeTitle)
                 SegmentedControl(
                     options = ThemeMode.entries.map { it.localizedLabel() },
                     selectedIndex = ThemeMode.entries.indexOf(theme),
@@ -1237,7 +1191,7 @@ fun SettingsScreen(
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {
                 SettingsRow(
-                    icon = SfIcons.Font,
+                    icon = AppIcons.Font,
                     title = fontTitle,
                     subtitle = appFont.description(),
                     value = appFont.localizedLabel(),
@@ -1247,7 +1201,7 @@ fun SettingsScreen(
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)
             row(reduceAnimationTitle, "motion") {
                 SettingsRow(
-                    icon = SfIcons.MotionPhotosOff,
+                    icon = AppIcons.MotionPhotosOff,
                     title = reduceAnimationTitle,
                     subtitle = stringResource(R.string.reduce_animation_subtitle),
                     trailing = {
@@ -1262,7 +1216,7 @@ fun SettingsScreen(
             val reduceDynamicBlurTitle = stringResource(R.string.reduce_dynamic_blur)
             row(reduceDynamicBlurTitle, "blur", "performance") {
                 SettingsRow(
-                    icon = SfIcons.BlurOff,
+                    icon = AppIcons.BlurOff,
                     title = reduceDynamicBlurTitle,
                     subtitle = stringResource(R.string.reduce_dynamic_blur_subtitle),
                     trailing = {
@@ -1277,7 +1231,7 @@ fun SettingsScreen(
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
             row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
                 SettingsRow(
-                    icon = SfIcons.Gradient,
+                    icon = AppIcons.Gradient,
                     title = disableBlendEffectsTitle,
                     subtitle = stringResource(R.string.disable_blend_effects_subtitle),
                     trailing = {
@@ -1292,7 +1246,7 @@ fun SettingsScreen(
             val liquidGlassTitle = stringResource(R.string.liquid_glass)
             row(liquidGlassTitle, "glass", "blur") {
                 SettingsRow(
-                    icon = SfIcons.AutoAwesome,
+                    icon = AppIcons.AutoAwesome,
                     title = liquidGlassTitle,
                     subtitle = stringResource(
                         if (liquidGlassSupported) {
@@ -1342,7 +1296,7 @@ fun SettingsScreen(
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
                 row(fullScreenCoverArtTitle, "artwork", "player") {
                     SettingsRow(
-                        icon = SfIcons.Fullscreen,
+                        icon = AppIcons.Fullscreen,
                         title = fullScreenCoverArtTitle,
                         subtitle = stringResource(R.string.full_screen_cover_art_subtitle),
                         trailing = {
@@ -1374,7 +1328,7 @@ fun SettingsScreen(
             val fullScreenDetailCoverTitle = stringResource(R.string.full_screen_detail_cover)
             row(fullScreenDetailCoverTitle, "artwork", "album", "playlist", "cover") {
                 SettingsRow(
-                    icon = SfIcons.Fullscreen,
+                    icon = AppIcons.Fullscreen,
                     title = fullScreenDetailCoverTitle,
                     subtitle = stringResource(R.string.full_screen_detail_cover_subtitle),
                     trailing = {
@@ -1389,7 +1343,7 @@ fun SettingsScreen(
             val showTotalDurationTitle = stringResource(R.string.show_total_duration)
             row(showTotalDurationTitle, "seek bar", "remaining time", "duration", "song length") {
                 SettingsRow(
-                    icon = SfIcons.Clock,
+                    icon = AppIcons.Clock,
                     title = showTotalDurationTitle,
                     subtitle = stringResource(R.string.show_total_duration_subtitle),
                     trailing = {
@@ -1404,7 +1358,7 @@ fun SettingsScreen(
             val playerThemeTitle = stringResource(R.string.player_theme)
             row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur") {
                 SettingsRow(
-                    icon = SfIcons.Gradient,
+                    icon = AppIcons.Gradient,
                     title = playerThemeTitle,
                     subtitle = playerTheme.description(),
                 )
@@ -1421,7 +1375,7 @@ fun SettingsScreen(
             // the switch that brings the Spotify row back rather than nothing.
             row(animatedCoverArtTitle, "canvas", "video", "spotify") {
                 SettingsRow(
-                    icon = SfIcons.Animation,
+                    icon = AppIcons.Animation,
                     title = animatedCoverArtTitle,
                     subtitle = stringResource(R.string.animated_cover_art_subtitle),
                     trailing = {
@@ -1436,7 +1390,7 @@ fun SettingsScreen(
             val disableArtistVideoTitle = stringResource(R.string.disable_artist_video)
             row(disableArtistVideoTitle, "artist", "video", "motion") {
                 SettingsRow(
-                    icon = SfIcons.Video,
+                    icon = AppIcons.Video,
                     title = disableArtistVideoTitle,
                     subtitle = stringResource(R.string.disable_artist_video_subtitle),
                     trailing = {
@@ -1488,7 +1442,7 @@ fun SettingsScreen(
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
             row(artistSignaturesTitle, "signature", "artist", "logo") {
                 SettingsRow(
-                    icon = SfIcons.Draw,
+                    icon = AppIcons.Draw,
                     title = artistSignaturesTitle,
                     subtitle = stringResource(R.string.artist_signatures_subtitle),
                     trailing = {
@@ -1537,7 +1491,7 @@ fun SettingsScreen(
             val hideLyricsTitle = stringResource(R.string.hide_lyrics_preview)
             row(hideLyricsTitle, "lyrics", "hide", "preview", "synced", "translation", "lrclib") {
                 SettingsRow(
-                    icon = SfIcons.VisibilityOff,
+                    icon = AppIcons.VisibilityOff,
                     title = hideLyricsTitle,
                     subtitle = stringResource(R.string.hide_lyrics_preview_subtitle),
                     trailing = {
@@ -1556,7 +1510,7 @@ fun SettingsScreen(
                 val lyricsBlurTitle = stringResource(R.string.blur_unfocused_lyrics)
                 row(lyricsBlurTitle, "lyrics", "blur") {
                     SettingsRow(
-                        icon = SfIcons.BlurOn,
+                        icon = AppIcons.BlurOn,
                         title = lyricsBlurTitle,
                         subtitle = stringResource(R.string.blur_unfocused_lyrics_subtitle),
                         trailing = {
@@ -1571,7 +1525,7 @@ fun SettingsScreen(
                 val lyricsSourcesTitle = stringResource(R.string.lyrics_sources)
                 row(lyricsSourcesTitle, "lyrics", "lrclib") {
                     SettingsRow(
-                        icon = SfIcons.Language,
+                        icon = AppIcons.Language,
                         title = lyricsSourcesTitle,
                         subtitle = lyricsSources
                             .sortedBy { it.ordinal }
@@ -1584,7 +1538,7 @@ fun SettingsScreen(
                 val translationLanguageTitle = stringResource(R.string.translation_language)
                 row(translationLanguageTitle, "lyrics", "translate") {
                     SettingsRow(
-                        icon = SfIcons.Translate,
+                        icon = AppIcons.Translate,
                         title = translationLanguageTitle,
                         subtitle = if (translationLanguage.isBlank()) {
                             stringResource(R.string.translation_language_subtitle)
@@ -1605,7 +1559,7 @@ fun SettingsScreen(
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
             row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
                 SettingsRow(
-                    icon = SfIcons.Performance,
+                    icon = AppIcons.Performance,
                     title = highPerformanceModeTitle,
                     subtitle = if (highPerformanceMode) {
                         stringResource(R.string.high_performance_active, selectedPerformanceRefreshRate)
@@ -1637,7 +1591,7 @@ fun SettingsScreen(
                 val refreshRateTitle = stringResource(R.string.refresh_rate)
                 row(refreshRateTitle, "hz", "frame rate") {
                     SettingsRow(
-                        icon = SfIcons.FrameRate,
+                        icon = AppIcons.FrameRate,
                         title = refreshRateTitle,
                     )
                     SegmentedControl(
@@ -1660,7 +1614,7 @@ fun SettingsScreen(
             val localMusicFolderTitle = stringResource(R.string.local_music_folder)
             row(localMusicFolderTitle, "folder", "offline", "files") {
                 SettingsRow(
-                    icon = SfIcons.Folder,
+                    icon = AppIcons.Folder,
                     title = localMusicFolderTitle,
                     subtitle = LocalMediaRepository.selectedFolderLabel(localMusicFolderUri)
                         ?: stringResource(R.string.all_audio_folders),
@@ -1671,7 +1625,7 @@ fun SettingsScreen(
                 val useAllAudioFoldersTitle = stringResource(R.string.use_all_audio_folders)
                 row(useAllAudioFoldersTitle, "folder") {
                     SettingsRow(
-                        icon = SfIcons.LibraryMusic,
+                        icon = AppIcons.LibraryMusic,
                         title = useAllAudioFoldersTitle,
                         subtitle = stringResource(R.string.use_all_audio_folders_subtitle),
                         onClick = { AppSettings.setLocalMusicFolderUri("") },
@@ -1681,7 +1635,7 @@ fun SettingsScreen(
             val filterNonMusicAudioTitle = stringResource(R.string.filter_non_music_audio)
             row(filterNonMusicAudioTitle, "podcast", "recording") {
                 SettingsRow(
-                    icon = SfIcons.FilterAlt,
+                    icon = AppIcons.FilterAlt,
                     title = filterNonMusicAudioTitle,
                     subtitle = stringResource(R.string.filter_non_music_audio_subtitle),
                     trailing = {
@@ -1705,7 +1659,7 @@ fun SettingsScreen(
             val showCacheFolderTitle = stringResource(R.string.show_cache_folder)
             row(showCacheFolderTitle, "cache", "cached songs", "library", "folder") {
                 SettingsRow(
-                    icon = SfIcons.Cached,
+                    icon = AppIcons.Cached,
                     title = showCacheFolderTitle,
                     subtitle = stringResource(R.string.show_cache_folder_subtitle),
                     trailing = {
@@ -1720,7 +1674,7 @@ fun SettingsScreen(
             val songCacheLimitTitle = stringResource(R.string.song_cache_limit)
             row(songCacheLimitTitle, "cache", "space", "unlimited") {
                 SliderRow(
-                    icon = SfIcons.Storage,
+                    icon = AppIcons.Storage,
                     title = songCacheLimitTitle,
                     subtitle = when {
                         cacheUnlimited -> stringResource(R.string.song_cache_unlimited_subtitle)
@@ -1741,7 +1695,7 @@ fun SettingsScreen(
             val clearSongCacheTitle = stringResource(R.string.clear_song_cache)
             row(clearSongCacheTitle, "cache", "free space") {
                 SettingsRow(
-                    icon = SfIcons.DeleteSweep,
+                    icon = AppIcons.DeleteSweep,
                     title = clearSongCacheTitle,
                     subtitle = stringResource(R.string.clear_song_cache_subtitle),
                     onClick = { confirmClearSongCache = true },
@@ -1750,7 +1704,7 @@ fun SettingsScreen(
             val clearImageCacheTitle = stringResource(R.string.clear_image_cache)
             row(clearImageCacheTitle, "cache", "artwork", "free space") {
                 SettingsRow(
-                    icon = SfIcons.DeleteSweep,
+                    icon = AppIcons.DeleteSweep,
                     title = clearImageCacheTitle,
                     subtitle = stringResource(R.string.clear_image_cache_subtitle),
                     onClick = {
@@ -1778,7 +1732,7 @@ fun SettingsScreen(
             val proxyTitle = stringResource(R.string.proxy)
             row(proxyTitle, "proxy", "http", "https", "socks5", "network", "connection") {
                 SettingsRow(
-                    icon = SfIcons.Dns,
+                    icon = AppIcons.Dns,
                     title = proxyTitle,
                     subtitle = when {
                         !proxyEnabled -> stringResource(R.string.proxy_off)
@@ -1798,7 +1752,7 @@ fun SettingsScreen(
             val replayTitle = stringResource(R.string.replay)
             row(replayTitle, "stats", "history", "wrapped") {
                 SettingsRow(
-                    icon = SfIcons.BarChart,
+                    icon = AppIcons.BarChart,
                     title = replayTitle,
                     subtitle = stringResource(R.string.replay_subtitle),
                     onClick = onOpenReplay,
@@ -1807,7 +1761,7 @@ fun SettingsScreen(
             val workOutGenresTitle = stringResource(R.string.work_out_genres)
             row(workOutGenresTitle, "genre", "replay") {
                 SettingsRow(
-                    icon = SfIcons.LocalOffer,
+                    icon = AppIcons.LocalOffer,
                     title = workOutGenresTitle,
                     subtitle = if (replayGenres) {
                         stringResource(R.string.replay_genres_enabled_subtitle)
@@ -1826,7 +1780,7 @@ fun SettingsScreen(
             val exportDataTitle = stringResource(R.string.export_data)
             row(exportDataTitle, "backup") {
                 SettingsRow(
-                    icon = SfIcons.FileUpload,
+                    icon = AppIcons.FileUpload,
                     title = exportDataTitle,
                     subtitle = exportStatus ?: stringResource(R.string.export_data_subtitle),
                     onClick = { exportPicker.launch(Backup.suggestedName()) },
@@ -1835,7 +1789,7 @@ fun SettingsScreen(
             val importDataTitle = stringResource(R.string.import_data)
             row(importDataTitle, "backup", "restore") {
                 SettingsRow(
-                    icon = SfIcons.FileDownload,
+                    icon = AppIcons.FileDownload,
                     title = importDataTitle,
                     subtitle = importStatus ?: stringResource(R.string.import_data_subtitle),
                     onClick = { confirmImport = true },
@@ -1855,7 +1809,7 @@ fun SettingsScreen(
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
             row(playNextOnSwipeTitle, "swipe", "queue") {
                 SettingsRow(
-                    icon = SfIcons.PlaylistPlay,
+                    icon = AppIcons.PlaylistPlay,
                     title = playNextOnSwipeTitle,
                     subtitle = if (swipeToPlayNext) {
                         stringResource(R.string.swipe_plays_next)
@@ -1874,7 +1828,7 @@ fun SettingsScreen(
             val dontRepeatSongsTitle = stringResource(R.string.dont_repeat_songs)
             row(dontRepeatSongsTitle, "radio", "suggestions") {
                 SettingsRow(
-                    icon = SfIcons.History,
+                    icon = AppIcons.History,
                     title = dontRepeatSongsTitle,
                     subtitle = stringResource(R.string.dont_repeat_songs_subtitle),
                     trailing = {
@@ -1889,7 +1843,7 @@ fun SettingsScreen(
             val stopMusicOnCloseTitle = stringResource(R.string.stop_music_on_close)
             row(stopMusicOnCloseTitle, "notification", "background") {
                 SettingsRow(
-                    icon = SfIcons.MusicOff,
+                    icon = AppIcons.MusicOff,
                     title = stopMusicOnCloseTitle,
                     subtitle = stringResource(R.string.stop_music_on_close_subtitle),
                     trailing = {
@@ -1904,7 +1858,7 @@ fun SettingsScreen(
             val hideVolumeBarTitle = stringResource(R.string.hide_volume_bar)
             row(hideVolumeBarTitle, "volume", "player") {
                 SettingsRow(
-                    icon = SfIcons.VolumeOff,
+                    icon = AppIcons.VolumeOff,
                     title = hideVolumeBarTitle,
                     subtitle = stringResource(R.string.hide_volume_bar_subtitle),
                     trailing = {
@@ -1919,7 +1873,7 @@ fun SettingsScreen(
             val hidePlayerHandleTitle = stringResource(R.string.hide_player_handle)
             row(hidePlayerHandleTitle, "handle", "dash", "pill", "grabber", "player") {
                 SettingsRow(
-                    icon = SfIcons.DragHandle,
+                    icon = AppIcons.DragHandle,
                     title = hidePlayerHandleTitle,
                     subtitle = stringResource(R.string.hide_player_handle_subtitle),
                     trailing = {
@@ -1934,7 +1888,7 @@ fun SettingsScreen(
             val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)
             row(listenTogetherButtonTitle, "party", "jam", "output", "headphones", "player") {
                 SettingsRow(
-                    icon = SfIcons.Groups,
+                    icon = AppIcons.Groups,
                     title = listenTogetherButtonTitle,
                     subtitle = stringResource(R.string.show_listen_together_button_subtitle),
                     trailing = {
@@ -1949,7 +1903,7 @@ fun SettingsScreen(
             val keepScreenOnTitle = stringResource(R.string.keep_screen_on)
             row(keepScreenOnTitle, "screen", "awake", "display", "timeout", "player") {
                 SettingsRow(
-                    icon = SfIcons.Brightness,
+                    icon = AppIcons.Sun,
                     title = keepScreenOnTitle,
                     subtitle = stringResource(R.string.keep_screen_on_subtitle),
                     trailing = {
@@ -1964,7 +1918,7 @@ fun SettingsScreen(
             val hideStatusBarTitle = stringResource(R.string.hide_status_bar_in_player)
             row(hideStatusBarTitle, "status bar", "immersive", "fullscreen", "player") {
                 SettingsRow(
-                    icon = SfIcons.WebAssetOff,
+                    icon = AppIcons.WebAssetOff,
                     title = hideStatusBarTitle,
                     subtitle = stringResource(R.string.hide_status_bar_in_player_subtitle),
                     trailing = {
@@ -1979,7 +1933,7 @@ fun SettingsScreen(
             val showQueueHistoryTitle = stringResource(R.string.show_queue_history)
             row(showQueueHistoryTitle, "player", "queue", "history", "previously played") {
                 SettingsRow(
-                    icon = SfIcons.History,
+                    icon = AppIcons.History,
                     title = showQueueHistoryTitle,
                     subtitle = stringResource(R.string.show_queue_history_subtitle),
                     trailing = {
@@ -1994,7 +1948,7 @@ fun SettingsScreen(
             val hideSongStatusTitle = stringResource(R.string.hide_song_status)
             row(hideSongStatusTitle, "player", "playing from", "played by") {
                 SettingsRow(
-                    icon = SfIcons.VisibilityOff,
+                    icon = AppIcons.VisibilityOff,
                     title = hideSongStatusTitle,
                     subtitle = stringResource(R.string.hide_song_status_subtitle),
                     trailing = {
@@ -2009,7 +1963,7 @@ fun SettingsScreen(
             val smartAlignmentTitle = stringResource(R.string.smart_version_alignment)
             row(smartAlignmentTitle, "alignment", "sync", "waveform", "video", "audio", "skit", "intro") {
                 SettingsRow(
-                    icon = SfIcons.GraphicEq,
+                    icon = AppIcons.GraphicEq,
                     title = smartAlignmentTitle,
                     subtitle = stringResource(R.string.smart_version_alignment_subtitle),
                     trailing = {
@@ -2024,7 +1978,7 @@ fun SettingsScreen(
             val bestPartTitle = stringResource(R.string.show_best_part)
             row(bestPartTitle, "best part", "chorus", "skip", "replayed", "highlight") {
                 SettingsRow(
-                    icon = SfIcons.MusicNote,
+                    icon = AppIcons.MusicNote,
                     title = bestPartTitle,
                     subtitle = stringResource(R.string.show_best_part_subtitle),
                     trailing = {
@@ -2039,7 +1993,7 @@ fun SettingsScreen(
             val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
             row(showNerdStatsTitle, "debug", "bitrate", "codec") {
                 SettingsRow(
-                    icon = SfIcons.BarChart,
+                    icon = AppIcons.BarChart,
                     title = showNerdStatsTitle,
                     subtitle = stringResource(R.string.show_nerd_stats_subtitle),
                     trailing = {
@@ -2054,7 +2008,7 @@ fun SettingsScreen(
             val appIconTitle = stringResource(R.string.app_icon)
             row(appIconTitle, "icon", "launcher", "logo") {
                 var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
-                SettingsRow(icon = SfIcons.Apps, title = appIconTitle)
+                SettingsRow(icon = AppIcons.Apps, title = appIconTitle)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2075,29 +2029,15 @@ fun SettingsScreen(
                                 .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            // A glass foreground holds the finished icon in its own shape on the
-                            // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
-                            // Only the default goes through an adaptive mask.
-                            val preview = option.previewRes
-                            if (preview == null) {
-                                AndroidView(
-                                    factory = { ctx ->
-                                        android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
-                                    },
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .clip(RoundedCornerShape(22.dp)),
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(preview),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .scale(1.5f),
-                                )
-                            }
+                            // An adaptive icon, which only Android's own view can draw.
+                            AndroidView(
+                                factory = { ctx ->
+                                    android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
+                                },
+                                modifier = Modifier
+                                    .size(68.dp)
+                                    .clip(RoundedCornerShape(22.dp)),
+                            )
                             Text(
                                 text = stringResource(option.labelRes),
                                 textAlign = TextAlign.Center,
@@ -2119,7 +2059,7 @@ fun SettingsScreen(
             row(appLanguageTitle, "locale", "translate") {
                 val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
                 SettingsRow(
-                    icon = SfIcons.Language,
+                    icon = AppIcons.Language,
                     title = appLanguageTitle,
                     subtitle = stringResource(languageDisplayNameRes(selectedLanguage)),
                     onClick = onAppLanguage,
@@ -2390,7 +2330,7 @@ private fun PlayerTheme.description(): String = stringResource(
 private fun AppFont.localizedLabel(): String = stringResource(
     when (this) {
         AppFont.DEFAULT -> R.string.font_default
-        AppFont.LEGACY -> R.string.font_legacy
+        AppFont.SYSTEM -> R.string.font_system
     },
 )
 
@@ -2399,7 +2339,7 @@ private fun AppFont.localizedLabel(): String = stringResource(
 private fun AppFont.description(): String = stringResource(
     when (this) {
         AppFont.DEFAULT -> R.string.font_default_subtitle
-        AppFont.LEGACY -> R.string.font_legacy_subtitle
+        AppFont.SYSTEM -> R.string.font_system_subtitle
     },
 )
 
@@ -2494,7 +2434,7 @@ internal fun AccountCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    SfIcons.Person,
+                    AppIcons.Person,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -3041,7 +2981,7 @@ internal fun Badge(text: String) {
 @Composable
 internal fun Chevron() {
     Icon(
-        SfIcons.ChevronRight,
+        AppIcons.ChevronRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         modifier = Modifier.size(20.dp),
@@ -3178,17 +3118,17 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
     val icon: ImageVector
         get() = when (this) {
-            DOWNLOADS -> SfIcons.Download
-            PLAYBACK -> SfIcons.PlayCircle
-            CONTENT_PREFERENCES -> SfIcons.Video
-            APPEARANCE -> SfIcons.Appearance
-            PERFORMANCE -> SfIcons.Performance
-            LOCAL_MUSIC -> SfIcons.LibraryMusic
-            STORAGE -> SfIcons.Storage
-            NETWORK -> SfIcons.Dns
-            YOUR_DATA -> SfIcons.YourData
-            MISCELLANEOUS -> SfIcons.Miscellaneous
-            LANGUAGE -> SfIcons.Language
+            DOWNLOADS -> AppIcons.Download
+            PLAYBACK -> AppIcons.PlayCircle
+            CONTENT_PREFERENCES -> AppIcons.Video
+            APPEARANCE -> AppIcons.Appearance
+            PERFORMANCE -> AppIcons.Performance
+            LOCAL_MUSIC -> AppIcons.LibraryMusic
+            STORAGE -> AppIcons.Storage
+            NETWORK -> AppIcons.Dns
+            YOUR_DATA -> AppIcons.Archive
+            MISCELLANEOUS -> AppIcons.Miscellaneous
+            LANGUAGE -> AppIcons.Language
         }
 }
 
@@ -3326,7 +3266,7 @@ fun SettingsChoicePage(
                     selected = selected,
                     label = { it.localizedLabel() },
                     detail = { it.description() },
-                    footer = stringResource(R.string.font_footer),
+                    footer = null,
                 ) { font ->
                     AppSettings.setAppFont(font)
                     onChosen()
@@ -3398,7 +3338,7 @@ internal fun <T> ChoiceGroup(
                 if (option == selected) {
                     Spacer(Modifier.width(12.dp))
                     Icon(
-                        SfIcons.Check,
+                        AppIcons.Check,
                         contentDescription = stringResource(R.string.selected),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),

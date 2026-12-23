@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android Auto: a party being created (Material Rounded hourglass); the head unit tints it. -->
+<!-- From Phosphor Icons, made by tools/icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7,2c-0.55,0 -1,0.45 -1,1v3.17c0,0.53 0.21,1.04 0.59,1.42L10,11l-3.42,3.42C6.21,14.8 6,15.31 6,15.84V19c0,0.55 0.45,1 1,1h10c0.55,0 1,-0.45 1,-1v-3.16c0,-0.53 -0.21,-1.04 -0.58,-1.41L14,11l3.41,-3.4C17.79,7.22 18,6.71 18,6.18V3c0,-0.55 -0.45,-1 -1,-1H7zM16,15.5V18H8v-2.5l4,-4 4,4zM12,10.5l-4,-4V4h8v2.5l-4,4z" />
+    <group
+        android:scaleX="0.09375"
+        android:scaleY="0.09375"
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M204,75.64V40a20,20,0,0,0-20-20H72A20,20,0,0,0,52,40V76a20.1,20.1,0,0,0,8,16l48,36L60,164a20.1,20.1,0,0,0-8,16v36a20,20,0,0,0,20,20H184a20,20,0,0,0,20-20V180.36a20.13,20.13,0,0,0-7.94-16L147.9,128l48.16-36.4A20.13,20.13,0,0,0,204,75.64ZM180,44V72H76V44Zm-52,69L105.33,96h45.1Zm52,99H76V182l40-30v16a12,12,0,0,0,24,0V152.11l40,30.24Z" />
+    </group>
 </vector>

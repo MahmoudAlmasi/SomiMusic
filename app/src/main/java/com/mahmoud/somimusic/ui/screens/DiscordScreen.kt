@@ -1,6 +1,6 @@
 package com.mahmoud.somimusic.ui.screens
 
-import com.mahmoud.somimusic.ui.icons.SfIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -21,12 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.RadioButtonChecked
-import androidx.compose.material.icons.rounded.SmartButton
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.mahmoud.somimusic.ui.components.IosSwitch
@@ -229,7 +223,7 @@ fun DiscordScreen(
                 footer = stringResource(R.string.discord_sign_in_footer),
             ) {
                 SettingsRow(
-                    icon = SfIcons.Key,
+                    icon = AppIcons.Key,
                     title = stringResource(R.string.enter_token_instead),
                     subtitle = stringResource(R.string.enter_token_instead_subtitle),
                     onClick = { onOpenDialog(DiscordDialog.TOKEN) },
@@ -264,7 +258,7 @@ fun DiscordScreen(
             )
             RowDivider()
             SettingsRow(
-                icon = SfIcons.Label,
+                icon = AppIcons.Label,
                 title = stringResource(R.string.lead_with_song),
                 subtitle = stringResource(R.string.lead_with_song_subtitle),
                 enabled = connected && rpcEnabled,
@@ -279,7 +273,7 @@ fun DiscordScreen(
             )
             RowDivider()
             SettingsRow(
-                icon = SfIcons.GraphicEq,
+                icon = AppIcons.GraphicEq,
                 title = stringResource(R.string.discord_show_audio_quality),
                 subtitle = stringResource(R.string.discord_show_audio_quality_subtitle),
                 enabled = connected && rpcEnabled,
@@ -294,7 +288,7 @@ fun DiscordScreen(
             )
             RowDivider()
             SettingsRow(
-                icon = SfIcons.Tune,
+                icon = AppIcons.Tune,
                 title = stringResource(R.string.customize_card),
                 subtitle = stringResource(R.string.customize_card_subtitle),
                 enabled = connected && rpcEnabled,
@@ -313,21 +307,21 @@ fun DiscordScreen(
             Column(Modifier.fillMaxWidth()) {
                 SettingsGroup(header = stringResource(R.string.presence)) {
                     SettingsRow(
-                        icon = SfIcons.RadioButtonChecked,
+                        icon = AppIcons.RadioButtonChecked,
                         title = stringResource(R.string.status),
                         value = statusOf(status).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.STATUS) },
                     )
                     RowDivider()
                     SettingsRow(
-                        icon = SfIcons.Tune,
+                        icon = AppIcons.Tune,
                         title = stringResource(R.string.activity),
                         value = kindOf(activityType).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.ACTIVITY_TYPE) },
                     )
                     RowDivider()
                     SettingsRow(
-                        icon = SfIcons.Label,
+                        icon = AppIcons.Label,
                         title = stringResource(R.string.name),
                         subtitle = activityName.ifEmpty { appName() },
                         onClick = { onOpenDialog(DiscordDialog.ACTIVITY_NAME) },
@@ -340,7 +334,7 @@ fun DiscordScreen(
                         footer = stringResource(R.string.discord_buttons_footer),
                     ) {
                         SettingsRow(
-                            icon = SfIcons.SmartButton,
+                            icon = AppIcons.SmartButton,
                             title = stringResource(R.string.first_button),
                             subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
                             trailing = {
@@ -353,7 +347,7 @@ fun DiscordScreen(
                         )
                         RowDivider()
                         SettingsRow(
-                            icon = SfIcons.SmartButton,
+                            icon = AppIcons.SmartButton,
                             title = stringResource(R.string.second_button),
                             subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
                             trailing = {

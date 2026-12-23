@@ -32,7 +32,7 @@ import com.mahmoud.somimusic.ui.components.FrostedTopBar
 import com.mahmoud.somimusic.ui.components.MiniPlayer
 import com.mahmoud.somimusic.ui.components.TopFadeBlur
 import com.mahmoud.somimusic.ui.components.TopBarBlur
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.theme.SomiMusicTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -109,11 +109,11 @@ private val PreviewSong = Song(
 )
 
 private val PreviewTabs = listOf(
-    BottomTab("Play", SomiMusicIcons.Play),
-    BottomTab("Explore", SomiMusicIcons.TabExplore),
-    BottomTab("Radio", SomiMusicIcons.TabRadio),
-    BottomTab("Library", SomiMusicIcons.TabLibrary),
-    BottomTab("Search", SomiMusicIcons.TabSearch),
+    BottomTab("Play", AppIcons.Play, AppIcons.Play),
+    BottomTab("Explore", AppIcons.Explore, AppIcons.ExploreFill),
+    BottomTab("Radio", AppIcons.Receiver, AppIcons.ReceiverFill),
+    BottomTab("Library", AppIcons.Library, AppIcons.LibraryFill),
+    BottomTab("Search", AppIcons.Search, AppIcons.Search),
 )
 
 /**

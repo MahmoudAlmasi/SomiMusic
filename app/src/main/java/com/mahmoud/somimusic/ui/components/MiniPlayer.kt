@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +57,7 @@ import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
 import com.mahmoud.somimusic.playback.MusicOnlyPlayback
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.PlayerDock
 import com.mahmoud.somimusic.ui.player.PlayerSkipGlyph
 import com.mahmoud.somimusic.ui.player.PlayerSkipMotion
@@ -493,10 +491,10 @@ fun MiniPlayer(
                 ) {
                     PlayerPlayPauseGlyph(
                         motion = playPauseMotion,
-                        play = Icons.Rounded.PlayArrow,
-                        pause = Icons.Rounded.Pause,
-                        playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
-                        pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
+                        play = AppIcons.Play,
+                        pause = AppIcons.Pause,
+                        playPainter = rememberVectorPainter(AppIcons.Play),
+                        pausePainter = rememberVectorPainter(AppIcons.Pause),
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(GLYPH_SIZE),

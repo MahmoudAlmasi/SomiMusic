@@ -93,7 +93,7 @@ import com.mahmoud.somimusic.sharedui.resources.ic_player_next
 import com.mahmoud.somimusic.sharedui.resources.ic_player_pause
 import com.mahmoud.somimusic.sharedui.resources.ic_player_play
 import com.mahmoud.somimusic.sharedui.resources.ic_player_previous
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.data.settings.TvPlayerStyle
 import com.mahmoud.somimusic.ui.player.ArtworkMeshBackdrop
 import com.mahmoud.somimusic.ui.player.CanvasArtworkPlayer
@@ -368,19 +368,19 @@ internal fun TvTransport(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 TvTransportButton(
-                    icon = if (isLiked) SomiMusicIcons.StarFilled else SomiMusicIcons.Star,
+                    icon = if (isLiked) AppIcons.HeartFill else AppIcons.Heart,
                     contentDescription = if (isLiked) "Unfavorite" else "Favorite",
                     onClick = onToggleLike,
                 )
                 TvTransportButton(
-                    icon = SomiMusicIcons.LyricsQuote,
+                    icon = AppIcons.Lyrics,
                     contentDescription = "Lyrics",
                     active = lyricsOn,
                     enabled = lyricsAvailable,
                     onClick = onToggleLyrics,
                 )
                 TvTransportButton(
-                    icon = SomiMusicIcons.Queue,
+                    icon = AppIcons.Queue,
                     contentDescription = "Up Next",
                     active = upNextOpen,
                     onClick = onToggleUpNext,
@@ -699,14 +699,14 @@ internal fun TvUpNext(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TvTransportButton(
-                    icon = SomiMusicIcons.Shuffle,
+                    icon = AppIcons.Shuffle,
                     contentDescription = "Shuffle",
                     active = shuffle,
                     size = 32.dp,
                     onClick = onToggleShuffle,
                 )
                 TvTransportButton(
-                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) null else SomiMusicIcons.Repeat,
+                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) null else AppIcons.Repeat,
                     contentDescription = when (repeatMode) {
                         Player.REPEAT_MODE_ONE -> "Repeat One"
                         Player.REPEAT_MODE_ALL -> "Repeat All"
@@ -718,7 +718,7 @@ internal fun TvUpNext(
                     onClick = onCycleRepeat,
                 )
                 TvTransportButton(
-                    icon = SomiMusicIcons.Infinity,
+                    icon = AppIcons.Infinity,
                     contentDescription = "Autoplay",
                     active = autoplay,
                     size = 32.dp,
@@ -823,7 +823,7 @@ internal fun TvNothingPlaying(onBrowse: () -> Unit, modifier: Modifier = Modifie
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = SomiMusicIcons.MusicNote,
+            imageVector = AppIcons.MusicNote,
             contentDescription = null,
             tint = TvGlass.TextTertiary,
             modifier = Modifier.size(58.dp),

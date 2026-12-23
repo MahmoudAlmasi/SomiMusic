@@ -84,7 +84,7 @@ fun IosSwitch(
         targetValue = when {
             checked && dark -> Color(0xFF30D158)
             checked -> Color(0xFF34C759)
-            else -> Color(0xFF8E8E93).copy(alpha = if (dark) 0.36f else 0.22f)
+            else -> Color(0xFF96A1B0).copy(alpha = if (dark) 0.36f else 0.22f)
         },
         label = "iosSwitchTrack",
     )

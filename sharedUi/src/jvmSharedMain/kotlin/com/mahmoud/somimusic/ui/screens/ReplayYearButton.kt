@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.ui.haptics.HapticsSettings
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.PlayerSettings
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
 import kotlinx.coroutines.delay
@@ -167,7 +166,7 @@ fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Mo
             },
         ) {
             Icon(
-                imageVector = Icons.Rounded.PlayArrow,
+                imageVector = AppIcons.Play,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(height * 0.62f),

@@ -38,11 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.settings.AppSettings
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.player.MeshGradientBackground
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
 import com.mahmoud.somimusic.ui.replay.BACK_ZONE
@@ -233,7 +229,7 @@ fun ReplayYearStories(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF17171A))
+                    .background(Color(0xFF141920))
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
@@ -308,7 +304,7 @@ fun ReplayYearStories(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.IosShare,
+                            imageVector = AppIcons.Share,
                             contentDescription = stringResource(R.string.share_my_replay),
                             tint = Color.White,
                             modifier = Modifier.size(20.dp),
@@ -412,14 +408,14 @@ private fun YearChrome(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                imageVector = if (muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
                 contentDescription = stringResource(if (muted) R.string.replay_year_unmute else R.string.replay_year_mute),
                 tint = Color.White,
                 modifier = Modifier.size(30.dp).clip(CircleShape).clickable(onClick = onMute).padding(4.dp),
             )
             Spacer(Modifier.width(8.dp))
             Icon(
-                imageVector = Icons.Rounded.Close,
+                imageVector = AppIcons.Close,
                 contentDescription = stringResource(R.string.close_replay),
                 tint = Color.White,
                 modifier = Modifier.size(30.dp).clip(CircleShape).clickable(onClick = onClose).padding(4.dp),
@@ -495,7 +491,7 @@ private fun paletteFor(year: ReplayYear, slide: YearSlide): com.mahmoud.somimusi
 internal fun YearCardStill(year: ReplayYear, slide: YearSlide, modifier: Modifier = Modifier) {
     val palette = paletteFor(year, slide)
     val clock = remember { SlideClock({ PAGE_MS }, reduceMotion = false) }
-    Box(modifier.background(Color(0xFF17171A))) {
+    Box(modifier.background(Color(0xFF141920))) {
         YearBackdrop(slide, palette)
         androidx.compose.runtime.CompositionLocalProvider(LocalSlideClock provides clock) {
             YearSlideContent(slide, year, palette)

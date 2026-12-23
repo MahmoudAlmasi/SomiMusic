@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Android Auto Library row icon (on device): the white glyph on a SomiMusic-red
-  tile, as the Shuffle entry has, so Library's rows read as one set of actions.
--->
+<!-- From Phosphor Icons, made by tools/icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
-        android:fillColor="@color/somimusic_red"
+        android:fillColor="@color/amber_deep"
         android:pathData="M10,0h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10v-28a10,10 0,0 1,10 -10z" />
     <group
-        android:scaleX="1.25"
-        android:scaleY="1.25"
-        android:translateX="9"
-        android:translateY="9">
+        android:scaleX="0.10156"
+        android:scaleY="0.10156"
+        android:translateX="11"
+        android:translateY="11">
         <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M17,1.01L7,1c-1.1,0 -2,0.9 -2,2v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z" />
+            android:fillColor="#FF1F1003"
+            android:pathData="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z" />
     </group>
 </vector>

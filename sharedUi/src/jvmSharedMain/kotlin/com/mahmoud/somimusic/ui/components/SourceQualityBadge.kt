@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.sharedui.resources.*
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,7 +58,7 @@ fun SourceQualityBadge(
             SourceQuality.HI_RES_LOSSLESS, SourceQuality.LOSSLESS ->
                 Icon(painterResource(Res.drawable.ic_lossless), null, tint = color)
             SourceQuality.HIGH_QUALITY -> Icon(
-                rememberVectorPainter(Icons.Rounded.Headphones),
+                rememberVectorPainter(AppIcons.Headphones),
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier.size(12.dp),

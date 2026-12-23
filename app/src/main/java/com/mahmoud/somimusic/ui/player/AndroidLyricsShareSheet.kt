@@ -7,6 +7,7 @@ import androidx.compose.ui.draw.blur
 import com.mahmoud.somimusic.data.canvas.CanvasArtwork
 import com.mahmoud.somimusic.data.canvas.CanvasRepository
 import com.mahmoud.somimusic.data.canvas.CanvasSource
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.ui.screens.SegmentedControl
 import java.io.File
 import androidx.compose.foundation.Image
@@ -21,10 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -278,7 +275,7 @@ internal fun AndroidLyricsShareSheet(
             // Opens as a story; this switches between the two shapes.
             ShareAction(
                 label = stringResource(if (story) R.string.lyrics_share_story_revert else R.string.lyrics_share_story),
-                icon = if (story) Icons.Rounded.Image else ImageVector.vectorResource(R.drawable.ic_instagram),
+                icon = if (story) AppIcons.Image else ImageVector.vectorResource(R.drawable.ic_instagram),
                 accent = false,
                 enabled = image != null,
                 plainFill = PlainFill,
@@ -330,7 +327,7 @@ internal fun AndroidLyricsShareSheet(
             ) {
                 ShareAction(
                     label = stringResource(R.string.save),
-                    icon = Icons.Rounded.Download,
+                    icon = AppIcons.Download,
                     accent = false,
                     enabled = image != null && !exporting && !saving,
                     plainFill = PlainFill,
@@ -372,7 +369,7 @@ internal fun AndroidLyricsShareSheet(
                 )
                 ShareAction(
                     label = stringResource(R.string.share),
-                    icon = Icons.Rounded.IosShare,
+                    icon = AppIcons.Share,
                     accent = true,
                     enabled = image != null && !exporting && !saving,
                     modifier = Modifier.weight(1f),

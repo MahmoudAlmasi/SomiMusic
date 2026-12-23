@@ -38,6 +38,7 @@ import com.halilibo.richtext.ui.material3.RichText
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.AppUpdateChecker
 import com.mahmoud.somimusic.data.settings.AppSettings
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -61,8 +62,7 @@ private val NOTES_MAX_HEIGHT = 220.dp
 
 /**
  * Once-per-launch nudge that a newer build is on GitHub Releases — the top
- * bar's [Icons.Rounded.Upgrade][androidx.compose.material.icons.rounded.Upgrade]
- * icon is the quiet, always-there version of this; this is the one-time,
+ * bar's [AppIcons.Upgrade] is the quiet, always-there version of this; this is the one-time,
  * hard-to-miss version shown the moment the check comes back.
  *
  * Shaped like an iOS system alert, which is the same lineage as the rest of the

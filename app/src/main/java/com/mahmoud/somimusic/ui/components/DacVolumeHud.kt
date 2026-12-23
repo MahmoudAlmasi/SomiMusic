@@ -26,10 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeDown
-import androidx.compose.material.icons.automirrored.rounded.VolumeMute
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import android.view.KeyEvent
 import android.view.Window
@@ -64,6 +60,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import com.mahmoud.somimusic.playback.cast.CastController
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import com.mahmoud.somimusic.wear.WearBridge
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -258,13 +255,13 @@ fun DacVolumeHud(hazeState: HazeState) {
                     .clip(RoundedCornerShape(percent = 50))
                     .then(
                         if (reduceBlur) {
-                            Modifier.background(Color(0xFF1C1C1E).copy(alpha = 0.82f))
+                            Modifier.background(Color(0xFF1A2028).copy(alpha = 0.82f))
                         } else {
                             // A light frost, as iOS draws it: the page shows
                             // through, blurred and only slightly darkened.
                             Modifier.optimizedHazeEffect(
                                 state = hazeState,
-                                style = HazeMaterials.ultraThin(Color(0xFF1C1C1E)),
+                                style = HazeMaterials.ultraThin(Color(0xFF1A2028)),
                             )
                         },
                     )
@@ -316,9 +313,9 @@ fun DacVolumeHud(hazeState: HazeState) {
                 if (width > COMPACT_WIDTH + 18.dp) {
                     Icon(
                         imageVector = when {
-                            current <= 0f -> Icons.AutoMirrored.Rounded.VolumeMute
-                            current < 0.5f -> Icons.AutoMirrored.Rounded.VolumeDown
-                            else -> Icons.AutoMirrored.Rounded.VolumeUp
+                            current <= 0f -> AppIcons.VolumeMute
+                            current < 0.5f -> AppIcons.VolumeDown
+                            else -> AppIcons.VolumeUp
                         },
                         contentDescription = null,
                         // Dark where the white fill is behind it, as on iOS.

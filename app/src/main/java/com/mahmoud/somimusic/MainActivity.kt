@@ -62,17 +62,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.LocalOverscrollFactory
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Sort
-import androidx.compose.material.icons.rounded.Upgrade
 import com.mahmoud.somimusic.data.listentogether.ServerConnectionState
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
@@ -321,7 +310,7 @@ import com.mahmoud.somimusic.ui.components.ServerEditorHost
 import com.mahmoud.somimusic.ui.components.UpdateAvailableDialog
 import com.mahmoud.somimusic.ui.components.WebDavConflictAlert
 import com.mahmoud.somimusic.ui.components.FieldConfig
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import androidx.media3.common.Player
 import com.mahmoud.somimusic.data.YtMusicRepository
 import com.mahmoud.somimusic.data.TopPicks
@@ -392,7 +381,6 @@ import com.mahmoud.somimusic.ui.replay.ReplayStories
 import com.mahmoud.somimusic.ui.replay.ReplayStoryPage
 import com.mahmoud.somimusic.ui.replay.rememberReplayState
 import com.mahmoud.somimusic.ui.theme.SomiMusicTheme
-import androidx.compose.material.icons.rounded.AutoAwesome
 import com.mahmoud.somimusic.ai.SomiTasteStore
 import com.mahmoud.somimusic.data.stats.ArtistFacts
 import com.mahmoud.somimusic.ui.screens.SomiAiStudioSheet
@@ -457,6 +445,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The starting picture has done its work; behind the pages it is in the way.
+        window.setBackgroundDrawableResource(R.color.ink)
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time SomiMusicApp first reads it.
         PlayerDeepLink.consume(intent)
@@ -1454,11 +1444,11 @@ private fun SomiMusicApp(
     val openedFileLabel = stringResource(R.string.opened_file)
     val tabs = remember(homeLabel, exploreLabel, radioLabel, libraryLabel, searchLabel) {
         listOf(
-            BottomTab(homeLabel, SomiMusicIcons.Home),
-            BottomTab(exploreLabel, SomiMusicIcons.TabExplore),
-            BottomTab(radioLabel, SomiMusicIcons.TabRadio),
-            BottomTab(libraryLabel, SomiMusicIcons.TabLibrary),
-            BottomTab(searchLabel, SomiMusicIcons.TabSearch),
+            BottomTab(homeLabel, AppIcons.Home, AppIcons.HomeFill),
+            BottomTab(exploreLabel, AppIcons.Explore, AppIcons.ExploreFill),
+            BottomTab(radioLabel, AppIcons.Receiver, AppIcons.ReceiverFill),
+            BottomTab(libraryLabel, AppIcons.Library, AppIcons.LibraryFill),
+            BottomTab(searchLabel, AppIcons.Search, AppIcons.Search),
         )
     }
 
@@ -4196,7 +4186,7 @@ private fun SomiMusicApp(
                                     when (val state = partyServerStatus) {
                                         is ServerConnectionState.CustomFallback -> {
                                             Icon(
-                                                Icons.Rounded.CloudOff,
+                                                AppIcons.CloudOff,
                                                 contentDescription = stringResource(R.string.listen_together_top_bar_fallback, stringResource(R.string.listen_together_ping, state.latencyMs)),
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(14.dp),
@@ -4268,7 +4258,7 @@ private fun SomiMusicApp(
                                         },
                                     ) {
                                         Icon(
-                                            Icons.Rounded.History,
+                                            AppIcons.History,
                                             contentDescription = stringResource(R.string.listening_history),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -4283,7 +4273,7 @@ private fun SomiMusicApp(
                                     Box {
                                         IconButton(onClick = { librarySortMenuOpen = true }) {
                                             Icon(
-                                                Icons.Rounded.Sort,
+                                                AppIcons.Sort,
                                                 contentDescription = stringResource(R.string.sort_library),
                                                 tint = MaterialTheme.colorScheme.onSurface,
                                             )
@@ -4296,7 +4286,7 @@ private fun SomiMusicApp(
                                                 DropdownMenuItem(
                                                     text = { Text(option.localizedLabel()) },
                                                     trailingIcon = if (option == librarySort) {
-                                                        { Icon(Icons.Rounded.Check, contentDescription = null) }
+                                                        { Icon(AppIcons.Check, contentDescription = null) }
                                                     } else null,
                                                     onClick = {
                                                         AppSettings.setLibrarySort(option)
@@ -4321,7 +4311,7 @@ private fun SomiMusicApp(
                                     if (releaseSongs.isNotEmpty()) {
                                         IconButton(onClick = { detailSearching = !detailSearching }) {
                                             Icon(
-                                                if (detailSearching) Icons.Rounded.Close else SomiMusicIcons.Search,
+                                                if (detailSearching) AppIcons.Close else AppIcons.Search,
                                                 contentDescription = stringResource(
                                                     if (detailSearching) R.string.close_search else R.string.search_this_list,
                                                 ),
@@ -4337,7 +4327,7 @@ private fun SomiMusicApp(
                                         onClick = { if (isLocalDetail) folderMenuOpen = true else songSortMenuOpen = true },
                                     ) {
                                         Icon(
-                                            Icons.Rounded.Sort,
+                                            AppIcons.Sort,
                                             contentDescription = stringResource(
                                                 if (isLocalDetail) R.string.sort_music else R.string.sort_songs,
                                             ),
@@ -4375,7 +4365,7 @@ private fun SomiMusicApp(
                                             },
                                         ) {
                                             Icon(
-                                                Icons.Rounded.MoreHoriz,
+                                                AppIcons.More,
                                                 contentDescription = stringResource(R.string.more),
                                                 tint = MaterialTheme.colorScheme.onSurface,
                                             )
@@ -4401,7 +4391,7 @@ private fun SomiMusicApp(
                                         },
                                     ) {
                                         Icon(
-                                            Icons.Rounded.IosShare,
+                                            AppIcons.Share,
                                             contentDescription = stringResource(R.string.share),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -4409,7 +4399,7 @@ private fun SomiMusicApp(
                                 }
                                 IconButton(onClick = { showSomiStudio = true }) {
                                     Icon(
-                                        Icons.Rounded.AutoAwesome,
+                                        AppIcons.AutoAwesome,
                                         contentDescription = stringResource(R.string.studio_title),
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
@@ -5833,7 +5823,7 @@ private fun SomiMusicApp(
                     ) {
                         IconButton(onClick = { webSession = null }) {
                             Icon(
-                                Icons.Rounded.Close,
+                                AppIcons.Close,
                                 contentDescription = stringResource(R.string.close),
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
@@ -6185,7 +6175,7 @@ private fun SomiMusicApp(
                     ) {
                         IconButton(onClick = { showDiscordLogin = false }) {
                             Icon(
-                                Icons.Rounded.Close,
+                                AppIcons.Close,
                                 contentDescription = stringResource(R.string.close),
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
@@ -6222,7 +6212,7 @@ private fun SomiMusicApp(
                     ) {
                         IconButton(onClick = { showSpotifyLogin = false }) {
                             Icon(
-                                Icons.Rounded.Close,
+                                AppIcons.Close,
                                 contentDescription = stringResource(R.string.close),
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
@@ -6494,7 +6484,7 @@ private fun FrostedSortMenu(
             )
             if (dateActive) {
                 Icon(
-                    Icons.Rounded.ArrowUpward,
+                    AppIcons.ArrowUp,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.rotate(arrowRotation),
@@ -6533,7 +6523,7 @@ private fun FrostedFolderMenu(
             label = stringResource(if (grid) R.string.switch_to_list_view else R.string.switch_to_grid_view),
             checked = false,
             onClick = onToggleViewType,
-            icon = if (grid) SomiMusicIcons.ListView else SomiMusicIcons.GridView,
+            icon = if (grid) AppIcons.ListView else AppIcons.GridView,
         )
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 4.dp),
@@ -6615,7 +6605,7 @@ private fun FrostedMenuRow(
         )
         if (checked) {
             Icon(
-                Icons.Rounded.Check,
+                AppIcons.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
@@ -6876,7 +6866,7 @@ private fun UpdateAvailableAction(version: String, onClick: () -> Unit) {
                 // handset outline is mush, and the glyph
                 // has to read as "newer version" rather
                 // than as "something about your device".
-                Icons.Rounded.Upgrade,
+                AppIcons.Upgrade,
                 contentDescription = stringResource(R.string.update_available, version),
                 tint = MaterialTheme.colorScheme.primary,
             )

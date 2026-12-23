@@ -28,8 +28,7 @@ import com.mahmoud.somimusic.data.SongInfo
 import com.mahmoud.somimusic.data.SongInfoRepository
 import com.mahmoud.somimusic.data.compactCount
 import com.mahmoud.somimusic.data.model.Song
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import com.mahmoud.somimusic.ui.icons.AppIcons
 
 // Body height adapts to the 5 standard rows (measured), so it fits any phone/font like before.
 
@@ -135,7 +134,7 @@ internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
                         }
                         if (creditsScroll.canScrollForward) {
                             Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                imageVector = AppIcons.ChevronDown,
                                 contentDescription = null,
                                 tint = onSurface.copy(alpha = 0.35f),
                                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp).size(16.dp),

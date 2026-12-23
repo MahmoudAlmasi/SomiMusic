@@ -64,10 +64,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -161,7 +157,7 @@ import com.mahmoud.somimusic.ui.theme.topBandScrimAlpha
 import com.mahmoud.somimusic.ui.LyricsProviderState
 import com.mahmoud.somimusic.ui.haptics.Haptic
 import com.mahmoud.somimusic.ui.haptics.rememberHaptics
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.data.canvas.CanvasArtwork
 import com.mahmoud.somimusic.data.canvas.CanvasSource
@@ -3901,7 +3897,7 @@ fun NowPlayingScreen(
                             ) {
                                 if (!coverLoaded() && (!canvasRendered || gesturePair != null)) {
                                     Icon(
-                                        imageVector = SomiMusicIcons.MusicNote,
+                                        imageVector = AppIcons.MusicNote,
                                         contentDescription = null,
                                         tint = Color.White.copy(alpha = 0.35f),
                                         modifier = Modifier
@@ -4321,7 +4317,7 @@ fun NowPlayingScreen(
                                 if (signedIn || song.usesDeviceLikes(signedIn)) {
                                     val liked = likeStatus == LikeStatus.LIKE
                                     CircleGlyph(
-                                        icon = if (liked) SomiMusicIcons.StarFilled else SomiMusicIcons.Star,
+                                        icon = if (liked) AppIcons.HeartFill else AppIcons.Heart,
                                         contentDescription = stringResource(
                                             if (liked) Res.string.remove_from_liked else Res.string.like,
                                         ),
@@ -4348,10 +4344,10 @@ fun NowPlayingScreen(
                                     !lyrics.isNullOrEmpty() && (!lyricsControlsOpen || lyricPicker.picking)
                                 CircleGlyph(
                                     icon = when {
-                                        showRevertCue -> Icons.AutoMirrored.Rounded.Undo
-                                        lyricsShareGlyphVisible && lyricPicker.picking -> Icons.Rounded.Close
-                                        lyricsShareGlyphVisible -> SomiMusicIcons.Share
-                                        else -> Icons.Rounded.MoreHoriz
+                                        showRevertCue -> AppIcons.Undo
+                                        lyricsShareGlyphVisible && lyricPicker.picking -> AppIcons.Close
+                                        lyricsShareGlyphVisible -> AppIcons.Share
+                                        else -> AppIcons.More
                                     },
                                     contentDescription = stringResource(
                                         when {

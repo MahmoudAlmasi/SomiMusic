@@ -28,15 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import com.mahmoud.somimusic.ui.icons.SfIcons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import com.mahmoud.somimusic.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -77,7 +69,6 @@ import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
-import com.mahmoud.somimusic.ui.icons.SomiMusicIcons
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -178,7 +169,7 @@ fun PlaylistPickerSheet(
                 )
             } else {
                 SheetTopBar(
-                    leadingIcon = SfIcons.Close,
+                    leadingIcon = AppIcons.Close,
                     leadingDescription = stringResource(R.string.close),
                     onLeading = { closeAfter {} },
                     confirmDescription = if (selected.isEmpty()) {
@@ -207,7 +198,7 @@ fun PlaylistPickerSheet(
                 )
 
                 ActionRow(
-                    icon = SomiMusicIcons.Plus,
+                    icon = AppIcons.Add,
                     label = stringResource(R.string.new_playlist),
                     onClick = { creating = true },
                 )
@@ -281,7 +272,7 @@ private fun PlaylistSearchField(query: String, onQueryChange: (String) -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Rounded.Search,
+            imageVector = AppIcons.Search,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
@@ -308,7 +299,7 @@ private fun PlaylistSearchField(query: String, onQueryChange: (String) -> Unit) 
         if (query.isNotEmpty()) {
             IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(24.dp)) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = AppIcons.Close,
                     contentDescription = stringResource(R.string.clear),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
@@ -349,7 +340,7 @@ private fun SheetTopBar(
         title()
         IconButton(onClick = onConfirm, enabled = confirmEnabled) {
             Icon(
-                SfIcons.Check,
+                AppIcons.Check,
                 contentDescription = confirmDescription,
                 tint = if (confirmEnabled) {
                     MaterialTheme.colorScheme.primary
@@ -400,7 +391,7 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
         }
         Spacer(Modifier.width(12.dp))
         Icon(
-            imageVector = if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+            imageVector = if (selected) AppIcons.CheckCircle else AppIcons.Circle,
             contentDescription = null,
             tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(24.dp),
@@ -437,7 +428,7 @@ private fun NewPlaylistForm(
 
     Column(Modifier.fillMaxWidth()) {
         SheetTopBar(
-            leadingIcon = if (onBack != null) SfIcons.ArrowBack else SfIcons.Close,
+            leadingIcon = if (onBack != null) AppIcons.ArrowBack else AppIcons.Close,
             leadingDescription = stringResource(if (onBack != null) R.string.back else R.string.close),
             onLeading = {
                 focusManager.clearFocus()
@@ -505,7 +496,7 @@ private fun NewPlaylistForm(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Rounded.Close,
+                        AppIcons.Close,
                         contentDescription = stringResource(R.string.clear_name),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
@@ -578,7 +569,7 @@ internal fun RenamePlaylistForm(
         ) {
             IconButton(onClick = onBack) {
                 Icon(
-                    SfIcons.ArrowBack,
+                    AppIcons.ArrowBack,
                     contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
@@ -635,9 +626,9 @@ internal fun RenamePlaylistForm(
  */
 private val PlaylistPrivacy.icon: ImageVector
     get() = when (this) {
-        PlaylistPrivacy.PRIVATE -> Icons.Rounded.Lock
-        PlaylistPrivacy.UNLISTED -> Icons.Rounded.Link
-        PlaylistPrivacy.PUBLIC -> Icons.Rounded.Public
+        PlaylistPrivacy.PRIVATE -> AppIcons.Lock
+        PlaylistPrivacy.UNLISTED -> AppIcons.Link
+        PlaylistPrivacy.PUBLIC -> AppIcons.Language
     }
 
 /** The search filters' pill, carrying an icon ahead of its label. */
