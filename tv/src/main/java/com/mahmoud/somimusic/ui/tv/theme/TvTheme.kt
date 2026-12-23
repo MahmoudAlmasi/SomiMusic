@@ -20,8 +20,10 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 import com.mahmoud.somimusic.data.settings.TvSettings
-import com.mahmoud.somimusic.ui.theme.SomiType
 import com.mahmoud.somimusic.ui.theme.Amber
+import com.mahmoud.somimusic.ui.theme.Ink
+import com.mahmoud.somimusic.ui.theme.OnAmber
+import com.mahmoud.somimusic.ui.theme.SomiType
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Immutable palette data class — one instance per theme variant
@@ -65,52 +67,54 @@ data class TvColorPalette(
     // Whether this is a dark palette
     val isDark: Boolean,
 
-    // tvOS canvas: the two ends of the screen-filling background gradient
-    val canvasTop: Color = Color(0xFF26272C),
-    val canvasBottom: Color = Color(0xFF101012),
+    // The two ends of the screen-filling background gradient
+    val canvasTop: Color = Color(0xFF1C242F),
+    val canvasBottom: Color = Ink,
     // Whether the canvas picks up a tint from the playing song's artwork
     val tintsCanvas: Boolean = true,
 )
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. Dark Palette (Dynamic Artwork luxury dark canvas)
+// 1. SomiMusic's own: ink, lit in amber, tinted by what is playing
 // ─────────────────────────────────────────────────────────────────────────────
 
 val TvDarkPalette = TvColorPalette(
-    accentRed = Color(0xFFFFFFFF),
-    accentRedGlow = Color(0x66FFFFFF),
-    accentPink = Color(0xFFE5E5EA),
-    accentPurple = Color(0xFFD1D1D6),
-    accentBlue = Color(0xFF0A84FF),
+    accentRed = Amber,
+    accentRedGlow = Amber.copy(alpha = 0.4f),
+    accentPink = Color(0xFFFFC58A),
+    accentPurple = Color(0xFFD6A3C4),
+    accentBlue = Color(0xFF8DB4E8),
 
-    background = Color(0xFF08080B),
-    backgroundElevated = Color(0xFF101015),
-    surface = Color(0xFF17171E),
-    surfaceVariant = Color(0xFF22222C),
-    surfaceFocused = Color(0xFF323242),
-    surfaceSelected = Color(0xFF38151D),
+    background = Ink,
+    backgroundElevated = Color(0xFF0F131A),
+    surface = Color(0xFF161B24),
+    surfaceVariant = Color(0xFF202731),
+    surfaceFocused = Color(0xFF2E3744),
+    surfaceSelected = Color(0xFF3A2814),
 
-    textPrimary = Color(0xFFFFFFFF),
-    textSecondary = Color(0xFFA0A0AB),
-    textMuted = Color(0xFF6E6E7A),
+    textPrimary = Color(0xFFF4F6F8),
+    textSecondary = Color(0xFFA3ADBA),
+    textMuted = Color(0xFF6C7683),
 
-    borderSubtle = Color(0xFF282834),
+    borderSubtle = Color(0xFF262D38),
     borderFocused = Color(0xFFFFFFFF),
     borderFocusedWhite = Color(0xFFFFFFFF),
 
     scrimDark = Color(0xCC000000),
-    glassOverlay = Color(0x3320202E),
+    glassOverlay = Color(0x33202731),
     glassOverlayFocused = Color(0x44FFFFFF),
 
     backgroundGradient = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF150D18),
-            Color(0xFF0A090D),
-            Color(0xFF050507),
+            Color(0xFF16202C),
+            Color(0xFF0C1016),
+            Color(0xFF06080B),
         ),
     ),
 
     isDark = true,
+    canvasTop = Color(0xFF1C242F),
+    canvasBottom = Ink,
 )
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -118,11 +122,11 @@ val TvDarkPalette = TvColorPalette(
 // ─────────────────────────────────────────────────────────────────────────────
 
 val TvOledPalette = TvColorPalette(
-    accentRed = Color(0xFFFFFFFF),
-    accentRedGlow = Color(0x66FFFFFF),
-    accentPink = Color(0xFFE5E5EA),
-    accentPurple = Color(0xFFD1D1D6),
-    accentBlue = Color(0xFF0A84FF),
+    accentRed = Amber,
+    accentRedGlow = Amber.copy(alpha = 0.4f),
+    accentPink = Color(0xFFFFC58A),
+    accentPurple = Color(0xFFD6A3C4),
+    accentBlue = Color(0xFF8DB4E8),
 
     background = Color(0xFF000000),
     backgroundElevated = Color(0xFF080808),
@@ -162,11 +166,11 @@ val TvOledPalette = TvColorPalette(
 // ─────────────────────────────────────────────────────────────────────────────
 
 val TvMidnightPalette = TvColorPalette(
-    accentRed = Color(0xFF0A84FF),
-    accentRedGlow = Color(0x660A84FF),
-    accentPink = Color(0xFF5E5CE6),
-    accentPurple = Color(0xFFBF5AF2),
-    accentBlue = Color(0xFF64D2FF),
+    accentRed = Amber,
+    accentRedGlow = Amber.copy(alpha = 0.4f),
+    accentPink = Color(0xFFFFC58A),
+    accentPurple = Color(0xFFB9B4F0),
+    accentBlue = Color(0xFF8DB4E8),
 
     background = Color(0xFF070B14),
     backgroundElevated = Color(0xFF0D1424),
@@ -199,8 +203,6 @@ val TvMidnightPalette = TvColorPalette(
     canvasTop = Color(0xFF18213A),
     canvasBottom = Color(0xFF070A12),
 )
-
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CompositionLocal & Static Accessors
@@ -452,8 +454,8 @@ object TvDimensions {
 }
 
 /**
- * tvOS "materials" on a dark canvas. Everything is white at an alpha so the same
- * values read correctly on every theme, and nothing here needs a theme lookup.
+ * Panes over a dark canvas. Everything is white at an alpha so the same values
+ * read correctly on every theme, and nothing here needs a theme lookup.
  */
 object TvGlass {
     /** Resting fill for buttons, rows, the tab bar's capsule. */
@@ -465,13 +467,13 @@ object TvGlass {
     /** The tab bar's own capsule. */
     val Bar = Color.White.copy(alpha = 0.08f)
     /** Placeholder behind artwork that hasn't loaded. */
-    val Placeholder = Color(0xFF2E2F33)
+    val Placeholder = Color(0xFF262D38)
     val Hairline = Color.White.copy(alpha = 0.10f)
 
-    /** The focused platter: tvOS inverts a focused control to white. */
+    /** What the remote is on: seen across a room by turning white. */
     val Platter = Color.White
-    val OnPlatter = Color(0xFF0C0C0E)
-    val OnPlatterSecondary = Color(0xFF0C0C0E).copy(alpha = 0.60f)
+    val OnPlatter = Ink
+    val OnPlatterSecondary = Ink.copy(alpha = 0.60f)
 
     val TextPrimary = Color.White
     val TextSecondary = Color.White.copy(alpha = 0.60f)
@@ -519,7 +521,7 @@ fun SomiMusicTvTheme(
 
     val colorScheme = darkColorScheme(
         primary = palette.accentRed,
-        onPrimary = Color.Black,
+        onPrimary = OnAmber,
         primaryContainer = palette.surfaceVariant,
         onPrimaryContainer = palette.textPrimary,
         secondary = palette.accentPink,

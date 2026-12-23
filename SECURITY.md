@@ -24,20 +24,18 @@ Only the latest release gets security fixes. Please update before you report.
 
 ## What counts
 
-- The apps in this repository: Android, Android TV, Wear OS, the web player and
-  its browser extension
+- The apps in this repository: Android, Android TV and Wear OS
 - The access service in `cloudflare-worker/`: accounts, device locks and the
   admin page
-- The Listen Together server in `backend/`
+- The Listen Together server in `party-worker/`
 - How SomiMusic keeps and sends account data: its own sign-in, Google, Spotify,
   Discord and network share credentials, AI keys, backups and party codes
 - The workflows in `.github/` and the files on this repository's releases page
 
 What doesn't:
 
-- Services SomiMusic talks to, such as YouTube, Discord or Google, and the Listen
-  Together server that is set by default, which belongs to
-  [BitChord](https://github.com/kushagrasinghx/BitChord). Report those to them.
+- Services SomiMusic talks to, such as YouTube, Discord or Google. Report those
+  to them.
 - Copies of SomiMusic that somebody else built or changed
 - Attacks that need a rooted device or an unlocked phone in hand
 - Outdated dependencies without a way to exploit them here

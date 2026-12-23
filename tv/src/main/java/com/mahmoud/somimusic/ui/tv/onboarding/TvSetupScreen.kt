@@ -264,7 +264,7 @@ private fun TvThemeSwatch(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            if (option == AppThemeOption.DYNAMIC_ARTWORK) Color(0xFF3A2A44) else palette.canvasTop,
+                            if (option == AppThemeOption.DYNAMIC_ARTWORK) Color(0xFF6E3F1C) else palette.canvasTop,
                             palette.canvasBottom,
                         ),
                     ),

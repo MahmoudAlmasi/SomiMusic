@@ -100,7 +100,6 @@ class AccessGateDeviceTest {
             waitForText(R.string.studio_tune_current_track)
             screenshot("studio-hi-res")
             tap(R.string.studio_tab_settings)
-            tap(R.string.studio_advanced_ai_keys)
             waitForText(R.string.studio_save_settings)
             screenshot("studio-settings")
             // Access ending takes the app away again, sheets and all.

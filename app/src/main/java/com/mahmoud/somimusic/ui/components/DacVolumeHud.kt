@@ -68,6 +68,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import com.mahmoud.somimusic.ui.theme.Ink
 
 /**
  * What the volume keys tell [DacVolumeHud]. Kept apart from [DacVolume] so a
@@ -318,8 +319,8 @@ fun DacVolumeHud(hazeState: HazeState) {
                             else -> AppIcons.VolumeUp
                         },
                         contentDescription = null,
-                        // Dark where the white fill is behind it, as on iOS.
-                        tint = if (fill > 0.12f) Color(0xFF3A3A3C) else Color.White,
+                        // Dark where the white fill is behind it.
+                        tint = if (fill > 0.12f) Ink else Color.White,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 12.dp)

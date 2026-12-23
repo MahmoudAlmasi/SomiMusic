@@ -17,9 +17,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * What stands in for a cover that isn't there: a device folder, a playlist
  * with nothing on it yet, an album whose files carry no picture.
  *
- * Apple Music's answer rather than a flat hole the size of a sleeve — a soft
- * diagonal gradient off the surface colour with a glyph for what the thing is.
- * Callers draw it behind the image, so a cover that loads late simply covers
+ * A soft diagonal gradient off the surface colour with a glyph for what the
+ * thing is, rather than a flat hole the size of a sleeve. Callers draw it behind the image, so a cover that loads late simply covers
  * it and nothing changes size.
  */
 @Composable

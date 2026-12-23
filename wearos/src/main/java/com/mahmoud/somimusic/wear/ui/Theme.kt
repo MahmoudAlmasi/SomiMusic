@@ -54,6 +54,7 @@ val Secondary = Color(0xFF96A1B0)
 
 /** What a row or a button stands on. */
 val Cell = Color(0xFF1A2028)
+val CellPressed = Color(0xFF2A323D)
 
 object WearType {
     val title = TextStyle(fontFamily = MonaSans, fontWeight = FontWeight.W600, fontSize = 15.sp)
