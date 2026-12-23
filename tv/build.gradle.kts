@@ -106,9 +106,6 @@ android {
             "LISTEN_TOGETHER_SERVER",
             "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
-        // TV has no addons; AddonAuth only reaches the compiler through the
-        // shared phone sources, so it gets no server.
-        buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (SomiMusicTV-v1.8.apk, SomiMusicTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
@@ -419,10 +416,6 @@ dependencies {
 
     // ---- Discord Rich Presence: the gateway is a WebSocket, so Ktor needs the plugin ----
     implementation("io.ktor:ktor-client-websockets:3.5.2")
-
-    // ---- BitChord Connect's server half: LanConnect is one of the shared phone sources ----
-    implementation("io.ktor:ktor-server-cio:3.5.2")
-    implementation("io.ktor:ktor-server-websockets:3.5.2")
 
     // ---- YouTube stream extraction: live-benchmarked client catalog + cipher tiers ----
     implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.14.0")

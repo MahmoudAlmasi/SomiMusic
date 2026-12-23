@@ -69,17 +69,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
     @Volatile
     private var quietUntilMs = 0L
 
-    /**
-     * Whether this addon only answers the genuine app, so every request has to
-     * carry [AddonAuth]'s token and proof.
-     *
-     * Learned rather than configured: the manifest declares `bitchordAuth`, or
-     * a request comes back `401` with `WWW-Authenticate: BitChord`. Until then
-     * nothing is sent, so an addon that never asked never sees a credential.
-     */
-    @Volatile
-    private var authRequired = false
-
     // ── Manifest ──────────────────────────────────────────────────────────
 
     /**
@@ -105,7 +94,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                 val declared = manifest.resources.joinToString(", ")
                 throw AddonException("This addon declares $declared — SomiMusic needs search")
             }
-            if (manifest.requiresBitChordAuth) authRequired = true
             manifest
         }.recoverCatching { failure ->
             // A manifest 404 is not "no such track", it is "no addon here" —
@@ -369,61 +357,38 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
      * is precisely the miss the caller is equipped to handle and not something
      * to log as a fault.
      *
-     * A `401` carrying `WWW-Authenticate: BitChord` is the addon asking for
-     * [AddonAuth]. The request is sent again at once with credentials. If an
-     * addon reports the token `expired` or `invalid_token`, one fresh token is
-     * fetched and the request tried once more. Any other refusal is final and
-     * says why. None of these retries count against the 429 budget.
+     * A `401` carrying `WWW-Authenticate: BitChord` is an addon that only
+     * answers the original BitChord app, which is final.
      */
     private suspend fun body(url: String): String = withContext(Dispatchers.IO) {
         var attempt = 0
-        var authRetries = 0
         var redirects = 0
         var currentUrl = url
-        var authAllowed = true
-        var rejectedToken: String? = null
         while (true) {
             (quietUntilMs - System.currentTimeMillis()).takeIf { it > 0 }?.let { delay(it) }
 
-            val auth = if (authRequired && authAllowed) authHeaders(currentUrl, rejectedToken) else emptyMap()
             val request = Request.Builder().url(currentUrl)
                 .header("Accept", "application/json")
                 .header("User-Agent", USER_AGENT)
-                .apply { auth.forEach { (name, value) -> header(name, value) } }
                 .build()
 
             var redirect: String? = null
             val wait = client.newCall(request).execute().use { response ->
                 if (response.code in 300..399) {
-                    // Followed by hand because OkHttp strips only Authorization;
-                    // the addon's token and proof are custom headers and would
-                    // otherwise be replayed to whatever host a redirect names.
+                    // Followed by hand, so that a redirect to something that is
+                    // no address ends in a message and not in OkHttp's.
                     redirect = response.header("Location")
                         ?.let { addonRedirectTarget(currentUrl, it) }
                         ?: throw AddonException("Addon redirect without a usable Location")
                     RETRY_NOW
                 } else {
-                    val authChallenge = response.takeIf { it.code == 401 }
-                        ?.header("WWW-Authenticate")
-                        ?.takeIf { it.trimStart().startsWith("BitChord", ignoreCase = true) }
+                    val onlyForBitChord = response.code == 401 &&
+                        response.header("WWW-Authenticate").orEmpty().trimStart().startsWith("BitChord", ignoreCase = true)
                     when {
                         response.isSuccessful ->
                             return@withContext response.body?.string()?.takeIf { it.isNotBlank() }
                                 ?: throw AddonException("Empty response")
-                        authChallenge != null -> {
-                            if (!authAllowed) {
-                                throw AddonException("Addon redirected to another host and asked for credentials")
-                            }
-                            val code = AUTH_ERROR.find(authChallenge)?.groupValues?.get(1)
-                            when {
-                                authRetries >= 2 -> throw AddonException(AddonAuth.rejectionMessage(code))
-                                auth.isEmpty() -> authRequired = true
-                                code == "expired" || code == "invalid_token" -> rejectedToken = auth[AddonAuth.TOKEN_HEADER]
-                                else -> throw AddonException(AddonAuth.rejectionMessage(code))
-                            }
-                            authRetries++
-                            RETRY_NOW
-                        }
+                        onlyForBitChord -> throw AddonException(ONLY_FOR_BITCHORD)
                         response.code == 404 -> throw AddonNotFound()
                         response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
                         response.code != 429 -> throw AddonException("HTTP ${response.code}")
@@ -435,7 +400,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
             redirect?.let { next ->
                 redirects++
                 if (redirects > MAX_REDIRECTS) throw AddonException("Addon redirected too many times")
-                authAllowed = authAllowed && addonAuthStillAllowed(currentUrl, next)
                 currentUrl = next
                 continue
             }
@@ -446,31 +410,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         @Suppress("UNREACHABLE_CODE")
         throw AddonException("unreachable")
     }
-
-    /**
-     * [AddonAuth]'s headers for [url]'s host. HTTPS only: over plain HTTP anyone
-     * on the network could lift the token and a proof and replay them to this
-     * addon within the proof's lifetime. The one exception is loopback, which
-     * never leaves the machine, so an addon developer can test locally.
-     */
-    private suspend fun authHeaders(url: String, rejectedToken: String?): Map<String, String> {
-        val parsed = url.toHttpUrlOrNull() ?: throw AddonException("Invalid addon URL")
-        val loopback = parsed.host == "localhost" || parsed.host == "127.0.0.1" || parsed.host == "::1"
-        if (!parsed.isHttps && !loopback) {
-            throw AddonException("This addon asks for SomiMusic verification but isn't using HTTPS")
-        }
-        return AddonAuth.headersFor(parsed.host, rejectedToken)
-    }
-
-    /**
-     * Whether this device can get [AddonAuth]'s credentials for this addon,
-     * without asking the addon anything. What the sources screen shows when it
-     * can't: a well-formed manifest says nothing about whether the auth service
-     * will let this phone in (an unlocked bootloader, a revoked keybox).
-     */
-    suspend fun checkAuth(): Result<Unit> =
-        runCatching { authHeaders(baseUrl, rejectedToken = null); Unit }
-            .onFailure { if (it is CancellationException) throw it }
 
     /** How long to wait after a 429, from the header when it sent one. */
     private fun retryAfterMs(header: String?, attempt: Int): Long {
@@ -603,11 +542,9 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         private const val MAX_RETRIES = 2
         private const val MAX_REDIRECTS = 3
 
-        /** [body]'s "send again now": an auth handshake, not back-pressure. */
+        /** [body]'s "ask again now": a redirect followed, not back-pressure. */
         private const val RETRY_NOW = -1L
 
-        /** The `error="..."` parameter of a `WWW-Authenticate: BitChord` challenge. */
-        private val AUTH_ERROR = Regex("""error="([^"]*)"""")
         private const val BACKOFF_BASE_MS = 500L
         private const val BACKOFF_CAP_MS = 8_000L
 
@@ -656,15 +593,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
 internal fun addonRedirectTarget(currentUrl: String, location: String): String? =
     currentUrl.toHttpUrlOrNull()?.resolve(location)?.toString()
 
-/** Credentials may only follow a redirect that stays on the same host. */
-internal fun addonAuthStillAllowed(currentUrl: String, nextUrl: String): Boolean {
-    val current = currentUrl.toHttpUrlOrNull() ?: return false
-    val next = nextUrl.toHttpUrlOrNull() ?: return false
-    return current.scheme.equals(next.scheme, ignoreCase = true) &&
-        current.host.equals(next.host, ignoreCase = true) &&
-        current.port == next.port
-}
-
 /**
  * Something about this addon or its URL that trying again will not fix — a
  * document that is not a manifest, an addon that cannot stream, a token that
@@ -673,6 +601,9 @@ internal fun addonAuthStillAllowed(currentUrl: String, nextUrl: String): Boolean
  * with a line fit to show a user.
  */
 class AddonException(message: String) : Exception(message)
+
+/** What the sources screen says about an addon that proves its app is BitChord before it answers. */
+internal const val ONLY_FOR_BITCHORD = "This addon only answers the BitChord app, so SomiMusic can't use it"
 
 /**
  * The addon is momentarily not answering — down, overloaded, rate limiting.
