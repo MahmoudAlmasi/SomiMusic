@@ -112,7 +112,7 @@ SomiMusic is an independent third-party audio player and client. It is **not** a
 
 <h1><a id="credits"></a>Credits</h1>
 
-SomiMusic is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) (محمود الماسی) and contributors. It is a modified version of [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. Details are in [NOTICE.md](NOTICE.md).
+SomiMusic is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) and contributors. It is a modified version of [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. Details are in [NOTICE.md](NOTICE.md).
 
 </div>
 
