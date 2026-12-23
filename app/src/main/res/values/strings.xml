@@ -31,7 +31,7 @@
     <string name="studio_route_bluetooth">Bluetooth</string>
     <string name="studio_route_speaker">Device speaker</string>
     <string name="studio_dsp_waiting">Play a track to connect the equalizer.</string>
-    <string name="studio_dsp_active">Equalizer on · auto preamp %1$.1f dB · limiter −0.3 dB</string>
+    <string name="studio_dsp_active">Equalizer on · auto preamp %1$.1f dB · limiter -0.3 dB</string>
     <string name="studio_dsp_bypassed">Equalizer off · the sound is left untouched</string>
     <string name="studio_dsp_unsupported">This device does not offer the equalizer.</string>
     <string name="studio_profile_applied">Sound profile applied: %1$s</string>
@@ -50,8 +50,8 @@
     <string name="studio_eq_10_band">10-band equalizer</string>
     <string name="studio_ai_settings_description">Cloud AI is optional. Auto AI DJ works on this device without a key. With a key, your prompt, the current track and a short summary of your taste are sent to the provider you choose.</string>
     <string name="studio_advanced_ai_keys">Advanced: Custom AI Key (Optional)</string>
-    <string name="studio_gemini_description">Google · Flash, with Flash-Lite as fallback</string>
-    <string name="studio_groq_description">Groq · GPT-OSS, very fast</string>
+    <string name="studio_gemini_description">Flash models</string>
+    <string name="studio_groq_description">GPT-OSS models, very fast</string>
     <string name="studio_api_key">API key</string>
     <string name="studio_custom_model">Custom model (optional)</string>
     <string name="studio_settings_saved">SomiAI settings saved securely on this device.</string>

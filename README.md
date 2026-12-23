@@ -104,7 +104,7 @@ for, with `-Psomimusic.tv=true` and `-Psomimusic.wear=true`.
 
 ### What is where
 
-| Path | |
+| Path | What it is |
 | --- | --- |
 | `app/` | The Android app |
 | `shared/`, `sharedUi/` | Data layer and player UI, shared with the other targets |

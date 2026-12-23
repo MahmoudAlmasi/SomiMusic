@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -653,6 +654,7 @@ fun SomiAiStudioSheet(
                                     )
                                 }
                                 if (selected) {
+                                    Spacer(Modifier.width(12.dp))
                                     Icon(Icons.Rounded.Check, contentDescription = null, tint = AccentCyan)
                                 }
                             }
@@ -756,7 +758,8 @@ fun SomiAiStudioSheet(
                     if (advancedKeysExpanded) {
                         Spacer(Modifier.height(8.dp))
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            // Both cards as tall as the one with more to say.
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             AiProvider.entries.forEach { provider ->
@@ -767,6 +770,7 @@ fun SomiAiStudioSheet(
                                     border = BorderStroke(1.dp, if (isSelected) AccentCyan else GlassBorder),
                                     modifier = Modifier
                                         .weight(1f)
+                                        .fillMaxHeight()
                                         .clickable { editProvider(provider) },
                                 ) {
                                     Column(Modifier.padding(12.dp)) {

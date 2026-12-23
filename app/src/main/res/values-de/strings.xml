@@ -31,7 +31,7 @@
     <string name="studio_route_bluetooth">Bluetooth</string>
     <string name="studio_route_speaker">Gerätelautsprecher</string>
     <string name="studio_dsp_waiting">Spiele einen Titel ab, um den Equalizer zu verbinden.</string>
-    <string name="studio_dsp_active">Equalizer an · automatische Vorverstärkung %1$.1f dB · Limiter −0,3 dB</string>
+    <string name="studio_dsp_active">Equalizer an · automatische Vorverstärkung %1$.1f dB · Limiter -0,3 dB</string>
     <string name="studio_dsp_bypassed">Equalizer aus · der Klang bleibt unverändert</string>
     <string name="studio_dsp_unsupported">Dieses Gerät bietet den Equalizer nicht an.</string>
     <string name="studio_profile_applied">Klangprofil angewendet: %1$s</string>
@@ -50,8 +50,8 @@
     <string name="studio_eq_10_band">10-Band-Equalizer</string>
     <string name="studio_ai_settings_description">Cloud-KI ist optional. Der Auto-AI-DJ läuft ohne Schlüssel auf diesem Gerät. Mit Schlüssel gehen dein Prompt, der aktuelle Titel und eine kurze Zusammenfassung deines Geschmacks an den gewählten Anbieter.</string>
     <string name="studio_advanced_ai_keys">Erweitert: Eigener KI-Schlüssel (optional)</string>
-    <string name="studio_gemini_description">Google · Flash, Flash-Lite als Ausweichmodell</string>
-    <string name="studio_groq_description">Groq · GPT-OSS, sehr schnell</string>
+    <string name="studio_gemini_description">Flash-Modelle</string>
+    <string name="studio_groq_description">GPT-OSS-Modelle, sehr schnell</string>
     <string name="studio_api_key">API-Schlüssel</string>
     <string name="studio_custom_model">Eigenes Modell (optional)</string>
     <string name="studio_settings_saved">SomiAI-Einstellungen sicher auf diesem Gerät gespeichert.</string>
