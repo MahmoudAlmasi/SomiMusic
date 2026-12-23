@@ -182,6 +182,9 @@ private fun SignInCard(
         modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        // Said outright: Material only knows the text colour for a surface that
+        // is exactly the theme's, and leaves the title black on this one.
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 8.dp,
     ) {
         Column(

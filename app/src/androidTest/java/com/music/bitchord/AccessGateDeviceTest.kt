@@ -10,7 +10,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.music.bitchord.audio.DspState
 import com.music.bitchord.audio.SomiAudioBridge
@@ -24,7 +26,6 @@ import com.music.bitchord.playback.PlaybackService
 import com.music.bitchord.playback.toMediaItem
 import org.junit.After
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -57,6 +58,8 @@ class AccessGateDeviceTest {
     @Before
     fun startSignedOut() {
         assumeTrue("Built for a real access service", BuildConfig.CLOUDFLARE_AUTH_URL.endsWith(".invalid"))
+        // The backgrounds never stop moving, so waiting for them to is time lost.
+        Configurator.getInstance().waitForIdleTimeout = 500
         signOut()
     }
 
@@ -93,11 +96,13 @@ class AccessGateDeviceTest {
             device.findObject(studio).click()
             waitForText(R.string.studio_build_queue)
             screenshot("studio-dj")
-            for (tab in listOf(R.string.studio_tab_hires to "hi-res", R.string.studio_tab_settings to "settings")) {
-                device.findObject(By.text(context.getString(tab.first))).click()
-                device.waitForIdle()
-                screenshot("studio-${tab.second}")
-            }
+            tap(R.string.studio_tab_hires)
+            waitForText(R.string.studio_tune_current_track)
+            screenshot("studio-hi-res")
+            tap(R.string.studio_tab_settings)
+            tap(R.string.studio_advanced_ai_keys)
+            waitForText(R.string.studio_save_settings)
+            screenshot("studio-settings")
             // Access ending takes the app away again, sheets and all.
             signOut()
             waitForText(R.string.access_gate_title)
@@ -162,13 +167,16 @@ class AccessGateDeviceTest {
         return Song(uri, name, "Device test", null, "0:%02d".format(seconds), localUri = uri)
     }
 
-    private fun waitForText(resource: Int) {
+    private fun waitForText(resource: Int): UiObject2 {
         val text = context.getString(resource)
-        assertNotNull("\"$text\" on screen", device.wait(Until.findObject(By.text(text)), WAIT_MS))
+        return checkNotNull(device.wait(Until.findObject(By.text(text)), WAIT_MS)) { "\"$text\" never showed" }
     }
 
+    private fun tap(resource: Int) = waitForText(resource).click()
+
     private fun screenshot(name: String) {
-        device.waitForIdle()
+        // Long enough for a sheet to finish sliding in.
+        Thread.sleep(1_000)
         val folder = File(context.getExternalFilesDir(null), "device-tests").apply { mkdirs() }
         device.takeScreenshot(File(folder, "$name.png"))
     }
