@@ -199,7 +199,7 @@ private fun ActionPill(text: String, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
         Text(
-            text = text.uppercase(),
+            text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onPrimary,
         )

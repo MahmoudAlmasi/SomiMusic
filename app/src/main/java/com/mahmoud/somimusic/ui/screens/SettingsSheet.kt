@@ -2940,7 +2940,7 @@ internal fun SettingsSubRow(
 @Composable
 internal fun Badge(text: String) {
     Text(
-        text = text.uppercase(Locale.ROOT),
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier

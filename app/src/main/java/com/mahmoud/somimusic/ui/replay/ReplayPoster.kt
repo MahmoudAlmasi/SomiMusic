@@ -28,7 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /**
  * The Replay as one picture, drawn to a bitmap you can send.
@@ -418,7 +417,7 @@ private fun drawHeader(
         holder.ifBlank { context.getString(R.string.default_replay_holder) },
         memberSince?.let { context.getString(R.string.member_since_value, it) },
     ).joinToString(" · ")
-    canvas.drawText(credit.uppercase(Locale.ROOT), MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
+    canvas.drawText(credit, MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
     return 300f
 }
 
@@ -436,10 +435,10 @@ private fun drawTotals(
         type.heading(148f, Color.WHITE),
     )
     canvas.drawText(
-        context.getString(R.string.minutes_listened).uppercase(context.resources.configuration.locales[0]),
+        context.getString(R.string.minutes_listened),
         MARGIN,
         top + 176f,
-        type.label(30f, 0xB3FFFFFF.toInt(), tracking = 0.14f),
+        type.label(30f, 0xB3FFFFFF.toInt()),
     )
     canvas.drawText(
         "${context.replayCount(summary.totalPlays, R.plurals.replay_play_count)} · " +
@@ -471,18 +470,17 @@ private fun drawColumns(
     val columnWidth = (POSTER_W - MARGIN * 2 - COLUMN_GAP) / 2f
     val right = MARGIN + columnWidth + COLUMN_GAP
 
-    val locale = context.resources.configuration.locales[0]
     canvas.drawText(
-        context.getString(R.string.top_songs).uppercase(locale),
+        context.getString(R.string.top_songs),
         MARGIN,
         top,
-        type.label(28f, 0xB3FFFFFF.toInt(), tracking = 0.16f),
+        type.label(28f, 0xB3FFFFFF.toInt()),
     )
     canvas.drawText(
-        context.getString(R.string.top_artists).uppercase(locale),
+        context.getString(R.string.top_artists),
         right,
         top,
-        type.label(28f, 0xB3FFFFFF.toInt(), tracking = 0.16f),
+        type.label(28f, 0xB3FFFFFF.toInt()),
     )
 
     val rows = maxOf(songs.size, artists.size)
@@ -539,10 +537,10 @@ private fun drawAlbums(
 ): Float {
     if (albums.isEmpty()) return top
     canvas.drawText(
-        context.getString(R.string.top_albums).uppercase(context.resources.configuration.locales[0]),
+        context.getString(R.string.top_albums),
         MARGIN,
         top,
-        type.label(28f, 0xB3FFFFFF.toInt(), tracking = 0.16f),
+        type.label(28f, 0xB3FFFFFF.toInt()),
     )
     val size = 200f
     val gap = (POSTER_W - MARGIN * 2 - size * POSTER_ALBUMS) / (POSTER_ALBUMS - 1)
@@ -567,10 +565,10 @@ private fun drawGenres(canvas: Canvas, context: Context, type: Fonts, summary: R
     val genres = summary.genreRows(POSTER_GENRES)
     if (genres.isEmpty()) return
     canvas.drawText(
-        context.getString(R.string.top_genres).uppercase(context.resources.configuration.locales[0]),
+        context.getString(R.string.top_genres),
         MARGIN,
         top,
-        type.label(28f, 0xB3FFFFFF.toInt(), tracking = 0.16f),
+        type.label(28f, 0xB3FFFFFF.toInt()),
     )
     val paint = type.body(32f, Color.WHITE, bold = true)
     val chip = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x26FFFFFF }
@@ -590,7 +588,7 @@ private fun drawFooter(canvas: Canvas, context: Context, type: Fonts) {
         context.getString(R.string.counted_on_device_with_somimusic),
         MARGIN,
         POSTER_H - 64f,
-        type.label(24f, 0x73FFFFFF, tracking = 0.08f),
+        type.label(24f, 0x73FFFFFF),
     )
 }
 
@@ -729,7 +727,6 @@ internal fun ellipsised(text: String, paint: Paint, width: Float): String {
  * has more reason than any screen to be set in the type the app is set in.
  */
 internal class Fonts(context: Context) {
-    private val isPersian = context.resources.configuration.locales.get(0)?.language == "fa"
     private val heavy = SomiType.typeface(context, 800, wide = true)
     private val semibold = SomiType.typeface(context, 600)
     private val regular = SomiType.typeface(context, 400)
@@ -739,8 +736,7 @@ internal class Fonts(context: Context) {
     fun body(size: Float, color: Int, bold: Boolean = false) =
         paint(if (bold) semibold else regular, size, color)
 
-    fun label(size: Float, color: Int, tracking: Float = 0.10f) =
-        paint(semibold, size, color).apply { letterSpacing = if (isPersian) 0f else tracking }
+    fun label(size: Float, color: Int) = paint(semibold, size, color)
 
     private fun paint(face: Typeface, size: Float, color: Int) =
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {

@@ -127,7 +127,7 @@ object Backup {
     suspend fun readFrom(input: InputStream): Summary = withContext(Dispatchers.IO) {
         val file = runCatching { json.decodeFromStream(BackupFile.serializer(), input) }
             .getOrElse { error("That doesn't look like a SomiMusic backup") }
-        require(file.app == APP_TAG) { "That backup is from another app" }
+        require(file.app in APP_TAGS) { "That backup is from another app" }
         require(file.version <= SCHEMA_VERSION) {
             "That backup was written by a newer version of SomiMusic"
         }
@@ -154,6 +154,9 @@ object Backup {
     )
 
     private const val APP_TAG = "somimusic"
+
+    /** The second is what SomiMusic wrote until version 2. */
+    private val APP_TAGS = setOf(APP_TAG, "bitchord")
 
     /**
      * Bump when the shape below stops being readable by an older build. A file

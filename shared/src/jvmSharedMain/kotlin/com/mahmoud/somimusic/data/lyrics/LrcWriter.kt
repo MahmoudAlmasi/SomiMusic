@@ -71,6 +71,9 @@ private fun LyricLine.flattened(): String =
  */
 const val WORD_LYRICS_FIELD = "SOMIMUSIC_LYRICS"
 
+/** What the field was called in files downloaded before version 2. */
+const val EARLIER_WORD_LYRICS_FIELD = "BITCHORD_LYRICS"
+
 fun List<LyricLine>.toEnhancedLrc(): String {
     if (isEmpty()) return ""
     if (none { it.isWordSynced || it.background?.isWordSynced == true }) return ""

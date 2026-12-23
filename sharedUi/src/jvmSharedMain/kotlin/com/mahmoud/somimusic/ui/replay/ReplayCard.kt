@@ -159,11 +159,9 @@ fun ReplayCreditCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = label.uppercase(Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.W700,
-                letterSpacing = 1.8.sp,
-                color = Color.White.copy(alpha = 0.65f),
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White.copy(alpha = 0.72f),
             )
 
             // Weighted either side rather than pinned to the foot, so the figure
@@ -191,18 +189,13 @@ fun ReplayCreditCard(
                     Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = stringResource(Res.string.member_since).uppercase(Locale.getDefault()),
+                            text = stringResource(Res.string.member_since),
                             style = MaterialTheme.typography.labelSmall,
-                            fontSize = 7.sp,
-                            lineHeight = 8.sp,
-                            letterSpacing = 0.8.sp,
+                            fontSize = 9.sp,
                             color = Color.White.copy(alpha = 0.55f),
                             // Both lines to the right edge, not just the block.
                             // Column alignment places the text *box*; inside it
-                            // the two lines still set from the left, which left
-                            // "MEMBER / SINCE" hanging a few pixels off the date
-                            // under it — the one misalignment on the card that
-                            // catches the eye every time.
+                            // the lines still set from the left.
                             textAlign = TextAlign.End,
                         )
                         Embossed(text = memberSince, size = 12.sp)

@@ -129,6 +129,20 @@ class EmbeddedLyricsTest {
         assertEquals(lrc, EmbeddedLyrics.fromBytes(tagged))
     }
 
+    /** Version 2 took the app's own name for the field; what was downloaded before it still has the other. */
+    @Test
+    fun `word timings of a file from before version 2 are still read`() {
+        val words = "[00:01.00]<00:01.00>one <00:01.50>two"
+        val field = "BITCHORD_LYRICS=$words".toByteArray()
+        fun u32(value: Int) = byteArrayOf(value.toByte(), (value shr 8).toByte(), (value shr 16).toByte(), (value shr 24).toByte())
+        val comment = u32(0) + u32(1) + u32(field.size) + field
+        val flac = "fLaC".toByteArray() +
+            byteArrayOf(0, 0, 0, 34) + ByteArray(34) +
+            byteArrayOf(0x84.toByte(), 0, 0, comment.size.toByte()) + comment
+
+        assertEquals(words, EmbeddedLyrics.fromBytes(flac))
+    }
+
     /**
      * A cover is a `data` box too, and it sits in the same `ilst` as the lyrics.
      * Reading the first one that turns up rather than the lyrics' own would

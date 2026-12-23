@@ -50,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
@@ -589,7 +588,6 @@ private fun StatTile(label: String, value: String, dark: Boolean, modifier: Modi
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = textColor.copy(alpha = 0.55f),
-            letterSpacing = 1.sp,
         )
     }
 }

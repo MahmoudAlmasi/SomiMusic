@@ -69,7 +69,6 @@ import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -193,8 +192,7 @@ fun PlaylistPickerSheet(
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 }
                 SheetHeading(
-                    stringResource(if (song != null || songs.isNotEmpty()) R.string.add_to_playlist else R.string.your_playlists)
-                        .uppercase(Locale.getDefault()),
+                    stringResource(if (song != null || songs.isNotEmpty()) R.string.add_to_playlist else R.string.your_playlists),
                 )
 
                 ActionRow(
@@ -507,7 +505,7 @@ private fun NewPlaylistForm(
 
         // A playlist on the device is seen by whoever holds the device.
         if (!offline) {
-            SheetHeading(stringResource(R.string.who_can_see_it).uppercase(Locale.getDefault()))
+            SheetHeading(stringResource(R.string.who_can_see_it))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

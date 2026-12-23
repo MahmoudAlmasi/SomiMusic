@@ -60,7 +60,7 @@ object DownloadStore {
     const val FOLDER = "SomiMusic"
 
     /** [FOLDER], and the one earlier versions saved to, whose files are still the listener's. */
-    val FOLDERS = listOf(FOLDER, "SomiMusic")
+    val FOLDERS = listOf(FOLDER, "BitChord")
 
     private val relativePath = "${Environment.DIRECTORY_MUSIC}/$FOLDER"
 

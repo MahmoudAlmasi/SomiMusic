@@ -24,8 +24,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import com.mahmoud.somimusic.ui.haptics.HapticsSettings
@@ -72,10 +70,7 @@ fun PillSegmentedControl(
     val density = LocalDensity.current
     val style = MaterialTheme.typography.labelMedium
     val measurer = rememberTextMeasurer()
-    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val trackColor = TRACK_FILL.copy(alpha = if (light) LIGHT_TRACK_ALPHA else DARK_TRACK_ALPHA)
-    val pillColor = if (light) Color.White else DARK_PILL
-    val labelColor = if (light) Color.Black else Color.White
+    val colors = MaterialTheme.colorScheme
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val selected = selectedIndex.takeIf { it in options.indices }
 
@@ -83,7 +78,7 @@ fun PillSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .clip(TrackShape)
-            .background(trackColor),
+            .background(colors.surfaceContainerHighest),
     ) {
         val inset = with(density) { TRACK_PADDING.toPx() }
         val labelPadding = with(density) { LABEL_PADDING.toPx() }
@@ -159,7 +154,7 @@ fun PillSegmentedControl(
                                 }
                             }
                             .clip(PillShape)
-                            .background(pillColor),
+                            .background(colors.primaryContainer),
                     )
                 }
                 options.forEachIndexed { index, label ->
@@ -185,7 +180,11 @@ fun PillSegmentedControl(
                         Text(
                             text = label,
                             style = style,
-                            color = if (index in disabled) labelColor.copy(alpha = DISABLED_LABEL_ALPHA) else labelColor,
+                            color = when (index) {
+                                selected -> colors.onPrimaryContainer
+                                in disabled -> colors.onSurface.copy(alpha = DISABLED_LABEL_ALPHA)
+                                else -> colors.onSurface
+                            },
                             maxLines = 1,
                             softWrap = false,
                         )
@@ -204,14 +203,6 @@ private fun Modifier.atX(x: Float): Modifier = layout { measurable, constraints 
 
 private val TrackShape = SquirclePillShape()
 private val PillShape = SquirclePillShape()
-
-/** Apple's tertiary fill: a grey at a quarter on dark and an eighth on light. */
-private val TRACK_FILL = Color(0xFF767680)
-private const val DARK_TRACK_ALPHA = 0.24f
-private const val LIGHT_TRACK_ALPHA = 0.12f
-
-/** The selected segment on dark, Apple's lifted grey; on light it is white. */
-private val DARK_PILL = Color(0xFF636366)
 
 private val TRACK_PADDING = 4.dp
 /** Air either side of a label: past this a segment reads as a word, not a cramped tab. */
