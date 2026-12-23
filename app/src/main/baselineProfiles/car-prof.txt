@@ -2,21 +2,21 @@
 # only a trusted controller such as Android Auto may bind the library session, so the generator
 # can't record it. Without these rules the car path is only precompiled while a blanket
 # wildcard profile is in place.
-HSPLcom/music/bitchord/playback/PlaybackService$MediaLibraryCallback;->**(**)**
-HSPLcom/music/bitchord/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
-HSPLcom/music/bitchord/playback/CarArtwork;->**(**)**
-HSPLcom/music/bitchord/playback/CarArtworkProvider;->**(**)**
-HSPLcom/music/bitchord/playback/ShortLivedCache;->**(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*forCar*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*withInlineCovers*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createFolderItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createGridPlaylistItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createInfoItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*loadFailedItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*autoBrowseItems*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*browsePage*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*fetchBrowsePage*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*browseItemToGridItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*buildContentStyleBundle*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*playableStyleFor*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*paginate*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService$MediaLibraryCallback;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/CarArtwork;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/CarArtworkProvider;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/ShortLivedCache;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*forCar*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*withInlineCovers*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createFolderItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createGridPlaylistItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createInfoItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*loadFailedItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*autoBrowseItems*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*browsePage*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*fetchBrowsePage*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*browseItemToGridItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*buildContentStyleBundle*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*playableStyleFor*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*paginate*(**)**

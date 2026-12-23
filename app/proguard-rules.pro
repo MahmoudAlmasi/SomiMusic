@@ -66,7 +66,7 @@
 -keep class io.ktor.** { *; }
 # Our own @Serializable models, whole: kotlinx.serialization's bundled rules
 # cover the generated serializers, and keeping the classes too costs little.
--keep @kotlinx.serialization.Serializable class com.music.bitchord.** { *; }
+-keep @kotlinx.serialization.Serializable class com.mahmoud.somimusic.** { *; }
 -keep @kotlinx.serialization.Serializable class com.my.kizzy.** { *; }
 
 # ---- WebView bridges ------------------------------------------------------------
@@ -80,7 +80,7 @@
 # mbassy's EL filters, SMBJ's Kerberos and Ktor's IntelliJ debugger probe. None
 # of them exist on Android and none of those paths run here — the debug build,
 # which R8 never touches, has always lived without them.
-# Ktor server's development auto-reload, which BitChord Connect never turns on.
+# Ktor server's development auto-reload, which SomiMusic Connect never turns on.
 -dontwarn com.sun.nio.file.SensitivityWatchEventModifier
 -dontwarn java.beans.**
 -dontwarn java.lang.management.**
@@ -89,7 +89,7 @@
 -dontwarn jdk.dynalink.**
 -dontwarn org.ietf.jgss.**
 
-# ---- "BitChord for Wear OS": the ADB client that installs the watch app ----
+# ---- "SomiMusic for Wear OS": the ADB client that installs the watch app ----
 # libadb-android drives the pairing and transport through Conscrypt and SPAKE2,
 # both of which reach their native halves by name.
 -keep class io.github.muntashirakon.adb.** { *; }
