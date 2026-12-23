@@ -247,26 +247,27 @@
                 <data android:host="youtu.be" />
             </intent-filter>
 
-            <!-- Public Listen Together invites. autoVerify makes a tap open
-                 BitChord directly once the domain publishes its assetlinks
-                 association for the production signing certificate. -->
+            <!-- Listen Together invitations. autoVerify makes a tap open the
+                 app directly once party-worker/ knows the certificate the app
+                 is signed with (APP_CERTIFICATE); until then the page opens in
+                 the browser and opens the app from there. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="bitchord.kushagrasingh.in"
+                    android:host="somimusic-party.somitv.workers.dev"
                     android:pathPattern="/invite/......" />
             </intent-filter>
 
-            <!-- Custom scheme for Listen Together invites on custom server deployments. -->
+            <!-- What the invitation page opens, on any server. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="bitchord"
+                    android:scheme="somimusic"
                     android:host="party" />
             </intent-filter>
 

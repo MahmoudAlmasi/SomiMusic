@@ -6,21 +6,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.net.URI
 import java.net.URLDecoder
-import java.net.URLEncoder
 
 data class ParsedJamInvite(
     val code: String,
     val serverUrl: String? = null,
 )
 
-/** Relays a BitChord web or scheme invite from [com.music.bitchord.MainActivity] to Compose. */
+/** Hands an invitation that opened the app from [com.music.bitchord.MainActivity] to Compose. */
 object JamInviteLink {
 
-    const val ORIGIN = "https://bitchord.kushagrasingh.in"
+    private const val EXTRA_CONSUMED = "somimusic.jamInviteConsumed"
 
-    private const val EXTRA_CONSUMED = "bitchord.jamInviteConsumed"
-    private const val HOST = "bitchord.kushagrasingh.in"
-    private const val CUSTOM_SCHEME = "bitchord"
+    /** SomiMusic's own server, as the manifest names it too. */
+    private const val HOST = "somimusic-party.somitv.workers.dev"
+    private const val CUSTOM_SCHEME = "somimusic"
     private const val CUSTOM_HOST = "party"
 
     private val _pending = MutableStateFlow<ParsedJamInvite?>(null)
@@ -49,8 +48,8 @@ object JamInviteLink {
 
     /**
      * Parses an incoming invite:
-     * 1. bitchord://party/<CODE>?server=<SERVER>
-     * 2. https://bitchord.kushagrasingh.in/invite/<CODE>?server=<SERVER>
+     * 1. somimusic://party/<CODE>?server=<SERVER>, which every server's invitation page opens
+     * 2. https://somimusic-party.somitv.workers.dev/invite/<CODE>
      */
     fun parseInvite(value: String?): ParsedJamInvite? {
         val uri = runCatching { URI(value ?: return null) }.getOrNull() ?: return null
@@ -59,7 +58,7 @@ object JamInviteLink {
         val query = uri.rawQuery
         val server = extractQueryParam(query, "server")?.let { sanitizeServerUrl(it) }
 
-        // 1. Custom scheme: bitchord://party/<CODE> or bitchord://party?code=<CODE>
+        // 1. somimusic://party/<CODE> or somimusic://party?code=<CODE>
         if (scheme == CUSTOM_SCHEME && host == CUSTOM_HOST) {
             val pathPart = uri.path.orEmpty().trim('/').takeIf { it.isNotBlank() }
             val candidate = pathPart ?: extractQueryParam(query, "code") ?: return null
@@ -67,7 +66,7 @@ object JamInviteLink {
             return ParsedJamInvite(code = code, serverUrl = server)
         }
 
-        // 2. Official web domain: https://bitchord.kushagrasingh.in/invite/<CODE>
+        // 2. The page itself, opened in the app instead of in the browser.
         if (scheme == "https" && host == HOST) {
             val match = INVITE_PATH.matchEntire(uri.path.orEmpty()) ?: return null
             val code = match.groupValues[1].uppercase()
@@ -77,25 +76,8 @@ object JamInviteLink {
         return null
     }
 
-    fun url(code: String, customServer: String? = null): String {
-        val base = customServer?.trim()?.trimEnd('/')
-        return if (!base.isNullOrBlank() && !base.equals(ORIGIN, ignoreCase = true)) {
-            "$base/invite/${code.uppercase()}"
-        } else {
-            "$ORIGIN/invite/${code.uppercase()}"
-        }
-    }
-
-    fun schemeUrl(code: String, customServer: String? = null): String {
-        val normalizedCode = code.uppercase()
-        val base = customServer?.trim()?.trimEnd('/')
-        return if (!base.isNullOrBlank()) {
-            val encoded = runCatching { URLEncoder.encode(base, "UTF-8") }.getOrDefault(base)
-            "bitchord://party/$normalizedCode?server=$encoded"
-        } else {
-            "bitchord://party/$normalizedCode"
-        }
-    }
+    /** The invitation to share: a page on the server that holds the party, which opens the app. */
+    fun url(code: String, server: String): String = "${server.trim().trimEnd('/')}/invite/${code.uppercase()}"
 
     private fun cleanCode(raw: String): String? {
         val cleaned = raw.filter { it.isLetterOrDigit() }.uppercase()

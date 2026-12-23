@@ -34,7 +34,7 @@ class CarArtworkTest {
 
     @Test
     fun `the party invite QR is served like a cover`() {
-        val qr = CarArtwork.QR_PREFIX + "https://bitchord.kushagrasingh.in/invite/ABC123"
+        val qr = CarArtwork.QR_PREFIX + "https://somimusic-party.somitv.workers.dev/invite/ABC123"
         assertEquals(qr, CarArtwork.lookup(CarArtwork.register(qr)!!))
     }
 

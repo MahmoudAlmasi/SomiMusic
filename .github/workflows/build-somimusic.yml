@@ -5,10 +5,9 @@ on:
     branches: [main]
     paths-ignore: &elsewhere
       - '**.md'
-      - 'backend/**'
       - 'cloudflare-worker/**'
       - 'docs/**'
-      - 'web/**'
+      - 'party-worker/**'
   pull_request:
     paths-ignore: *elsewhere
   workflow_dispatch:

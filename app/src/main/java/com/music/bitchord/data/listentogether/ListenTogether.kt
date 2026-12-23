@@ -197,7 +197,7 @@ object ListenTogether {
          * it — the host is never locked out of their own party, and a device
          * that is not in one is not in this feature's business at all. The
          * server enforces the same rule, so this is what the app shows rather
-         * than what makes it true; see `backend/party.MayControl`.
+         * than what makes it true; see `CONTROLS` in party-worker/party.js.
          *
          * Host is reassigned when a host leaves, so this can go false under a
          * listener mid-party. Everything reading it has to follow.
@@ -402,11 +402,8 @@ object ListenTogether {
     private var activePartyServerBase: String? = null
     fun activePartyServerBase(): String? = activePartyServerBase
 
-    /** The invite URL for a code, pointing at whichever server holds the party. */
-    fun inviteLink(code: String): String {
-        val host = activePartyServerBase()
-        return if (host == null || host == defaultServer) JamInviteLink.url(code, null) else JamInviteLink.url(code, host)
-    }
+    /** The invitation to a party, on whichever server holds it. */
+    fun inviteLink(code: String): String = JamInviteLink.url(code, activePartyServerBase() ?: defaultServer)
 
     /** Whether idle operations are currently falling back to the default server. */
     val isUsingDefaultFallback: Boolean

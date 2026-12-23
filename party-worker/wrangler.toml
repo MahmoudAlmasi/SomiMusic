@@ -1,0 +1,31 @@
+# The Listen Together server behind https://somimusic-party.somitv.workers.dev; see README.md.
+name = "somimusic-party"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "PARTIES"
+class_name = "PartyRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PartyRoom"]
+
+# Parties somebody can start in a minute, counted for each address.
+[[ratelimits]]
+name = "CREATE_LIMITER"
+namespace_id = "7002"
+
+[ratelimits.simple]
+limit = 6
+period = 60
+
+# Once the app is signed with its own key, its certificate's SHA-256 fingerprint
+# here lets Android open invitations in the app without this server's page.
+# [vars]
+# APP_CERTIFICATE = "AA:BB:..."
+
+[observability]
+enabled = true
