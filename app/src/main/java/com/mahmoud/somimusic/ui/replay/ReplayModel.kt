@@ -154,7 +154,10 @@ fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<H
             context.replayCount(distinctSongs, R.plurals.replay_song_count),
             context.replayCount(distinctArtists, R.plurals.replay_artist_count),
         )
-        ReplayStoryPage.SUMMARY -> context.getString(R.string.replay_headline_summary, localizedLabel(context))
+        ReplayStoryPage.SUMMARY -> context.getString(
+            R.string.replay_headline_summary,
+            if (period == ReplayPeriod.THIS_YEAR) counted(LocalDate.now().year) else localizedLabel(context),
+        )
     },
 )
 

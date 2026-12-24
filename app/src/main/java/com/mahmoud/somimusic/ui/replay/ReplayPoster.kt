@@ -198,7 +198,7 @@ private fun drawLeaderboard(
 
     val textX = MARGIN + hero + 48f
     val textWidth = POSTER_W - MARGIN - textX
-    val title = type.heading(78f, Color.WHITE)
+    val title = type.heading(78f, Color.WHITE).fitted(lead.title, textWidth, 54f)
     sheet.text(ellipsised(lead.title, title, textWidth), textX, top + 86f, title)
     var y = top + 86f
     lead.subtitle?.let {
@@ -243,7 +243,7 @@ private fun drawLeaderboard(
 /** The genre card: one word, big, then the rest as a ranked list. */
 private fun drawBigList(sheet: Sheet, context: Context, type: Fonts, rows: List<ReplayRow>, top: Float) {
     val lead = rows.firstOrNull() ?: return
-    val word = type.heading(150f, Color.WHITE)
+    val word = type.heading(150f, Color.WHITE).fitted(lead.title, CONTENT_W, 72f)
     sheet.text(ellipsised(lead.title, word, CONTENT_W), MARGIN, top + 120f, word)
     sheet.text(formatListening(context, lead.ms), MARGIN, top + 186f, type.body(46f, 0x99FFFFFF.toInt()))
 
@@ -752,6 +752,11 @@ internal fun drawLogo(canvas: Canvas, context: Context, right: Float, baseline: 
         setLocalMatrix(Matrix().apply { setRectToRect(whole, circle, Matrix.ScaleToFit.FILL) })
     }
     canvas.drawOval(circle, paint)
+}
+
+/** The same paint, set as much smaller as [text] needs to fit into [width], but never under [least]. */
+private fun Paint.fitted(text: String, width: Float, least: Float): Paint = apply {
+    textSize = (textSize * width / measureText(text).coerceAtLeast(1f)).coerceIn(least, textSize)
 }
 
 /** Trims [text] to [width], with an ellipsis, the way a single-line row would. */

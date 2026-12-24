@@ -30,6 +30,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,6 +68,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
 import coil3.compose.AsyncImage
@@ -670,15 +673,19 @@ private fun ColumnScope.Genres(summary: ReplaySummary, headline: List<HeadlineRu
     val lead = rows.firstOrNull() ?: return
     Headline(headline)
     Spacer(Modifier.weight(1f))
-    Text(
+    // One word, as large as the card is wide: a long one is set smaller rather
+    // than broken in two.
+    BasicText(
         text = lead.title,
-        style = MaterialTheme.typography.displayLarge,
-        fontSize = 60.sp,
-        lineHeight = 62.sp,
-        fontWeight = FontWeight.W800,
-        color = Color.White,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.displayLarge.copy(
+            fontSize = 60.sp,
+            lineHeight = 1.05.em,
+            fontWeight = FontWeight.W800,
+            color = Color.White,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 26.sp, maxFontSize = 60.sp, stepSize = 1.sp),
     )
     Text(
         text = formatListening(context, lead.ms),
