@@ -2,11 +2,14 @@ package com.mahmoud.somimusic
 
 import com.mahmoud.somimusic.data.model.EntityType
 import com.mahmoud.somimusic.data.model.SearchHistoryEntity
+import com.mahmoud.somimusic.data.model.isVideo
 import com.mahmoud.somimusic.data.model.toSong
 import com.mahmoud.somimusic.data.model.withCorrectedType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchHistoryTrackMappingTest {
@@ -28,6 +31,22 @@ class SearchHistoryTrackMappingTest {
         assertEquals("Test Song", song.title)
         assertEquals("Test Artist", song.artist)
         assertEquals("https://example.com/art.jpg", song.thumbnailUrl)
+    }
+
+    @Test
+    fun `a video found on YouTube is played as one`() {
+        val video = SearchHistoryEntity(
+            id = "vid_456",
+            title = "How a volcano works",
+            subtitle = "Earth in Slow Motion",
+            artworkUrl = null,
+            entityType = EntityType.VIDEO,
+        )
+
+        assertTrue(video.isVideo)
+        assertEquals(true, video.toSong()?.isVideo)
+        assertFalse(video.copy(entityType = EntityType.TRACK).isVideo)
+        assertEquals(false, video.copy(entityType = EntityType.TRACK).toSong()?.isVideo)
     }
 
     @Test
