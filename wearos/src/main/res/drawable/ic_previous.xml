@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- From Phosphor Icons, made by tools/icons.py. -->
+<!-- Made by tools/icons.py; the glyph is SomiMusic's own. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <group
-        android:scaleX="0.09375"
-        android:scaleY="0.09375"
-        android:translateX="0"
-        android:translateY="0">
+        android:scaleX="0.028125"
+        android:scaleY="0.028125"
+        android:translateX="-1.5"
+        android:translateY="-1.5">
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z" />
+            android:pathData="M764,666.2 A58,58 0 0 1 678.2 717.1 L337.2,530.9 A58,58 0 0 1 337.2 429.1 L678.2,242.9 A58,58 0 0 1 764 293.8 Z M176,256 A42,42 0 0 1 260 256 L260,704 A42,42 0 0 1 176 704 Z" />
     </group>
 </vector>

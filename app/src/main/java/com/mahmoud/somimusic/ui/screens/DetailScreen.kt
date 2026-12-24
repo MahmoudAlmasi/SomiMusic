@@ -1008,7 +1008,10 @@ private fun ReleaseHeader(
             // placeholder sleeve rather than an empty square. Not shown while a
             // real one is still on its way, so a loading cover doesn't flash
             // a glyph first.
-            if (page.thumbnailUrl == null || artFailed) {
+            val place = musicPlace(page.browseId)
+            if (place != null) {
+                PlacePicture(place, Modifier.matchParentSize())
+            } else if (page.thumbnailUrl == null || artFailed) {
                 CoverPlaceholder(
                     icon = page.placeholderIcon(),
                     base = palette.elevated,

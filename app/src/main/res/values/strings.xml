@@ -432,7 +432,7 @@
     <string name="show_total_duration">Show total duration</string>
     <string name="show_total_duration_subtitle">Shows the song\'s full length instead of the time remaining</string>
     <string name="animated_cover_art_subtitle">Plays the looping video some releases ship instead of a still sleeve</string>
-    <string name="dont_repeat_songs_subtitle">AutoPlay won’t suggest a song already played or suggested this session</string>
+    <string name="dont_repeat_songs_subtitle">Auto DJ won’t suggest a song already played or suggested this session</string>
     <string name="download_quality_subtitle">%1$s per track, whatever the connection</string>
     <string name="filter_non_music_audio">Filter non-music audio</string>
     <string name="filter_non_music_audio_subtitle">Hides clips under 30 seconds, WAV files, voice notes, recordings and system sounds</string>
@@ -1395,7 +1395,7 @@
     <string name="network">Network</string>
     <string name="proxy">Proxy</string>
     <string name="proxy_subtitle">Route SomiMusic through an HTTP, HTTPS or SOCKS5 proxy.</string>
-    <string name="proxy_off">Off - using a direct connection</string>
+    <string name="proxy_off">Off, connected directly</string>
     <string name="proxy_not_configured">Enabled, but no endpoint is set</string>
     <string name="proxy_on">On</string>
     <string name="proxy_enable">Use a proxy</string>

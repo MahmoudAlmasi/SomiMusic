@@ -205,10 +205,10 @@ ic_notification_shuffle shuffle
 ic_notification_shuffle_off shuffle dim
 ic_widget_heart heart
 ic_widget_heart_filled heart:fill
-ic_widget_next skip-forward:fill
+ic_widget_next @next
 ic_widget_pause pause:fill lit
 ic_widget_play play:fill lens
-ic_widget_previous skip-back:fill
+ic_widget_previous @previous
 ic_widget_shuffle shuffle
 """
 
@@ -219,11 +219,11 @@ ic_headphones headphones
 ic_heart heart
 ic_heart_filled heart:fill
 ic_more dots-three
-ic_next skip-forward:fill
+ic_next @next
 ic_pause pause:fill lit
 ic_phone device-mobile
 ic_play play:fill lens
-ic_previous skip-back:fill
+ic_previous @previous
 ic_queue queue
 ic_repeat repeat
 ic_shuffle shuffle
@@ -274,7 +274,12 @@ TILE = "M10,0h28a10,10 0,0 1,10 10v28a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10
 
 
 def glyph_path(assets, glyph):
-    """The one path that a glyph is, bold unless its name says otherwise."""
+    """The one path that a glyph is, bold unless its name says otherwise.
+
+    "@next" and "@previous" are the player's own, ic_player_next.xml and its twin."""
+    if glyph.startswith("@"):
+        drawn = pathlib.Path(__file__).parent.parent / "sharedUi/src/commonMain/composeResources/drawable"
+        return re.search(r'pathData="([^"]+)"', (drawn / f"ic_player_{glyph[1:]}.xml").read_text())[1]
     name, _, weight = glyph.partition(":")
     weight = weight or "bold"
     paths = re.findall(r'<path d="([^"]+)"', (assets / weight / f"{name}-{weight}.svg").read_text())
@@ -299,10 +304,11 @@ LENS_PATH = f'''    <group
 '''
 
 
-def drawable(path, look):
-    """The 256 units of a glyph on the grid Android gives an icon of this kind."""
+def drawable(path, look, grid=256):
+    """The [grid] units of a glyph on the grid Android gives an icon of this kind."""
     size = 48 if look in ("tile", "lens", "lit") else 24
-    glyph = {"tile": 26, "dot": 19, "lens": 19, "lit": 19}.get(look, 24)
+    # The player's own arrows leave more room around them.
+    glyph = {"tile": 26, "dot": 19, "lens": 19, "lit": 19}.get(look, 24 if grid == 256 else 27)
     shift = (size - glyph) / 2
     up = {"dot": 2.5, "lens": 1.7, "lit": 1.7}.get(look, 0)
     color = {"tile": "#FF1F1003", "dim": "#4DFFFFFF", "lens": "#FF080A0E", "lit": "#FF1F1003"}.get(look, "#FFFFFFFF")
@@ -319,15 +325,15 @@ def drawable(path, look):
         "lit": LENS_PATH.format(color="#FFFFA040"),
     }.get(look, "")
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- From Phosphor Icons, made by tools/icons.py. -->
+<!-- Made by tools/icons.py; the glyph is {"SomiMusic's own" if grid == 960 else "from Phosphor Icons"}. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="{size}dp"
     android:height="{size}dp"
     android:viewportWidth="{size}"
     android:viewportHeight="{size}">
 {extra}    <group
-        android:scaleX="{glyph / 256:.5g}"
-        android:scaleY="{glyph / 256:.5g}"
+        android:scaleX="{glyph / grid:.5g}"
+        android:scaleY="{glyph / grid:.5g}"
         android:translateX="{shift:g}"
         android:translateY="{shift - up:g}">
         <path
@@ -353,7 +359,8 @@ def main():
         for entry in table.strip().splitlines():
             name, glyph, *look = entry.split()
             file = root / f"{module}/src/main/res/drawable/{name}.xml"
-            file.write_text(drawable(glyph_path(assets, glyph), "".join(look)))
+            grid = 960 if glyph.startswith("@") else 256
+            file.write_text(drawable(glyph_path(assets, glyph), "".join(look), grid))
 
 
 if __name__ == "__main__":

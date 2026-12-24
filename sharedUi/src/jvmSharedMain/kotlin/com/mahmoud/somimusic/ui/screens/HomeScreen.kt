@@ -49,7 +49,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlin.random.Random
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -1092,28 +1091,6 @@ internal fun NewShelfCard(
     }
 }
 
-/** The card of a place that music is kept in: its glyph in the lens, on a colour of its own. */
-@Composable
-private fun PlaceCard(color: Color, icon: ImageVector) {
-    val sky = remember(color) { sky(color) }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .background(sky),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.fillMaxSize(0.78f).clip(LensShape).background(Color.White.copy(alpha = 0.16f)))
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(38.dp),
-        )
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ShelfCard(
@@ -1131,29 +1108,25 @@ internal fun ShelfCard(
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .contextClick(onLongPress),
     ) {
-        when (item.browseId) {
-            "local:downloads" -> PlaceCard(Color(0xFF2F6FB0), AppIcons.Download)
-            "local:all" -> PlaceCard(Color(0xFF1C8A78), AppIcons.LibraryMusic)
-            "local:cache" -> PlaceCard(Color(0xFF7A4FB5), AppIcons.Cached)
-            "local:webdav" -> PlaceCard(Color(0xFFC4591B), AppIcons.Folder)
-            "local:smb" -> PlaceCard(Color(0xFF55667E), AppIcons.Storage)
-            else -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
-                        .coverGround(),
-                ) {
-                    AsyncImage(
-                        model = item.thumbnailUrl.artworkAt(CARD_ART_PX),
-                        contentDescription = null,
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
-                }
+        val place = musicPlace(item.browseId)
+        if (place != null) {
+            PlacePicture(place, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .thumbnailBorder(RoundedCornerShape(12.dp))
+                    .coverGround(),
+            ) {
+                AsyncImage(
+                    model = item.thumbnailUrl.artworkAt(CARD_ART_PX),
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
             }
         }
         Spacer(Modifier.height(10.dp))
