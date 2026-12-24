@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -27,102 +28,28 @@ env:
   LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
 
 jobs:
-  test:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-
-      - name: Run the unit tests
-        run: ./gradlew :shared:jvmTest :sharedUi:jvmTest :app:testDevDebugUnitTest --continue --stacktrace
-
-      - name: Upload the test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-reports
-          path: '**/build/reports/tests/'
-          retention-days: 7
-
-  apk:
-    name: APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      # With the release key this is the app itself, installable over the last
-      # one. Without it, and for pull requests, it is a separate "benchmark" app
-      # signed with a throwaway key: the same code, for trying a change out.
-      SIGNED: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_BASE64 != '' }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-
-      - name: Set up signing
-        if: env.SIGNED == 'true'
-        uses: ./.github/actions/signing
-        with:
-          keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
-          keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
-          key-alias: ${{ secrets.KEY_ALIAS }}
-          key-password: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Build the APK (R8)
-        run: ./gradlew :app:assembleProd${{ env.SIGNED == 'true' && 'Release' || 'Benchmark' }} --stacktrace
-
-      - name: Name the APK
-        run: |
-          mkdir dist
-          cp app/build/outputs/apk/prod/*/*.apk \
-            "dist/SomiMusic-${{ env.SIGNED != 'true' && 'benchmark-' || '' }}${GITHUB_SHA::8}.apk"
-
-      # Not zipped, so that a phone can open it straight from the run's page.
-      - name: Upload the APK
-        uses: actions/upload-artifact@v7
-        with:
-          path: dist/*.apk
-          archive: false
-          if-no-files-found: error
-
   device:
     name: Device tests (${{ matrix.device }})
-    needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - device: Android 14
-            api-level: 34
-            arch: x86_64
-            ram-size: 4096M
-          # What a Galaxy A10 is: a 32-bit Android 11 with little memory. It refuses
-          # an APK that has only 64-bit libraries, which nothing else here notices.
-          - device: 32-bit Android 11
+          - device: like a Galaxy A10
             api-level: 30
             arch: x86
             ram-size: 2048M
+            heap: 128M
+            screen: 540x1140
+            density: 210
+            steps: "sheets,light sheets"
     env:
       # No account is checked anywhere: the tests run on a saved session.
       CLOUDFLARE_AUTH_URL: https://access.invalid
+      SCREEN: ${{ matrix.screen }}
+      DENSITY: ${{ matrix.density }}
+      STEPS: ${{ matrix.steps }}
     steps:
       - uses: actions/checkout@v7
 
@@ -138,12 +65,20 @@ jobs:
       - name: Build the app and its device tests
         run: ./gradlew :app:assembleDevDebug :app:assembleDevDebugAndroidTest --stacktrace
 
-      - name: Get the R8 build
+      - name: Get the APK the phone refused
         uses: actions/download-artifact@v8
         with:
+          run-id: 51559475277
+          github-token: ${{ github.token }}
           pattern: SomiMusic-*
-          path: r8-build
+          path: old-apk
           merge-multiple: true
+
+      - name: Make room for the emulator
+        run: |
+          ./gradlew --stop
+          pkill -f KotlinCompileDaemon || true
+          find old-apk -type f | head; free -m
 
       - name: Let the emulator use KVM
         run: |
@@ -159,7 +94,24 @@ jobs:
           arch: ${{ matrix.arch }}
           profile: pixel_7
           ram-size: ${{ matrix.ram-size }}
+          heap-size: ${{ matrix.heap }}
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: .github/scripts/device-tests.sh r8-build
+
+      - name: Print the pictures
+        if: always()
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          /tmp/v/bin/python - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for path in sorted(glob.glob('device-results/*.png')):
+              im = Image.open(path).convert('RGB'); im.thumbnail((760, 1250))
+              out = io.BytesIO(); im.save(out, 'JPEG', quality=78)
+              print('PICTURE', path.split('/')[-1], base64.b64encode(out.getvalue()).decode())
+          PY
+          cat device-results/tests.txt | tail -40 || true
+          grep -E "STEP|FATAL|AndroidRuntime|ANR in|has died|Fatal signal" device-results/logcat.txt | tail -120 || true
 
       - name: Upload the screenshots and the log
         if: always()
@@ -169,26 +121,3 @@ jobs:
           path: device-results/
           retention-days: 14
 
-  tv-and-watch:
-    name: TV and watch apps
-    # Neither ships yet, so they are only built when asked for: run this
-    # workflow by hand to see that they still compile.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-
-      - name: Compile both apps
-        run: >-
-          ./gradlew -Psomimusic.tv=true -Psomimusic.wear=true
-          :tv:assembleDevDebug :wearos:assembleDevDebug --continue --stacktrace

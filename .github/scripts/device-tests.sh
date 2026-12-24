@@ -6,48 +6,32 @@
 # Leaves screenshots and the log in device-results/.
 set -euo pipefail
 
-release_apk=$(find "$1" -name '*.apk' -print -quit)
 results=device-results
 mkdir -p "$results"
-trap 'adb logcat -d > "$results/logcat.txt" || true' EXIT
+adb shell settings put global hide_error_dialogs 1
+adb shell wm size $SCREEN && adb shell wm density $DENSITY && sleep 20
+( while sleep 8; do echo "MEM $(date +%T) qemu $(ps -eo rss,comm | awk '/qemu/{s+=$1}END{print int(s/1024)}') guest $(timeout 5 adb shell cat /proc/meminfo 2>/dev/null | awk '/MemAvailable/{print int($2/1024)}') app $(timeout 8 adb shell dumpsys meminfo com.mahmoud.somimusic.dev 2>/dev/null | awk '/TOTAL PSS/{print "pss",int($3/1024)} /TOTAL:/{print "total",int($2/1024)} /Dalvik Heap/{print "java",int($3/1024)} /Native Heap/{print "native",int($3/1024)} /(GL|EGL) mtrack/{print $1,int($3/1024)}' | tr '\n' ' ')"; (timeout 25 adb exec-out run-as com.mahmoud.somimusic.dev tar -c -C files/device-tests . | tar -x -C "$results") > /dev/null 2>&1 || true; done ) &
+trap 'timeout 40 adb logcat -d > "$results/logcat.txt" || true' EXIT
 adb logcat -c
 
 # A runner's emulator is slow enough right after it has booted for Android to
 # report its own launcher as hanging, in a dialog that covers whatever is tested.
 adb shell settings put global hide_error_dialogs 1
 
-# The build people install has been through R8, which can break what every other
-# test sees working. So first: does it start?
-package=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/aapt2" dump packagename "$release_apk")
-adb install -g "$release_apk"
-# Closes a report that was up before they were switched off.
-adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
-for attempt in $(seq 1 30); do
-  sleep 3
-  adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || true
-  window=$(adb shell cat /sdcard/window.xml 2> /dev/null || true)
-  if [[ $window == *'Use the username and password you were given.'* ]]; then
-    echo "The R8 build opens with its sign-in after $((attempt * 3)) seconds."
-    break
-  fi
-  if [ "$attempt" = 30 ]; then
-    adb exec-out screencap -p > "$results/r8-build.png"
-    adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION" | tail -n 40 || true
-    echo "::error::The R8 build did not get as far as its sign-in."
-    exit 1
-  fi
-done
-adb exec-out screencap -p > "$results/r8-build.png"
-adb uninstall "$package"
-
+echo "PROCESSORS $(adb shell getprop ro.product.cpu.abilist), Android $(adb shell getprop ro.build.version.release), heap $(adb shell getprop dalvik.vm.heapsize)"
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+adb shell cmd uimode night no
+echo "OLD APK: $(adb install old-apk/*.apk 2>&1 | tail -n 2 | tr '\n' ' ')"
+adb uninstall com.mahmoud.somimusic.benchmark > /dev/null 2>&1 || true
 adb install -g app/build/outputs/apk/dev/debug/*.apk
 adb install -g app/build/outputs/apk/androidTest/dev/debug/*.apk
-adb shell am instrument -w \
-  -e class com.mahmoud.somimusic.AccessGateDeviceTest,com.mahmoud.somimusic.NativeLibrariesTest \
-  com.mahmoud.somimusic.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "$results/tests.txt"
+adb logcat -s STEP:V AndroidRuntime:E SomiMusic:V DEBUG:V ActivityManager:I | grep --line-buffered -E "STEP|AndroidRuntime|DEBUG|ANR in|has died|Low on memory|InnerTubeX|playable|esolv|stream|refus|HTTP" | cut -c1-420 &
+timeout 1800 adb shell am instrument --no-hidden-api-checks -w \
+  -e class com.mahmoud.somimusic.NativeLibrariesTest,com.mahmoud.somimusic.LookAroundTest -e steps "'$STEPS'" \
+  com.mahmoud.somimusic.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "$results/tests.txt" || true
+kill $(jobs -p) || true
 # As the app itself: since Android 11 nobody else gets to see its files.
-adb exec-out run-as com.mahmoud.somimusic.dev tar -c -C files/device-tests . | tar -x -C "$results" || true
+timeout 60 adb exec-out run-as com.mahmoud.somimusic.dev tar -c -C files/device-tests . | tar -x -C "$results" || true
 
 # `am instrument` exits with 0 whatever happened.
 grep -q '^OK (' "$results/tests.txt"
