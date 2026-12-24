@@ -713,7 +713,7 @@ fun SettingsScreen(
                         icon = AppIcons.VolumeUp,
                         title = dacVolumeTitle,
                         subtitle = stringResource(R.string.dac_volume_subtitle),
-                        value = "%.1f dB".format(volume.currentDb),
+                        value = "%.1f dB".format(Locale.ROOT, volume.currentDb),
                         sliderValue = volume.currentDb.toFloat(),
                         onSliderValue = { BitPerfectOutput.setHardwareVolume(it.toDouble()) },
                         valueRange = volume.minDb.toFloat()..volume.maxDb.toFloat(),
@@ -2542,7 +2542,7 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
     status.active && status.dacLimited -> stringResource(
         R.string.bit_perfect_status_dac_limited,
         status.deviceName.orEmpty(),
-        "%.1f".format(status.sampleRateHz / 1000.0),
+        "%.1f".format(Locale.ROOT, status.sampleRateHz / 1000.0),
         status.outputBits,
     )
     status.active && !status.exact -> stringResource(
@@ -2552,7 +2552,7 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
     status.active -> stringResource(
         R.string.bit_perfect_status_active,
         status.deviceName.orEmpty(),
-        "%.1f".format(status.sampleRateHz / 1000.0),
+        "%.1f".format(Locale.ROOT, status.sampleRateHz / 1000.0),
         status.outputBits,
     )
     status.fallbackReason != null -> stringResource(R.string.bit_perfect_status_unavailable, status.fallbackReason)

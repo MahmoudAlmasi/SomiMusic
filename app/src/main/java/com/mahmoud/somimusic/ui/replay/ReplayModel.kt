@@ -276,10 +276,11 @@ fun formatHour(context: Context, hour: Int): String = when {
     else -> context.getString(R.string.hour_pm, hour - 12)
 }
 
-/** `2026-08-14` as "14 August". */
+/** `2026-08-14` as "August 14", "14. August" or "۱۴ اوت", whichever the language says. */
 fun formatDay(context: Context, iso: String): String = runCatching {
     val locale = context.resources.configuration.locales[0]
-    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMMM", locale).withDecimalStyle(DecimalStyle.of(locale)))
+    val day = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale)
+    LocalDate.parse(iso).format(day.withDecimalStyle(DecimalStyle.of(locale)))
 }.getOrDefault(iso)
 
 fun Context.replayCount(count: Int, plural: Int): String =

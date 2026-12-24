@@ -496,7 +496,7 @@ private fun PlayDisc(
 
 private fun formatTime(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
-    return "%d:%02d".format(total / 60, total % 60)
+    return "%d:%02d".format(java.util.Locale.ROOT, total / 60, total % 60)
 }
 
 private fun formatDelta(ms: Long): String =

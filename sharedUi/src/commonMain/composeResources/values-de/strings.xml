@@ -294,6 +294,17 @@
     <string name="mix_view_seconds">%1$d Sek.</string>
     <string name="mix_view_bpm">%1$d BPM</string>
     <string name="automix_overview_unavailable">Kein Automix-Übergang steht bevor</string>
+    <string name="chip_podcasts">Podcasts</string>
+    <string name="chip_energize">Energie</string>
+    <string name="chip_workout">Workout</string>
+    <string name="chip_relax">Entspannen</string>
+    <string name="chip_feel_good">Gute Laune</string>
+    <string name="chip_commute">Unterwegs</string>
+    <string name="chip_focus">Fokus</string>
+    <string name="chip_party">Party</string>
+    <string name="chip_romance">Romantik</string>
+    <string name="chip_sad">Traurig</string>
+    <string name="chip_sleep">Schlafen</string>
     <string name="home_chip_empty">Hierzu gibt es gerade nichts.</string>
     <string name="library_sign_in_description">Verbinde dein Google-Konto, um deine Lieblingssongs, Playlists und deinen YouTube-Music-Verlauf hier zu sehen.</string>
     <string name="sign_in">Verbinden</string>

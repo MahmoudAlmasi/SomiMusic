@@ -1202,8 +1202,7 @@
     <string name="drive_over_cellular_subtitle">هنگام خاموش بودن، همگام‌سازی خودکار منتظر وای‌فای می‌ماند</string>
     <string name="replay_year_open">باز کردن بازپخش %1$s شما</string>
     <string name="replay_year_building">در حال ساخت سال شما…</string>
-    <string name="replay_year_opener_start">سال</string>
-    <string name="replay_year_opener_end">شما در سومی موزیک</string>
+    <string name="replay_year_opener">%1$s شما در سومی موزیک</string>
     <string name="replay_year_opener_detail">بیایید ببینیم امسال چه شنیدید.</string>
     <string name="replay_year_minutes_start">امسال این‌قدر موسیقی شنیدید</string>
     <plurals name="replay_year_minutes_word">
@@ -1213,7 +1212,7 @@
     <string name="replay_year_minutes_days_start">یعنی</string>
     <string name="replay_year_minutes_days_value">%1$s روز</string>
     <string name="replay_year_minutes_days_end">موسیقی.</string>
-    <string name="replay_year_busiest_start">روزی که بیشتر از همه گوش دادید</string>
+    <string name="replay_year_busiest_start">بیشتر از همیشه در</string>
     <string name="replay_year_busiest_minutes">%1$s دقیقه موسیقی در یک روز</string>
     <string name="replay_year_busiest_song">بیشتر از همه «%1$s»</string>
     <string name="replay_year_clock_start">اوج شنیدن شما حوالی</string>
@@ -1237,7 +1236,7 @@
         <item quantity="other">%1$s بار پخش شد</item>
     </plurals>
     <string name="replay_year_top_songs">سایر آهنگ‌های برتر شما</string>
-    <string name="replay_year_albums">آلبوم‌هایی که با آن‌ها زندگی کردید</string>
+    <string name="replay_year_albums">آلبوم‌های همیشگی شما</string>
     <string name="replay_year_months">سال شما، ماه‌به‌ماه</string>
     <string name="replay_year_discovery_start">امسال کشف کردید</string>
     <plurals name="replay_year_songs_word">

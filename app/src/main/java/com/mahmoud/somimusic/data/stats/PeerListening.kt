@@ -72,7 +72,7 @@ object PeerListening {
         root.listFiles()?.filter { it.isDirectory }?.mapNotNull { dir ->
             val file = File(dir, "$month.json")
             if (!file.exists()) return@mapNotNull null
-            runCatching { BucketMath.decode(file.readBytes()) }
+            runCatching { BucketMath.decode(file.readBytes()).withPlainDays() }
                 .onFailure { Log.w(TAG, "Discarding unreadable ${dir.name}/$month", it) }
                 .getOrNull()
         }.orEmpty()

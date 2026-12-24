@@ -166,10 +166,7 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
     val clock = LocalSlideClock.current
     val reveal = YearSlide.OPENER.revealAtMs
     // The title first, set and timed like every other card's opening line.
-    SetupLine(
-        stringResource(R.string.replay_year_opener_start) + " " + counted(year.year) + " " +
-            stringResource(R.string.replay_year_opener_end),
-    )
+    SetupLine(stringResource(R.string.replay_year_opener, counted(year.year)))
     Spacer(Modifier.height(12.dp))
     // The year, slammed down a digit at a time onto a wall of the year's
     // covers drifting past behind it, in whatever height the words above leave.
@@ -465,14 +462,16 @@ private fun YearGrid(year: ReplayYear, busiest: String, accent: Color, reveal: L
         java.time.Month.entries.map { it.getDisplayName(DateTextStyle.NARROW, java.util.Locale.getDefault()) }
     }
     Row(modifier) {
-        Column(Modifier.padding(end = 6.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+        Column(Modifier.padding(end = 6.dp)) {
             monthLabels.forEachIndexed { m, label ->
-                Text(
-                    label,
-                    style = Words.copy(fontSize = 10.sp, fontWeight = FontWeight.W700),
-                    color = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.weight(1f).enter(clock, 200L + m * 70L, fromY = 0.dp, fromX = (-12).dp),
-                )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    Text(
+                        label,
+                        style = Words.copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.W700),
+                        color = Color.White.copy(alpha = 0.6f),
+                        modifier = Modifier.enter(clock, 200L + m * 70L, fromY = 0.dp, fromX = (-12).dp),
+                    )
+                }
             }
         }
         Spacer(
@@ -845,7 +844,7 @@ private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
     Spacer(Modifier.weight(0.5f))
     val card = 156.dp
     val gap = 14.dp
-    BoxWithConstraints(Modifier.fillMaxWidth().height(card + 70.dp).clipToBounds()) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(card + 88.dp).clipToBounds()) {
         val travel = ((card + gap) * tops.size - gap - maxWidth).coerceAtLeast(0.dp)
         val passes = (travel / (card + gap)).toInt()
         for (k in 1..passes) {
@@ -871,15 +870,15 @@ private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
                 ) {
                     Text(
                         top.month.month.getDisplayName(DateTextStyle.SHORT, java.util.Locale.getDefault()).uppercase(),
-                        style = huge(28.sp),
+                        style = huge(28.sp).copy(lineHeight = 34.sp),
                         color = accent,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(4.dp))
                     Cover(top.song.song.thumbnailUrl, top.song.song.title, card, RoundedCornerShape(8.dp), CARD_ART_PX, elevated = true)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         top.song.song.title,
-                        style = Words.copy(fontSize = 15.sp, fontWeight = FontWeight.W700),
+                        style = Words.copy(fontSize = 15.sp, lineHeight = 24.sp, fontWeight = FontWeight.W700),
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -1014,7 +1013,14 @@ private fun SummaryStat(label: String, value: String, start: Long, modifier: Mod
     val clock = LocalSlideClock.current
     Column(modifier.enter(clock, start, fromScale = 0.7f)) {
         Text(label, style = Words.copy(fontSize = 14.sp, fontWeight = FontWeight.W700), color = Color.White.copy(alpha = 0.7f))
-        Text(value, style = huge(30.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // A genre with a long name is set smaller, not cut short.
+        BasicText(
+            value,
+            style = huge(30.sp).copy(lineHeight = 1.2.em),
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 30.sp, stepSize = 1.sp),
+        )
     }
 }
 

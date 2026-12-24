@@ -1344,8 +1344,7 @@
     <!-- Replay year story -->
     <string name="replay_year_open">Open your Replay %1$s</string>
     <string name="replay_year_building">Building your year…</string>
-    <string name="replay_year_opener_start">Your</string>
-    <string name="replay_year_opener_end">in SomiMusic</string>
+    <string name="replay_year_opener">Your %1$s in SomiMusic</string>
     <string name="replay_year_opener_detail">Let’s look back at what you played.</string>
     <string name="replay_year_minutes_start">This year you listened for</string>
     <plurals name="replay_year_minutes_word">

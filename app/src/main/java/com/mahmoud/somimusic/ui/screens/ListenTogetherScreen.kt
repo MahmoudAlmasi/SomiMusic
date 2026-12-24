@@ -85,6 +85,7 @@ import com.mahmoud.somimusic.data.listentogether.ServerUrlError
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import java.util.Locale
 
 internal fun ServerUrlError.toMessageRes(): Int = when (this) {
     ServerUrlError.Whitespace -> R.string.listen_together_err_whitespace
@@ -1108,5 +1109,5 @@ private fun elapsed(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
     val minutes = total / 60
     val seconds = total % 60
-    return "%d:%02d".format(minutes, seconds)
+    return "%d:%02d".format(Locale.ROOT, minutes, seconds)
 }

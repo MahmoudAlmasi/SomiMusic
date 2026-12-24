@@ -1536,8 +1536,7 @@
     <string name="show_best_part_subtitle">Eine Schaltfläche auf dem Cover, die zur meistwiederholten Stelle des Songs springt</string>
     <string name="replay_year_open">Dein Replay %1$s öffnen</string>
     <string name="replay_year_building">Dein Jahr wird erstellt…</string>
-    <string name="replay_year_opener_start">Dein</string>
-    <string name="replay_year_opener_end">in SomiMusic</string>
+    <string name="replay_year_opener">Dein %1$s in SomiMusic</string>
     <string name="replay_year_opener_detail">Schauen wir zurück auf das, was du gehört hast.</string>
     <string name="replay_year_minutes_start">Dieses Jahr hast du Musik gehört für</string>
     <plurals name="replay_year_minutes_word">

@@ -306,6 +306,17 @@
     <string name="queue_download">Download</string>
     <string name="queue_selection_remove">Remove</string>
     <string name="queue_add_all_to_playlist">Add all to playlist</string>
+    <string name="chip_podcasts">Podcasts</string>
+    <string name="chip_energize">Energize</string>
+    <string name="chip_workout">Workout</string>
+    <string name="chip_relax">Relax</string>
+    <string name="chip_feel_good">Feel good</string>
+    <string name="chip_commute">Commute</string>
+    <string name="chip_focus">Focus</string>
+    <string name="chip_party">Party</string>
+    <string name="chip_romance">Romance</string>
+    <string name="chip_sad">Sad</string>
+    <string name="chip_sleep">Sleep</string>
     <string name="home_chip_empty">Nothing here for this one right now.</string>
     <string name="library_sign_in_description">Connect your Google account to see your liked songs, playlists and YouTube Music history here.</string>
     <string name="sign_in">Connect</string>

@@ -139,7 +139,9 @@ object ListeningStats {
         if (song.videoId.isBlank()) return
         val now = System.currentTimeMillis()
         val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-        val dayKey = "${at.year}-${"%02d".format(at.monthValue)}-${"%02d".format(at.dayOfMonth)}"
+        // The date's own spelling, not a formatted one: that would be in Persian digits
+        // in the Persian app, and no week or year would find the day again.
+        val dayKey = at.toLocalDate().toString()
         synchronized(lock) {
             val bucket = bucketFor(YearMonth.from(at))
             val track = bucket.tracks.getOrPut(song.videoId) {
@@ -468,7 +470,7 @@ object ListeningStats {
     private fun read(key: String): StoredBucket? {
         val file = File(directory, "$key.json")
         if (!file.exists()) return null
-        return runCatching { json.decodeFromString(StoredBucket.serializer(), file.readText()) }
+        return runCatching { json.decodeFromString(StoredBucket.serializer(), file.readText()).withPlainDays() }
             .onFailure { Log.w(TAG, "Discarding unreadable listening bucket $key", it) }
             .getOrNull()
     }
@@ -648,7 +650,7 @@ object ListeningStats {
             }
             repeat(24) { hours[it] += bucket.hours.getOrElse(it) { 0L } }
             bucket.days.forEach { (day, ms) ->
-                val date = "${bucket.month}-%02d".format(day)
+                val date = "${bucket.month}-%02d".format(Locale.ROOT, day)
                 days[date] = (days[date] ?: 0L) + ms
             }
             if (earliest == null || bucket.month < earliest!!) earliest = bucket.month
@@ -684,7 +686,7 @@ object ListeningStats {
             // Merge day-level sub-buckets for the flat days map and cross-month totals.
             addDaySubs(bucket)
             bucket.days.forEach { (day, ms) ->
-                val candidate = "${bucket.month}-%02d".format(day)
+                val candidate = "${bucket.month}-%02d".format(Locale.ROOT, day)
                 val date = runCatching { LocalDate.parse(candidate) }.getOrNull()
                     ?: return@forEach
                 if (date >= range.first && date <= range.second) {
@@ -1139,6 +1141,38 @@ data class StoredBucket(
     /** Per-day sub-buckets for albums. Key: "YYYY-MM-DD". */
     val albumDays: Map<String, DayStats>? = null,
 )
+
+/**
+ * The same month with every day in the digits a date is looked up by.
+ *
+ * Days recorded in the Persian app used to be written down as "2026-۰۳-۱۷", and were
+ * then missing from each week they belonged to. Two spellings of one day are added up.
+ */
+internal fun StoredBucket.withPlainDays(): StoredBucket {
+    fun String.isPlain() = all { it < '\u0080' }
+    fun Map<String, DayStats>.plain(): MutableMap<String, DayStats> {
+        val days = mutableMapOf<String, DayStats>()
+        forEach { (day, stats) ->
+            val key = if (day.isPlain()) day else day.map { if (it.isDigit()) '0' + it.digitToInt() else it }.joinToString("")
+            days.getOrPut(key) { DayStats() }.also {
+                it.ms += stats.ms
+                it.plays += stats.plays
+            }
+        }
+        return days
+    }
+    val dated = tracks.asSequence().map { it.days } + (artists + albums).asSequence().map { it.days } +
+        listOfNotNull(trackDays, artistDays, albumDays)
+    if (dated.all { days -> days.keys.all { it.isPlain() } }) return this
+    return copy(
+        tracks = tracks.map { it.copy(days = it.days.plain()) },
+        artists = artists.map { it.copy(days = it.days.plain()) },
+        albums = albums.map { it.copy(days = it.days.plain()) },
+        trackDays = trackDays?.plain(),
+        artistDays = artistDays?.plain(),
+        albumDays = albumDays?.plain(),
+    )
+}
 
 /** A row on one of the four charts. */
 data class RankedEntry(

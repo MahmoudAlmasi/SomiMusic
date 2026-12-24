@@ -290,6 +290,17 @@
     <string name="queue_download">دانلود</string>
     <string name="queue_selection_remove">حذف</string>
     <string name="queue_add_all_to_playlist">افزودن همه به لیست پخش</string>
+    <string name="chip_podcasts">پادکست</string>
+    <string name="chip_energize">پرانرژی</string>
+    <string name="chip_workout">ورزش</string>
+    <string name="chip_relax">آرامش</string>
+    <string name="chip_feel_good">حال خوب</string>
+    <string name="chip_commute">در راه</string>
+    <string name="chip_focus">تمرکز</string>
+    <string name="chip_party">مهمانی</string>
+    <string name="chip_romance">عاشقانه</string>
+    <string name="chip_sad">غمگین</string>
+    <string name="chip_sleep">خواب</string>
     <string name="home_chip_empty">در حال حاضر چیزی برای این بخش وجود ندارد.</string>
     <string name="automix_stopped_karaoke">اتومیکس: تا زمانی که کارائوکه روشن است متوقف است</string>
     <string name="automix_waiting_cool">اتومیکس: در انتظار خنک شدن گوشی</string>

@@ -4,6 +4,7 @@ import com.mahmoud.somimusic.data.TrackLog
 import com.mahmoud.somimusic.data.jiosaavn.JioSaavnService
 import com.mahmoud.somimusic.data.jiosaavn.prioritizeExplicit
 import com.mahmoud.somimusic.data.model.Song
+import java.util.Locale
 
 private const val TAG = "SomiMusic"
 
@@ -58,7 +59,7 @@ class JioSaavnSource(
                 durationText = raw.moreInfo.duration.toIntOrNull()?.let { seconds ->
                     val m = seconds / 60
                     val s = seconds % 60
-                    String.format("%d:%02d", m, s)
+                    "%d:%02d".format(Locale.ROOT, m, s)
                 },
                 sourceQuality = "HIGH",
                 isExplicit = raw.isExplicit,

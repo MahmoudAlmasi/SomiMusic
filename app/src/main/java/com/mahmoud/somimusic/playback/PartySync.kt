@@ -9,6 +9,7 @@ import com.mahmoud.somimusic.data.listentogether.partyQueueIndexOf
 import com.mahmoud.somimusic.data.model.QueueTier
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.sources.TrackMatcher
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1142,7 +1143,7 @@ internal fun PartyTrack.toSong(): Song = Song(
     // recording. See [Song.matchQuery].
     durationText = durationMs?.let { ms ->
         val total = ms / 1000
-        "%d:%02d".format(total / 60, total % 60)
+        "%d:%02d".format(Locale.ROOT, total / 60, total % 60)
     },
     queueTier = if (fromAutoplay) QueueTier.AUTOPLAY else QueueTier.USER_QUEUE,
 )

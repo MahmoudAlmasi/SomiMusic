@@ -2031,7 +2031,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Which hour of the clock [now] falls in: the date and the hour, 00 to 23. */
     private fun topPicksSlot(now: LocalDateTime = LocalDateTime.now()): String =
-        "${now.toLocalDate()}T%02d".format(now.hour)
+        "${now.toLocalDate()}T%02d".format(Locale.ROOT, now.hour)
 
     private suspend fun buildTopPicks(stored: TopPicks.Stored?): TopPicks.Build? {
         // Home's first page may already hold the account's mixes; give it a
@@ -3311,7 +3311,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         artist = artist,
         thumbnailUrl = imageUrl,
         durationText = durationMs.takeIf { it > 0 }?.let { ms ->
-            "%d:%02d".format(ms / 60000, ms / 1000 % 60)
+            "%d:%02d".format(Locale.ROOT, ms / 60000, ms / 1000 % 60)
         },
         albumName = album,
     )
