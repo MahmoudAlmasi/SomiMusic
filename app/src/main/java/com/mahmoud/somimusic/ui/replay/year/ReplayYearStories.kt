@@ -63,11 +63,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -118,7 +116,6 @@ fun ReplayYearStories(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val slides = year.slides
-    val direction = LocalLayoutDirection.current
     // Turned off here, or for the whole phone.
     val reduceMotion = AppSettings.reduceAnimation.collectAsStateWithLifecycle().value ||
         scope.coroutineContext[MotionDurationScale]?.scaleFactor == 0f
@@ -240,7 +237,7 @@ fun ReplayYearStories(
                 Modifier
                     .fillMaxSize()
                     .background(Color(0xFF141920))
-                    .pointerInput(direction) {
+                    .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
                                 held = true
@@ -249,10 +246,10 @@ fun ReplayYearStories(
                             },
                             // See ReplayStories: without it every press is a tap.
                             onLongPress = {},
-                            onTap = { offset -> if (ready) step(goesOn(offset.x, size.width, direction)) },
+                            onTap = { offset -> if (ready) step(goesOn(offset.x, size.width)) },
                         )
                     }
-                    .pointerInput(direction) {
+                    .pointerInput(Unit) {
                         var dragged = 0f
                         detectHorizontalDragGestures(
                             onDragStart = { dragged = 0f },
@@ -261,7 +258,7 @@ fun ReplayYearStories(
                                 change.consume()
                             },
                             onDragEnd = {
-                                if (ready && abs(dragged) > SWIPE_PX) step(ahead = (dragged < 0) == (direction == LayoutDirection.Ltr))
+                                if (ready && abs(dragged) > SWIPE_PX) step(ahead = dragged < 0)
                             },
                         )
                     },
@@ -273,7 +270,7 @@ fun ReplayYearStories(
                 } else {
                     AnimatedContent(
                         targetState = index,
-                        transitionSpec = { transitionInto(slides[targetState], forward, reduceMotion, direction) },
+                        transitionSpec = { transitionInto(slides[targetState], forward, reduceMotion) },
                         label = "year-slide",
                     ) { shown ->
                         val live = shown == index
@@ -331,12 +328,7 @@ fun ReplayYearStories(
  * zooming through, rising up and sweeping across, so turning a card feels like
  * a cut rather than a page.
  */
-private fun transitionInto(
-    slide: YearSlide,
-    forward: Boolean,
-    reduceMotion: Boolean,
-    direction: LayoutDirection,
-): ContentTransform {
+private fun transitionInto(slide: YearSlide, forward: Boolean, reduceMotion: Boolean): ContentTransform {
     if (reduceMotion) return fadeIn(tween(220)) togetherWith fadeOut(tween(180))
     val enterMs = 420
     val exitMs = 320
@@ -345,12 +337,8 @@ private fun transitionInto(
             (scaleOut(tween(exitMs), targetScale = if (forward) 1.2f else 0.85f) + fadeOut(tween(exitMs)))
         1 -> (slideInVertically(tween(enterMs)) { if (forward) it / 2 else -it / 2 } + fadeIn(tween(enterMs))) togetherWith
             (slideOutVertically(tween(exitMs)) { if (forward) -it / 4 else it / 4 } + fadeOut(tween(exitMs)))
-        else -> {
-            // The next card comes from where the next page of a book would be.
-            val fromRight = forward == (direction == LayoutDirection.Ltr)
-            (slideInHorizontally(tween(enterMs)) { if (fromRight) it else -it } + fadeIn(tween(enterMs / 2))) togetherWith
-                (slideOutHorizontally(tween(exitMs)) { if (fromRight) -it / 3 else it / 3 } + fadeOut(tween(exitMs)))
-        }
+        else -> (slideInHorizontally(tween(enterMs)) { if (forward) it else -it } + fadeIn(tween(enterMs / 2))) togetherWith
+            (slideOutHorizontally(tween(exitMs)) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(exitMs)))
     }
 }
 

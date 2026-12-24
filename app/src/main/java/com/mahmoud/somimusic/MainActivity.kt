@@ -145,6 +145,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import com.mahmoud.somimusic.data.model.durationMillis
 import com.mahmoud.somimusic.data.scrobbling.LastFM
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.BitPerfectMode
 import com.mahmoud.somimusic.ui.AddonBlockedAlert
@@ -194,6 +195,7 @@ import com.mahmoud.somimusic.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.mahmoud.somimusic.playback.AudioCache
 import com.mahmoud.somimusic.playback.LinkRequest
 import com.mahmoud.somimusic.playback.MusicLink
+import com.mahmoud.somimusic.playback.MusicOnlyPlayback
 import com.mahmoud.somimusic.playback.OriginalVersion
 import com.mahmoud.somimusic.playback.PlayerDeepLink
 import com.mahmoud.somimusic.playback.QueueCoordinator
@@ -289,6 +291,7 @@ import com.mahmoud.somimusic.sharedui.resources.Res as SharedRes
 import com.mahmoud.somimusic.sharedui.resources.search_hint
 import com.mahmoud.somimusic.sharedui.resources.search_addons_hint
 import com.mahmoud.somimusic.sharedui.resources.search_library_hint
+import com.mahmoud.somimusic.sharedui.resources.search_videos_hint
 import com.mahmoud.somimusic.ui.components.TopBarDownloadButton
 import com.mahmoud.somimusic.ui.components.optimizedHazeEffect
 import com.mahmoud.somimusic.ui.components.topBarContentPadding
@@ -441,6 +444,7 @@ internal fun <T> loadedWhole(songs: List<T>, continuation: String?): List<T> =
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLanguages.settle(this)
         enableEdgeToEdge()
         // The starting picture has done its work; behind the pages it is in the way.
         window.setBackgroundDrawableResource(R.color.ink)
@@ -563,6 +567,12 @@ class MainActivity : AppCompatActivity() {
      * running a second tap on the widget does not rebuild anything — it arrives
      * here, and [onCreate] never runs again.
      */
+    /** Back on screen, perhaps from the phone's settings and in another language. */
+    override fun onRestart() {
+        super.onRestart()
+        AppLanguages.settle(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Replaces what getIntent() returns, so the extra this consumes is the
@@ -612,6 +622,8 @@ private fun SomiMusicApp(
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    // Another language draws the app anew, around what YouTube wrote in the one before.
+    LaunchedEffect(Unit) { viewModel.onLanguage(AppLanguages.current()) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
         if (selectedTab == TAB_EXPLORE) viewModel.onExploreShown()
@@ -1406,6 +1418,7 @@ private fun SomiMusicApp(
     val libraryLabel = stringResource(R.string.library)
     val radioLabel = stringResource(R.string.radio)
     val searchLabel = stringResource(R.string.search)
+    val youTubeLabel = stringResource(R.string.search_source_youtube)
     val historyLabel = stringResource(R.string.history)
     val replayLabel = stringResource(R.string.replay)
     val queueLabel = stringResource(R.string.queue)
@@ -1717,6 +1730,31 @@ private fun SomiMusicApp(
     }
 
     /**
+     * Plays a video from youtube.com. It was picked for the video that it is, so the
+     * setting that puts songs in place of music videos leaves it alone. [title] and
+     * [id] are where on YouTube it was: a channel, a link, or its search.
+     */
+    fun playVideo(video: Song, title: String = youTubeLabel, id: String? = null) {
+        MusicOnlyPlayback.keep(video.videoId)
+        playRadio(video, QueueSource(title, PlaybackSourceType.YOUTUBE, id))
+    }
+
+    /** Plays a search hit, and keeps it among the recent searches. */
+    val playSearchResult: (Song) -> Unit = { song ->
+        val video = viewModel.searchSource.value == SearchSource.YOUTUBE
+        viewModel.recordEntity(
+            SearchHistoryEntity(
+                id = song.videoId,
+                title = song.title,
+                subtitle = song.artist,
+                artworkUrl = song.thumbnailUrl,
+                entityType = if (video) EntityType.VIDEO else EntityType.TRACK,
+            ),
+        )
+        if (video) playVideo(song) else playRadio(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
+    }
+
+    /**
      * Starts the explicit station offered by every song overflow menu.
      *
      * The related tracks come from YouTube Music's own RDAMVM watch queue.
@@ -1735,11 +1773,14 @@ private fun SomiMusicApp(
                 .map { originalController.getMediaItemAt(it) }
                 .filterNot { it.fromAutoplay }
                 .map { it.mediaId }
+            // One from youtube.com leads on to what YouTube puts beside it, and stays the video it is.
+            val fromYouTube = song.playbackSourceType == PlaybackSourceType.YOUTUBE
+            if (fromYouTube) MusicOnlyPlayback.keep(song.videoId)
             scope.launch {
                 val seed = song.copy(
                     radioName = song.title,
                     playbackSource = song.title,
-                    playbackSourceType = PlaybackSourceType.SHARED_LINK,
+                    playbackSourceType = if (fromYouTube) PlaybackSourceType.YOUTUBE else PlaybackSourceType.SHARED_LINK,
                     playbackSourceId = song.videoId,
                 )
                 val related = loadAutoplayTracks(
@@ -2072,13 +2113,15 @@ private fun SomiMusicApp(
         val session = controller ?: return@LaunchedEffect
         when (request) {
             is LinkRequest.Track -> {
-                val song = YtMusicRepository.trackLinks(request.videoId).getOrNull()
+                val song = YtMusicRepository.linkedTrack(request.videoId).getOrNull()
                 if (song == null) {
                     Toast.makeText(
                         context,
                         context.getString(R.string.couldnt_open_link),
                         Toast.LENGTH_SHORT,
                     ).show()
+                } else if (request.fromYouTube && song.isVideo) {
+                    playVideo(song, sharedLinkLabel, song.videoId)
                 } else {
                     // A link is one song named on purpose, which is exactly the
                     // case [playRadio] exists for: play it and let AutoPlay
@@ -2110,7 +2153,10 @@ private fun SomiMusicApp(
                     dismissPlayer()
                     navigator.clear()
                     selectedTab = TAB_SEARCH
-                    viewModel.searchFor(request.query)
+                    viewModel.searchOn(
+                        if (request.videos) SearchSource.YOUTUBE else SearchSource.YOUTUBE_MUSIC,
+                        request.query,
+                    )
                 }
             }
             // "Play music", nothing named. The playback service restores its
@@ -2963,6 +3009,20 @@ private fun SomiMusicApp(
                             ),
                         )
                     }
+                    PlaybackSourceType.YOUTUBE -> {
+                        viewModel.closeMoodGenre()
+                        when {
+                            sourceId == null -> {
+                                viewModel.setSearchSource(SearchSource.YOUTUBE)
+                                selectedTab = TAB_SEARCH
+                            }
+                            // Out of a channel's list, or one video that everything after it goes on from.
+                            sourceId.startsWith("UC") -> viewModel.openDetail(sourceId, sourceTitle)
+                            else -> context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$sourceId")),
+                            )
+                        }
+                    }
                     // Handled inside NowPlayingScreen by opening its queue.
                     PlaybackSourceType.QUEUE -> Unit
                 }
@@ -3478,9 +3538,13 @@ private fun SomiMusicApp(
                                         refusedByHost()
                                         return
                                     }
+                                    // A channel with no songs of its own lists its videos instead,
+                                    // and they play as the videos that they are.
+                                    val videos = page.videos.isNotEmpty()
+                                    if (videos) MusicOnlyPlayback.keep(songs.map { it.videoId })
                                     val source = QueueSource(
                                         page.title,
-                                        PlaybackSourceType.BROWSE,
+                                        if (videos) PlaybackSourceType.YOUTUBE else PlaybackSourceType.BROWSE,
                                         page.browseId,
                                     )
                                     val selected = songs.getOrNull(index)
@@ -3551,7 +3615,11 @@ private fun SomiMusicApp(
                                     },
                                     onSectionItemClick = { item ->
                                         val video = shelfSong(item)?.takeIf { item.browseId == null }
-                                        if (video != null) {
+                                        val hasSongs = !(page.songs as? UiState.Success)?.data.isNullOrEmpty()
+                                        if (video != null && page.type == BrowseType.ARTIST && !hasSongs) {
+                                            // No musician, but somebody on YouTube.
+                                            playVideo(video, page.title, page.browseId)
+                                        } else if (video != null) {
                                             // An artist's Videos shelf plays, from the page it is on.
                                             playRadio(video, QueueSource(page.title, PlaybackSourceType.BROWSE, page.browseId))
                                         } else {
@@ -3572,9 +3640,10 @@ private fun SomiMusicApp(
                                     searching = detailSearching && page.browseId == detail?.browseId,
                                     onSearchingChange = { detailSearching = it },
                                     onArtistClick = { id, name ->
-                                        viewModel.openDetail(id, name, "Artist", null, BrowseType.ARTIST)
+                                        viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
                                     },
                                     onAddSuggested = { song -> viewModel.addSuggestedSong(page.browseId, song) },
+                                    onMoreVideos = { viewModel.loadMoreChannelVideos(page.browseId) },
                                     // Saving is an account action, so it isn't offered to a
                                     // guest at all — same as the like and add-to-playlist rows
                                     // in the track menu.
@@ -3763,28 +3832,12 @@ private fun SomiMusicApp(
                                     // order — play the one tapped and build a station from it.
                                     onSongClick = { songs, index ->
                                         songs.getOrNull(index)?.let { song ->
-                                            viewModel.recordEntity(SearchHistoryEntity(
-                                                id = song.videoId,
-                                                title = song.title,
-                                                subtitle = song.artist.ifEmpty { "" },
-                                                artworkUrl = song.thumbnailUrl,
-                                                entityType = EntityType.TRACK,
-                                            ))
-                                            playRadio(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
+                                            playSearchResult(song)
                                         }
                                     },
                                     onSongLongPress = openSongMenu,
                                     onSongSwipe = onSongSwipe,
-                                    onTopResultPlay = { song ->
-                                        viewModel.recordEntity(SearchHistoryEntity(
-                                            id = song.videoId,
-                                            title = song.title,
-                                            subtitle = song.artist.ifEmpty { "" },
-                                            artworkUrl = song.thumbnailUrl,
-                                            entityType = EntityType.TRACK,
-                                        ))
-                                        playRadio(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
-                                    },
+                                    onTopResultPlay = playSearchResult,
                                     onTopResultPlaylist = { song ->
                                         viewModel.recordEntity(SearchHistoryEntity(
                                             id = song.videoId,
@@ -3845,17 +3898,20 @@ private fun SomiMusicApp(
                                         // Do NOT recordEntity here — tapping an existing history item
                                         // must not update its timestamp and push it to the top.
                                         when (entity.entityType) {
-                                            EntityType.TRACK -> {
-                                                // Play the track by its video id
-                                                playRadio(
-                                                    com.mahmoud.somimusic.data.model.Song(
-                                                        videoId = entity.id,
-                                                        title = entity.title,
-                                                        artist = entity.subtitle,
-                                                        thumbnailUrl = entity.artworkUrl,
-                                                    ),
-                                                    QueueSource(entity.title, PlaybackSourceType.SEARCH),
+                                            EntityType.TRACK, EntityType.VIDEO -> {
+                                                val video = entity.entityType == EntityType.VIDEO
+                                                val song = Song(
+                                                    videoId = entity.id,
+                                                    title = entity.title,
+                                                    artist = entity.subtitle,
+                                                    thumbnailUrl = entity.artworkUrl,
+                                                    isVideo = video,
                                                 )
+                                                if (video) {
+                                                    playVideo(song)
+                                                } else {
+                                                    playRadio(song, QueueSource(entity.title, PlaybackSourceType.SEARCH))
+                                                }
                                             }
                                             EntityType.ALBUM, EntityType.ARTIST, EntityType.PLAYLIST, EntityType.OTHER -> {
                                                 viewModel.openDetail(
@@ -3877,21 +3933,18 @@ private fun SomiMusicApp(
                                     // suggestions and filters, and a gap reads as a break.
                                     topPadding = topBarHeight() + 4.dp,
                                     showField = false,
-                                    // The settings page's own two-state selector, so the
-                                    // app has one look for "pick one of these".
+                                    // The settings page's own selector, so the app has one
+                                    // look for "pick one of these".
                                     sourceSwitcher = {
                                         SegmentedControl(
-                                            options = listOf(
-                                                stringResource(R.string.search_source_youtube),
-                                                stringResource(R.string.library),
-                                                stringResource(R.string.search_source_addons),
-                                            ),
+                                            options = SearchSource.entries.map { stringResource(it.label) },
                                             selectedIndex = searchSource.ordinal,
                                             onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
                                         )
                                     },
                                     searchingLibrary = searchSource == SearchSource.LIBRARY,
                                     libraryResults = libraryResults,
+                                    searchingVideos = searchSource == SearchSource.YOUTUBE,
                                     searchingAddons = searchSource == SearchSource.ADDONS,
                                     addonResults = addonResults,
                                     isBlocked = { song ->
@@ -3899,7 +3952,7 @@ private fun SomiMusicApp(
                                         !SourceRegistry.permitsForPlayback(configId, addonCeiling)
                                     },
                                     onBlockedSongClick = { song -> blockedAddonSong = song },
-                                    addonHistory =viewModel.addonSearchHistory.collectAsStateWithLifecycle().value,
+                                    addonHistory = viewModel.addonSearchHistory.collectAsStateWithLifecycle().value,
                                     onAddonHistoryClick = { term ->
                                         viewModel.onQueryChange(term)
                                         viewModel.submitSearch()
@@ -4112,6 +4165,8 @@ private fun SomiMusicApp(
                                             SharedRes.string.search_library_hint
                                         } else if (searchSource == SearchSource.ADDONS) {
                                             SharedRes.string.search_addons_hint
+                                        } else if (searchSource == SearchSource.YOUTUBE) {
+                                            SharedRes.string.search_videos_hint
                                         } else {
                                             SharedRes.string.search_hint
                                         },
@@ -6611,6 +6666,15 @@ private fun String?.isDeviceFolder(): Boolean =
     this != null && startsWith("local:") &&
         !startsWith(Downloads.PLAYLIST_PREFIX) && !startsWith(LocalGroups.PREFIX) &&
         !startsWith(OfflinePlaylists.PREFIX)
+
+/** What the search tab calls each place it can look in. */
+private val SearchSource.label: Int
+    get() = when (this) {
+        SearchSource.YOUTUBE_MUSIC -> R.string.search_source_youtube_music
+        SearchSource.YOUTUBE -> R.string.search_source_youtube
+        SearchSource.LIBRARY -> R.string.library
+        SearchSource.ADDONS -> R.string.search_source_addons
+    }
 
 /**
  * Whether [videoId] is the track playing, and is known to be playing YouTube's

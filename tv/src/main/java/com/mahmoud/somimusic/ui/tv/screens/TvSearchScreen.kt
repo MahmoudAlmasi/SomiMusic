@@ -58,6 +58,7 @@ import com.mahmoud.somimusic.ui.tv.dialogs.TvSongMenu
 import com.mahmoud.somimusic.ui.tv.theme.TvDimensions
 import kotlinx.coroutines.launch
 import com.mahmoud.somimusic.ui.icons.AppIcons
+import com.mahmoud.somimusic.ui.screens.localizedLabel
 
 private val SearchFilters = listOf(
     SearchFilter.ALL,
@@ -162,7 +163,7 @@ fun TvSearchScreen(
                 if (resultsState != null) {
                     Spacer(modifier = Modifier.height(14.dp))
                     TvSegmented(
-                        options = SearchFilters.map { it.label },
+                        options = SearchFilters.map { it.localizedLabel() },
                         selectedIndex = SearchFilters.indexOf(filter).coerceAtLeast(0),
                         onSelect = { viewModel.onFilterChange(SearchFilters[it]) },
                     )
@@ -195,7 +196,7 @@ fun TvSearchScreen(
                             EntityType.ALBUM -> BrowseType.ALBUM
                             EntityType.ARTIST -> BrowseType.ARTIST
                             EntityType.PLAYLIST -> BrowseType.PLAYLIST
-                            EntityType.TRACK -> null
+                            EntityType.TRACK, EntityType.VIDEO -> null
                             else -> BrowseType.OTHER
                         }
                         when {

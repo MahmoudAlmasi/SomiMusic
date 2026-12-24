@@ -176,7 +176,6 @@ class DownloadStoreTest {
     fun `every download rung is describable`() {
         DownloadQuality.entries.forEach { quality ->
             assertTrue(quality.label.isNotBlank())
-            assertTrue(quality.detail.isNotBlank())
             assertTrue(quality.perTrack.isNotBlank())
         }
     }

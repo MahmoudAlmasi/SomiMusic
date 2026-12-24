@@ -516,7 +516,7 @@ private fun NewPlaylistForm(
                 PlaylistPrivacy.entries.forEach { option ->
                     PrivacyPill(
                         icon = option.icon,
-                        label = option.label,
+                        label = option.localizedLabel(),
                         selected = option == privacy,
                         onClick = { privacy = option },
                     )
@@ -629,6 +629,16 @@ private val PlaylistPrivacy.icon: ImageVector
         PlaylistPrivacy.UNLISTED -> AppIcons.Link
         PlaylistPrivacy.PUBLIC -> AppIcons.Language
     }
+
+/** Who can see the playlist, in a word. */
+@Composable
+internal fun PlaylistPrivacy.localizedLabel(): String = stringResource(
+    when (this) {
+        PlaylistPrivacy.PRIVATE -> R.string.privacy_private
+        PlaylistPrivacy.UNLISTED -> R.string.privacy_unlisted
+        PlaylistPrivacy.PUBLIC -> R.string.privacy_public
+    },
+)
 
 /** The search filters' pill, carrying an icon ahead of its label. */
 @Composable

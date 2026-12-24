@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import com.mahmoud.somimusic.SomiMusicApplication
 import com.mahmoud.somimusic.BuildConfig
+import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.auth.EncryptedPrefs
 import com.mahmoud.somimusic.data.Http
 import com.mahmoud.somimusic.data.DebugLog as Log
@@ -849,8 +850,8 @@ object ListenTogether {
     }
 
     private suspend fun doCreateOnServer(serverBase: String, nickname: String, maxMembers: Int): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
-        if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
+        val who = identity(nickname, serverBase) ?: throw partyException("not_signed_in")
+        if (serverBase.isBlank()) throw partyException("no_server")
         val membership = post(
             "$serverBase/api/parties",
             JoinRequest(
@@ -902,8 +903,8 @@ object ListenTogether {
     }
 
     private suspend fun doJoinOnServer(serverBase: String, code: String, nickname: String): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
-        if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
+        val who = identity(nickname, serverBase) ?: throw partyException("not_signed_in")
+        if (serverBase.isBlank()) throw partyException("no_server")
         val cleaned = code.filter { it.isLetterOrDigit() }.uppercase()
         if (cleaned.length != CODE_LENGTH) {
             throw PartyException("bad_code", "A party code is six letters or digits.")
@@ -968,26 +969,26 @@ object ListenTogether {
             val normTarget = when (val res = parseAndNormalizeServerUrl(targetCustomServer)) {
                 is ServerUrlValidationResult.Valid -> res.normalizedUrl
                 is ServerUrlValidationResult.Invalid -> return@withContext if (_state.value.inParty) {
-                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Target server address is invalid.")
+                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), words(R.string.listen_together_invalid_server_url))
                 } else {
-                    SwitchPartyResult.TargetFailedNoParty("Target server address is invalid.")
+                    SwitchPartyResult.TargetFailedNoParty(words(R.string.listen_together_invalid_server_url))
                 }
             }
 
             val targetBase = resolveHttpBase(normTarget)
             if (targetBase.isBlank()) {
                 return@withContext if (_state.value.inParty) {
-                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Target server address is invalid or missing.")
+                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), words(R.string.listen_together_invalid_server_url))
                 } else {
-                    SwitchPartyResult.TargetFailedNoParty("Target server address is invalid or missing.")
+                    SwitchPartyResult.TargetFailedNoParty(words(R.string.listen_together_invalid_server_url))
                 }
             }
 
             val who = identity(nickname, targetBase)
                 ?: return@withContext if (_state.value.inParty) {
-                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), words(R.string.listen_together_err_sign_in))
                 } else {
-                    SwitchPartyResult.TargetFailedNoParty("Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedNoParty(words(R.string.listen_together_err_sign_in))
                 }
 
             val cleanedTargetCode = targetCode.filter { it.isLetterOrDigit() }.uppercase()
@@ -1448,7 +1449,7 @@ object ListenTogether {
                 val reason = frame["error"]?.jsonPrimitive?.content
                 val message = frame["message"]?.jsonPrimitive?.content
                 Log.w(TAG, "party server refused a frame: $reason ${redact(message)}")
-                _state.update { it.copy(error = message) }
+                _state.update { it.copy(error = wordsFor(reason.orEmpty(), message)) }
                 // These two are terminal, and the reconnect loop cannot learn
                 // that on its own — it would keep dialling a party that no
                 // longer knows this device for as long as the app is open. The
@@ -1666,7 +1667,7 @@ object ListenTogether {
         return runCatching {
             refuseIfRecentlyKicked(cleaned)
             val base = resolveHttpBase(server ?: effectiveIdleServerBase())
-            if (base.isBlank()) throw PartyException("no_server", "Set the party server address first.")
+            if (base.isBlank()) throw partyException("no_server")
             val response = http.get("$base/api/parties/$cleaned/preview")
             if (!response.status.isSuccess()) {
                 val problem = response.toPartyException()
@@ -1726,15 +1727,30 @@ object ListenTogether {
     private suspend fun HttpResponse.toPartyException(): PartyException {
         val body = runCatching { bodyAsText() }.getOrDefault("")
         val parsed = runCatching { json.decodeFromString(ApiError.serializer(), body) }.getOrNull()
-        return PartyException(
-            code = parsed?.code.orEmpty().ifBlank { "http_${status.value}" },
-            message = parsed?.message?.takeIf { it.isNotBlank() }
-                // 422 is the server rejecting an identity, which here can only
-                // mean the account layer handed over something blank.
-                ?: if (status.value == 422) "This account can't be used to jam."
-                else "The party server said ${status.value}.",
-            statusCode = status.value,
-        )
+        val code = parsed?.code.orEmpty().ifBlank { "http_${status.value}" }
+        return PartyException(code, wordsFor(code, parsed?.message), statusCode = status.value)
+    }
+
+    private fun partyException(code: String) = PartyException(code, wordsFor(code, null))
+
+    private fun words(id: Int): String = appContext.getString(id)
+
+    /**
+     * What a refusal means, in the app's language, for the ones a listener can run into.
+     * The rest keep what the [server] says of them, which is English and to the point.
+     */
+    private fun wordsFor(code: String, server: String?): String = when (code) {
+        "not_signed_in" -> words(R.string.listen_together_err_sign_in)
+        "no_server" -> words(R.string.listen_together_err_no_server)
+        "no_such_party" -> words(R.string.listen_together_err_no_such_party)
+        "party_full" -> words(R.string.listen_together_full)
+        "party_too_small" -> words(R.string.listen_together_err_party_too_small)
+        "rejoin_denied" -> words(R.string.listen_together_err_rejoin_denied)
+        "host_only" -> words(R.string.listen_together_host_only_notice)
+        "queue_full" -> words(R.string.listen_together_err_queue_full)
+        "rate_limited", "create_rate_limited" -> words(R.string.listen_together_err_too_often)
+        "server_error" -> words(R.string.listen_together_err_server)
+        else -> server?.takeIf { it.isNotBlank() } ?: words(R.string.listen_together_err_server)
     }
 
     fun normalizeServerBase(value: String): String =

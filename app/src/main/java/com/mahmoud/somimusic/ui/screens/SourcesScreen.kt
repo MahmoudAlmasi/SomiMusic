@@ -1089,14 +1089,19 @@ private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
     !isComplete -> stringResource(R.string.source_setup_required)
     kind == SourceKind.JIOSAAVN -> stringResource(R.string.jiosaavn_mismatch_warning)
     // Downloads are a line of their own under this one — see [SourceRow].
-    health is SourceHealth.Ok -> listOfNotNull(
-        health.detail,
-        kind.labels.take(3).joinToString(" · "),
-    ).joinToString(" · ")
+    health is SourceHealth.Ok -> listOfNotNull(health.detail, kind.offers()).joinToString(" · ")
     health is SourceHealth.Rejected -> health.reason
     health is SourceHealth.Unreachable -> stringResource(R.string.source_unreachable, health.reason)
     kind.needsServer -> stringResource(R.string.checking)
-    else -> kind.labels.take(3).joinToString(" · ")
+    else -> kind.offers()
+}
+
+/** What there is to hear from a source of this kind, in the app's language. */
+@Composable
+private fun SourceKind.offers(): String {
+    if (this == SourceKind.YOUTUBE) return stringResource(R.string.source_youtube_offers)
+    val lossless = stringResource(R.string.lossless)
+    return labels.take(3).joinToString(" · ") { if (it == "Lossless") lossless else it }
 }
 
 /**

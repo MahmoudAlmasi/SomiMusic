@@ -22,8 +22,8 @@ import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What SomiMusic is set in: Mona Sans, and Vazirmatn wherever a text is in
- * Arabic script, inside a line as well.
+ * What SomiMusic is set in: Mona Sans, and Vazirmatn for the names of songs and
+ * artists that are written in Arabic script, inside a line as well.
  *
  * Both are variable fonts, so one file holds every weight, and in Mona Sans
  * every width too. Titles are set wider than what stands under them, the way
@@ -63,15 +63,11 @@ object SomiType {
             .build()
     }
 
-    /** Before Android 10 a typeface can't be put together from two fonts, so the language decides which one it is. */
-    private fun one(context: Context, weight: Int, width: Int): Typeface {
-        val persian = context.resources.configuration.locales[0]?.language == "fa"
-        val font = ResourcesCompat.getFont(context, if (persian) R.font.vazirmatn else R.font.mona_sans)
-        return Paint().run {
-            typeface = font
-            fontVariationSettings = "'wght' $weight, 'wdth' $width"
-            typeface
-        }
+    /** Before Android 10 a typeface can't be put together from two fonts, so there the phone's own fills in. */
+    private fun one(context: Context, weight: Int, width: Int): Typeface = Paint().run {
+        typeface = ResourcesCompat.getFont(context, R.font.mona_sans)
+        fontVariationSettings = "'wght' $weight, 'wdth' $width"
+        typeface
     }
 
     private var latin: ByteBuffer? = null

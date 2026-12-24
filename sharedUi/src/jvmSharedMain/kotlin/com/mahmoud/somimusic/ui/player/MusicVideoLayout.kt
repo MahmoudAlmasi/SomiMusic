@@ -105,8 +105,7 @@ internal fun FullscreenVideoPlayer(
                 indication = null,
             ) { controlsShown = !controlsShown },
     ) {
-        // Black with a spinner until the picture's first frame lands.
-        if (!rendered) VideoLoadingBackdrop(Modifier.fillMaxSize())
+        if (!rendered) VideoLoadingBackdrop(artRequest, Modifier.fillMaxSize())
         MusicVideoSurface(
             videoId = song.videoId,
             fit = true,
@@ -189,13 +188,25 @@ internal fun FullscreenVideoPlayer(
 }
 
 /**
- * What stands in for a music video until its first frame lands: black, with a
- * spinner, rather than the still artwork. Shared by the portrait card and the
- * fullscreen landscape player.
+ * What stands in for a music video until its first frame lands: its [still], dimmed,
+ * under a spinner. That can take a while on a slow line, and black tells nothing.
+ * Shared by the portrait card and the fullscreen landscape player.
  */
 @Composable
-internal fun VideoLoadingBackdrop(modifier: Modifier = Modifier) {
+internal fun VideoLoadingBackdrop(
+    still: ImageRequest,
+    modifier: Modifier = Modifier,
+    /** Fills the bounds with it, as the picture will, for square video thumbnails. */
+    crop: Boolean = false,
+) {
     Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
+        AsyncImage(
+            model = still,
+            contentDescription = null,
+            contentScale = if (crop) ContentScale.Crop else ContentScale.Fit,
+            alpha = 0.5f,
+            modifier = Modifier.fillMaxSize(),
+        )
         CircularProgressIndicator(
             color = Color.White,
             strokeWidth = 3.dp,

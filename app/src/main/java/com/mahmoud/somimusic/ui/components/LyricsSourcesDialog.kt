@@ -503,7 +503,7 @@ private fun ReorderableSourceList(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = source.detail,
+                                text = source.localizedDetail(),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                                 maxLines = 2,
@@ -574,4 +574,22 @@ private class SourceDragAutoScroll {
         }
         if (dir != next) dir = next
     }
+}
+
+/** What sets a source apart from the others, in the app's language. */
+@Composable
+private fun LyricsSource.localizedDetail(): String = when (this) {
+    LyricsSource.LRC_RED -> stringResource(R.string.lyrics_detail_lrc_red)
+    LyricsSource.BINI_LYRICS -> stringResource(R.string.lyrics_detail_bini_lyrics)
+    LyricsSource.BETTER_LYRICS -> stringResource(R.string.lyrics_detail_better_lyrics)
+    LyricsSource.BETTER_LYRICS_PORTATO -> stringResource(R.string.lyrics_detail_portato)
+    LyricsSource.LYRICS_PLUS -> stringResource(R.string.lyrics_detail_lyrics_plus)
+    LyricsSource.UNISON -> stringResource(R.string.lyrics_detail_unison)
+    LyricsSource.YOUTUBE_TRANSCRIPT -> stringResource(R.string.lyrics_detail_captions)
+    LyricsSource.YOUTUBE_MUSIC -> stringResource(R.string.lyrics_detail_youtube_music)
+    LyricsSource.KUGOU -> stringResource(R.string.lyrics_detail_kugou)
+    LyricsSource.LRCLIB -> stringResource(R.string.lyrics_detail_lrclib)
+    LyricsSource.GENIUS -> stringResource(R.string.lyrics_detail_genius)
+    // Not offered, so never listed.
+    LyricsSource.SIMP_MUSIC, LyricsSource.MEGALOBIZ -> detail
 }

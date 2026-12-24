@@ -98,6 +98,9 @@
     <string name="download_recovery_channel_description">Downloads, die ein Neustart unterbrochen hat</string>
     <string name="download_failed_connection">Download fehlgeschlagen. Prüfe deine Verbindung.</string>
     <string name="download_failed_storage">Nicht genug freier Speicher für diesen Download.</string>
+    <string name="download_failed_to_start">Downloads können gerade nicht starten</string>
+    <string name="download_stopped">Download abgebrochen. Tippe, um es erneut zu versuchen</string>
+    <string name="download_wifi_only_refusal">Downloads laufen nur über WLAN</string>
     <string name="download_failed_source">Dieser Song ließ sich nicht von %1$s laden. Prüfe, ob die Quelle noch verbunden ist.</string>
     <string name="no_downloaded_songs">Noch keine heruntergeladenen Songs</string>
     <string name="downloads">Downloads</string>
@@ -210,10 +213,7 @@
     <string name="language">Sprache</string>
     <string name="app_language">App-Sprache</string>
     <string name="app_language_description">Wähle die von SomiMusic verwendete Sprache.</string>
-    <string name="english">Englisch</string>
-    <string name="german">Deutsch</string>
     <string name="system_default">Systemstandard</string>
-    <string name="persian">Persisch</string>
     <string name="show_all">Alle anzeigen</string>
     <string name="switch_to_grid_view">Zur Rasteransicht wechseln</string>
     <string name="switch_to_list_view">Zur Listenansicht wechseln</string>
@@ -235,7 +235,7 @@
     <string name="skip_silence_subtitle">Kürzt Pausen länger als eine Sekunde</string>
     <string name="skip_silence_float_subtitle">Bei 32-Bit-Float-Ausgabe nicht verfügbar</string>
     <string name="equalizer">Equalizer</string>
-    <string name="equalizer_subtitle">Das Systempanel deines Geräts</string>
+    <string name="equalizer_subtitle">Klang, sieben Bänder und Balance</string>
     <string name="show_nerd_stats">Technische Details anzeigen</string>
     <string name="show_nerd_stats_subtitle">Codec, Bitrate und Abtastrate im Player, dazu ein Protokoll des Titels in seinem Menü</string>
     <string name="theme">Design</string>
@@ -307,7 +307,6 @@
     <string name="after_this_song">Nach diesem Song</string>
     <string name="always_on">Immer an</string>
     <string name="api_token">API-Token</string>
-    <string name="audio_quality_connection">Bei %1$s</string>
     <string name="back_in_future_version">Kommt in einer zukünftigen Version zurück</string>
     <string name="buttons">Schaltflächen</string>
     <string name="clear_name">Namen löschen</string>
@@ -373,6 +372,7 @@
     <string name="no_local_audio_found">Keine Audiodateien auf diesem Gerät gefunden</string>
     <string name="no_internet_connection">Keine Internetverbindung</string>
     <string name="youtube_request_rejected">YouTube Music hat die Anfrage abgelehnt. Versuche, dich erneut anzumelden.</string>
+    <string name="youtube_refused">YouTube antwortet diesem Telefon gerade nicht. Versuche es in ein paar Minuten noch einmal.</string>
     <string name="something_went_wrong">Etwas ist schiefgelaufen</string>
     <string name="unknown_artist">Unbekannter Künstler</string>
     <plurals name="downloads_failed_count">
@@ -397,7 +397,11 @@
     </plurals>
     <string name="your_playlists">Deine Playlists</string>
     <string name="who_can_see_it">Wer es sehen kann</string>
+    <string name="privacy_private">Privat</string>
+    <string name="privacy_unlisted">Nicht gelistet</string>
+    <string name="privacy_public">Öffentlich</string>
     <string name="about_artist">Über den Künstler</string>
+    <string name="about_channel">Über den Kanal</string>
     <string name="about_album">Über das Album</string>
     <string name="nothing_matches">Hier passt nichts zu „%1$s“</string>
     <string name="close_search">Suche schließen</string>
@@ -429,6 +433,17 @@
     <string name="listenbrainz_token_description">Füge deinen ListenBrainz-Benutzer-Token ein, um Scrobbling zu aktivieren.</string>
     <string name="listening_history">Hörverlauf</string>
     <string name="lyrics_sources_order">Die Quellen werden in dieser Reihenfolge ausprobiert. Ziehe, um sie neu anzuordnen. Die erste Quelle mit Songtexten gewinnt, sofern nicht Silben-Songtexte priorisiert werden.</string>
+    <string name="lyrics_detail_lrc_red">Timing von Apple zur genauen Aufnahme, Silbe für Silbe</string>
+    <string name="lyrics_detail_bini_lyrics">Dasselbe Timing von Apple, passend zur Aufnahme gesucht</string>
+    <string name="lyrics_detail_better_lyrics">Timing von Apple Music, Wort für Wort</string>
+    <string name="lyrics_detail_portato">Karaoke-Timing von QQ Music, über BetterLyrics</string>
+    <string name="lyrics_detail_lyrics_plus">Silbe für Silbe, auf Servern der Community</string>
+    <string name="lyrics_detail_unison">Von Hörern beigetragen, auch was sonst niemand hat</string>
+    <string name="lyrics_detail_captions">Die Untertitel genau des Videos, das gerade läuft</string>
+    <string name="lyrics_detail_youtube_music">Songtext mit Timing aus YouTube Music</string>
+    <string name="lyrics_detail_kugou">Ganze Zeilen, stark bei nicht englischer Musik</string>
+    <string name="lyrics_detail_lrclib">Nur ganze Zeilen, dafür immer erreichbar</string>
+    <string name="lyrics_detail_genius">Reiner Text als letzte Möglichkeit, aus einer riesigen Sammlung</string>
     <string name="max_delay">Maximale Verzögerung</string>
     <string name="max_delay_subtitle">Maximale Scrobble-Verzögerung in Sekunden</string>
     <string name="min_song_duration">Mindestdauer des Songs</string>
@@ -441,17 +456,24 @@
     <string name="one_hour">1 Stunde</string>
     <string name="open_album">Album öffnen</string>
     <string name="open_artist">Künstler öffnen</string>
+    <string name="open_channel">Kanal öffnen</string>
     <string name="pause_after_a_while">Wiedergabe nach einer Weile pausieren</string>
     <string name="pause_after_song">Pausiert, wenn dieser Song endet</string>
     <string name="pause_countdown">%1$s bis die Wiedergabe pausiert</string>
     <string name="play_to_preview">Spiele etwas ab, um die Vorschau zu füllen.</string>
     <string name="playlist_name">Playlist-Name</string>
-    <string name="presence">Presence</string>
+    <string name="presence">Anzeige im Profil</string>
     <string name="preview">Vorschau</string>
     <string name="prioritize_syllable_lyrics">Silben-Songtexte priorisieren</string>
     <string name="prioritize_syllable_lyrics_subtitle">Sucht über einen zeilensynchronen Treffer hinaus nach wortgenauen Songtexten weiter</string>
-    <string name="quality_hourly">%1$s · %2$s</string>
     <string name="quality_per_track">%1$s · %2$s pro Track</string>
+    <string name="quality_low_detail">Ca. 64 kbit/s, am sparsamsten · 29 MB pro Stunde</string>
+    <string name="quality_medium_detail">Das Beste von YouTube, Opus mit ca. 171 kbit/s · 77 MB pro Stunde</string>
+    <string name="quality_high_detail">JioSaavn mit bis zu 320 kbit/s, sonst YouTube · 144 MB pro Stunde</string>
+    <string name="quality_lossless_detail">Deine Add-ons und JioSaavn, wenn möglich bit-genau · ab 300 MB pro Stunde</string>
+    <string name="download_quality_standard_detail">Opus mit ca. 128 kbit/s, damit mehr aufs Gerät passt</string>
+    <string name="download_quality_high_detail">Das beste verfügbare Audio, deine Quellen zuerst</string>
+    <string name="download_quality_lossless_detail">Bit-genau, wenn eine Quelle es hat, sonst das beste Opus</string>
     <string name="queued">In Warteschlange</string>
     <string name="remove">Entfernen</string>
     <string name="remove_from_liked">Aus „Gefällt mir“-Musik entfernen</string>
@@ -469,7 +491,7 @@
     <string name="resonance_api_key">API-Schlüssel</string>
     <string name="resonance_enter_details">Gib Server und API-Schlüssel ein</string>
     <string name="resonance_invalid">Dieser Server, Benutzername oder API-Schlüssel wurde abgelehnt. Prüfe alle Angaben und versuche es erneut.</string>
-    <string name="resonance_https_required">Verwende eine https://-Adresse. Android blockiert unverschlüsselte http://-Verbindungen.</string>
+    <string name="resonance_https_required">Verwende eine https://-Adresse. Unverschlüsseltes http:// geht nur mit einem Server in deinem lokalen Netzwerk.</string>
     <string name="resonance_threshold">Scrobble-Schwelle</string>
     <string name="resonance_threshold_subtitle">Scrobbeln, sobald so viel des Titels gespielt wurde</string>
     <string name="rich_presence_footer">Zeige, was du gerade hörst, auf deinem Discord-Profil.</string>
@@ -493,13 +515,14 @@
     <string name="sleep_timer">Sleep-Timer</string>
     <string name="sleep_timer_custom">Benutzerdefiniert</string>
     <string name="start_sleep_timer">Timer starten</string>
-    <string name="sources_no_lossless">Keine aktivierte Quelle kann verlustfreies Audio liefern. Füge ein eigenes Modul hinzu, um verfügbare verlustfreie Dateien ohne Transkodierung abzuspielen.</string>
+    <string name="sources_no_lossless">Keine aktivierte Quelle liefert verlustfreies Audio. Füge ein Add-on hinzu, um verlustfreie Dateien ohne Umwandlung abzuspielen.</string>
     <string name="sources_order_footer">Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht SomiMusic die nächste. Quellen über YouTube können dessen Aufnahme ersetzen, wenn sie eine bessere Version liefern.</string>
     <string name="sources_order_header">Quellen, in dieser Reihenfolge versucht</string>
     <string name="sources_quality_capped">Diese Verbindung ist unter Hohe Qualität eingestellt, daher werden Streams transkodiert, um dieses Limit einzuhalten. Downloads sind davon nicht betroffen.</string>
     <string name="jiosaavn_mismatch_warning">Kann die falsche Version eines Songs erwischen. Aktivieren auf eigene Gefahr.</string>
     <string name="enable_jiosaavn">JioSaavn aktivieren?</string>
     <string name="enable_anyway">Trotzdem aktivieren</string>
+    <string name="source_youtube_offers">YouTube Music und jedes Video auf YouTube</string>
     <string name="sources_subtitle">Woher Audio stammt und in welcher Reihenfolge</string>
     <string name="source_matching">Quellenabgleich</string>
     <string name="upgrade_length_slack">Toleranz der Titellänge</string>
@@ -642,14 +665,15 @@
     <string name="webdav_skip">Überspringen</string>
     <string name="webdav_apply_to_all">Auf alle anwenden</string>
     <string name="webdav_upload_summary">%1$d hochgeladen · %2$d übersprungen · %3$d fehlgeschlagen</string>
+    <string name="upload_failed">Upload fehlgeschlagen</string>
     <string name="smb">SMB</string>
     <string name="smb_subtitle">Musik auf einer Dateifreigabe</string>
     <string name="smb_not_configured">Verbinde unter „Quellen“ eine Freigabe</string>
     <string name="smb_empty">Keine Audiodateien auf der SMB-Freigabe gefunden. Prüfe den Server unter „Quellen“.</string>
     <string name="smb_description">Verbinde SomiMusic mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB.</string>
-    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
+    <string name="smb_server_hint">nas.local oder 192.168.1.10:4445</string>
     <string name="smb_share_hint">Freigabename, z. B. Music</string>
-    <string name="smb_folder_hint">Ordner (optional)</string>
+    <string name="smb_folder_hint">Ordner in der Freigabe, z. B. media/music (optional)</string>
     <string name="smb_disconnect">Trennen</string>
     <string name="smb_test_failed">Nicht erreichbar: %1$s</string>
     <string name="playlist">Playlist</string>
@@ -675,9 +699,9 @@
     <string name="automix_model_delete_warning">Dadurch werden %1$d MB frei und Automix und Karaoke ausgeschaltet. Beim erneuten Einschalten wird das Benötigte wieder geladen.</string>
     <string name="karaoke_setting">Karaoke</string>
     <string name="karaoke_setting_subtitle">Ein Mikrofon im Songtext regelt Gesang, Schlagzeug, Bass und Instrumente lauter oder leiser</string>
-    <string name="karaoke_setting_unsupported">Dieses Handy ist nicht schnell genug für Karaoke</string>
+    <string name="karaoke_setting_unsupported">Dieses Telefon ist nicht schnell genug für Karaoke</string>
     <string name="karaoke_enable_title">Karaoke einschalten?</string>
-    <string name="karaoke_enable_warning">Automix pausiert, solange Karaoke an ist. Karaoke zerlegt jeden Song beim Abspielen auf deinem Handy, daher kann es heiß werden, und auf Mittelklasse- oder Einsteigerhandys funktioniert es eventuell nicht.</string>
+    <string name="karaoke_enable_warning">Automix pausiert, solange Karaoke an ist. Karaoke zerlegt jeden Song beim Abspielen auf deinem Telefon, daher kann es heiß werden, und auf Mittelklasse- oder Einsteigergeräten funktioniert es eventuell nicht.</string>
     <string name="karaoke_enable">Einschalten</string>
     <string name="no_lyrics_sources_enabled">Keine. Songtexte werden nicht abgerufen.</string>
     <string name="song_cache_large_subtitle">Behält bis zu %1$s heruntergeladenes Audio auf dem Speicher. Das kann einen spürbaren Teil deines freien Speicherplatzes beanspruchen.</string>
@@ -718,7 +742,7 @@
     <string name="listen_together_server_checking">Wird geprüft…</string>
     <string name="listen_together_server_unknown">Zum Prüfen tippen</string>
     <string name="listen_together_custom_server">Eigenen Server nutzen</string>
-    <string name="listen_together_custom_server_footer">Leer lassen, um den eingebauten Server zu nutzen. Wenn du eine eigene Kopie betreibst, müssen alle in der Party auf denselben Server zeigen.</string>
+    <string name="listen_together_custom_server_footer">Leer lassen, um den Standardserver zu nutzen. Wenn du eine eigene Kopie betreibst, müssen alle in der Party auf denselben Server zeigen.</string>
     <string name="listen_together_using_default">Eingebauter Server wird genutzt</string>
     <string name="listen_together_remove_server">Server entfernen</string>
     <string name="listen_together_switched_to_default">Zum Standardserver gewechselt</string>
@@ -765,8 +789,8 @@
     <string name="listen_together_host_only_notice">Nur der Host kann die Musik steuern</string>
     <string name="listen_together_leave">Party verlassen</string>
     <string name="auto_party_leave_confirm">Zum Verlassen erneut tippen</string>
-    <string name="auto_local_permission_title">Zugriff auf Musik auf deinem Handy erlauben</string>
-    <string name="auto_local_permission_subtitle">Öffne SomiMusic auf deinem Handy, um ihn zu erlauben</string>
+    <string name="auto_local_permission_title">Zugriff auf Musik auf deinem Telefon erlauben</string>
+    <string name="auto_local_permission_subtitle">Öffne SomiMusic auf deinem Telefon, um ihn zu erlauben</string>
     <string name="auto_party_ended">Die Party ist vorbei</string>
     <string name="listen_together_leave_subtitle">Die anderen hören weiter</string>
     <string name="listen_together_reconnecting">Neu verbinden…</string>
@@ -781,6 +805,14 @@
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">Ungültige Server-URL. Bitte gib eine gültige Adresse ein (z. B. https://your-server.com)</string>
     <string name="listen_together_err_whitespace">Server-URLs dürfen keine Leerzeichen enthalten</string>
+    <string name="listen_together_err_sign_in">Melde dich an, um gemeinsam zu hören</string>
+    <string name="listen_together_err_no_server">Gib zuerst die Adresse des Party-Servers ein</string>
+    <string name="listen_together_err_no_such_party">Es gibt keine Party mit diesem Code</string>
+    <string name="listen_together_err_party_too_small">In der Party sind schon mehr Leute</string>
+    <string name="listen_together_err_rejoin_denied">Dieses Gerät ist schon in der Party. Tritt mit der App wieder bei, mit der du dabei bist</string>
+    <string name="listen_together_err_queue_full">Die Warteschlange ist voll</string>
+    <string name="listen_together_err_too_often">Das war viel auf einmal. Versuche es gleich noch einmal</string>
+    <string name="listen_together_err_server">Der Party-Server hat gerade ein Problem. Versuche es gleich noch einmal</string>
     <string name="listen_together_err_invalid_path">Die Server-URL enthält einen ungültigen Pfad</string>
     <string name="listen_together_err_no_path">Die Server-URL darf keinen Pfad enthalten</string>
     <string name="listen_together_err_no_query">Die Server-URL darf keine Abfrageparameter enthalten</string>
@@ -791,7 +823,7 @@
     <string name="listen_together_status_custom_online">Mit eigenem Server verbunden · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Eigener Server nicht erreichbar · Standard-Fallback aktiv (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Eigener Server und Standardserver sind beide offline</string>
-    <string name="listen_together_top_bar_fallback">Fallback · %1$s</string>
+    <string name="listen_together_top_bar_fallback">Ersatzserver · %1$s</string>
 
 
 
@@ -801,7 +833,7 @@
         <item quantity="other">%1$d Titel</item>
     </plurals>
 
-    <string name="account_profiles_help">Ein Google-Konto kann persönliche und Markenprofile haben, jeweils mit eigener Mediathek.</string>
+    <string name="account_profiles_help">Ein Google-Konto kann persönliche und Markenprofile haben, jeweils mit eigener Bibliothek.</string>
 
     <string name="accounts">Konten</string>
 
@@ -901,7 +933,7 @@
     <string name="prefer_usb_dac">USB-DAC bevorzugen</string>
     <string name="loudness_normalization">Lautstärkenormalisierung</string>
     <string name="loudness_normalization_subtitle">Bringt jeden Titel auf dieselbe Lautheit</string>
-    <string name="loudness_off_on_speaker">Auf dem Handylautsprecher deaktivieren</string>
+    <string name="loudness_off_on_speaker">Nicht am Telefonlautsprecher</string>
     <string name="pipeline_loudness_gain">Verstärkung</string>
     <string name="pipeline_loudness_measured">Gemessen</string>
     <string name="pipeline_bit_exact">Bit-genau</string>
@@ -996,7 +1028,7 @@
     <string name="use_this_profile">Dieses Profil nutzen</string>
 
 
-    <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_offset">Songtext-Versatz</string>
 
 
 
@@ -1006,8 +1038,8 @@
 
     <string name="auto_liked">Lieblingssongs</string>
 
-    <string name="auto_login_title">Auf dem Smartphone bei YouTube anmelden</string>
-    <string name="auto_login_subtitle">Öffne SomiMusic auf deinem Smartphone, um dich anzumelden</string>
+    <string name="auto_login_title">Auf dem Telefon bei YouTube anmelden</string>
+    <string name="auto_login_subtitle">Öffne SomiMusic auf deinem Telefon, um dich anzumelden</string>
 
     <string name="auto_empty_recents_title">Keine kürzlich gespielten Songs</string>
 
@@ -1025,63 +1057,63 @@
 
     <string name="auto_empty_offline_title">Keine Offline-Songs</string>
 
-    <string name="auto_empty_offline_subtitle">Lade Songs auf deinem Smartphone herunter, um sie hier zu hören</string>
+    <string name="auto_empty_offline_subtitle">Lade Songs auf deinem Telefon herunter, um sie hier zu hören</string>
 
     <string name="auto_unavailable_title">Inhalt nicht verfügbar</string>
 
     <string name="auto_unavailable_subtitle">Öffne den Ordner erneut und versuche es noch einmal</string>
 
-    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_hint">Einstellungen durchsuchen</string>
 
-    <string name="settings_search_empty">No settings match “%1$s”</string>
+    <string name="settings_search_empty">Keine Einstellung passt zu „%1$s“</string>
 
 
-    <string name="content_preferences">Content Preferences</string>
-    <string name="hide_recents">Hide Recents</string>
-    <string name="hide_home_videos">Hide videos from Home</string>
-    <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
-    <string name="hide_top_picks">Hide Top Picks for You</string>
+    <string name="content_preferences">Inhaltseinstellungen</string>
+    <string name="hide_recents">„Zuletzt gehört“ ausblenden</string>
+    <string name="hide_home_videos">Videos auf der Startseite ausblenden</string>
+    <string name="hide_home_videos_subtitle">Reihen, die nur aus Videos bestehen, verschwinden mit. Suche, Künstler und Playlists zeigen sie weiterhin</string>
+    <string name="hide_top_picks">„Für dich ausgewählt“ ausblenden</string>
     <string name="speed_dial">Kurzwahl</string>
-    <string name="speed_dial_subtitle">YouTubes „Nochmal anhören“ als Raster oben auf der Startseite zeigen</string>
-    <string name="hide_home_chips">Hide Category Chips</string>
-    <string name="hide_home_moods">Hide Find Your Mood</string>
+    <string name="speed_dial_subtitle">YouTubes „Erneut anhören“ als Raster oben auf der Startseite zeigen</string>
+    <string name="hide_home_chips">Kategorien ausblenden</string>
+    <string name="hide_home_moods">„Finde deine Stimmung“ ausblenden</string>
     <string name="customize_home">Startseite anpassen</string>
     <string name="customize_home_subtitle">Bereiche einblenden, ausblenden und sortieren</string>
-    <string name="home_section_top_picks">Top-Titel für dich</string>
-    <string name="square_video_thumbnails">Square video thumbnails</string>
-    <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
-    <string name="prefer_music_only">Replace music videos with tracks</string>
-    <string name="prefer_music_only_subtitle">Play the audio track instead of the video. Installed addons are tried first, then the YouTube Music audio version; the next queue track is prepared ahead of time.</string>
+    <string name="home_section_top_picks">Für dich ausgewählt</string>
+    <string name="square_video_thumbnails">Quadratische Videobilder</string>
+    <string name="square_video_thumbnails_subtitle">Musikvideos überall quadratisch zeigen, auch im Player</string>
+    <string name="prefer_music_only">Musikvideos durch Songs ersetzen</string>
+    <string name="prefer_music_only_subtitle">Spielt den Song statt des Videos. Zuerst werden installierte Add-ons gefragt, dann YouTube Music; der nächste Titel der Warteschlange wird im Voraus vorbereitet.</string>
     <string name="smart_version_alignment">Intelligente Audio-Ausrichtung</string>
     <string name="smart_version_alignment_subtitle">Analysiert Wellenformen, um genau die passende Wiedergabestelle zu finden</string>
 
-    <string name="equalizer_footer">Shapes the sound inside SomiMusic, before it reaches the system.</string>
+    <string name="equalizer_footer">Formt den Klang in SomiMusic, bevor er das System erreicht.</string>
 
-    <string name="equalizer_dynamic">Dynamic</string>
+    <string name="equalizer_dynamic">Dynamisch</string>
 
-    <string name="equalizer_manual">Manual</string>
+    <string name="equalizer_manual">Manuell</string>
 
-    <string name="equalizer_tone">Tone</string>
+    <string name="equalizer_tone">Klang</string>
 
-    <string name="equalizer_tilt">Tilt</string>
+    <string name="equalizer_tilt">Neigung</string>
 
-    <string name="equalizer_contour">Contour</string>
+    <string name="equalizer_contour">Kontur</string>
 
-    <string name="equalizer_broad">Broad</string>
+    <string name="equalizer_broad">Breit</string>
 
-    <string name="equalizer_focused">Focused</string>
+    <string name="equalizer_focused">Gezielt</string>
 
-    <string name="equalizer_broad_footer">Drag left for a warmer sound and right for a brighter one; down scoops the middle, up brings it forward. Broad moves wide stretches of the spectrum at once.</string>
+    <string name="equalizer_broad_footer">Nach links ziehen macht den Klang wärmer, nach rechts heller; nach unten nimmt die Mitten zurück, nach oben holt sie nach vorn. „Breit“ bewegt große Teile des Spektrums auf einmal.</string>
 
-    <string name="equalizer_focused_footer">Drag left for a warmer sound and right for a brighter one; down scoops the middle, up brings it forward. Focused works on narrower stretches, so it changes less around what it moves.</string>
+    <string name="equalizer_focused_footer">Nach links ziehen macht den Klang wärmer, nach rechts heller; nach unten nimmt die Mitten zurück, nach oben holt sie nach vorn. „Gezielt“ bearbeitet schmalere Bereiche und verändert ringsum weniger.</string>
 
-    <string name="equalizer_preset">Preset</string>
+    <string name="equalizer_preset">Vorlage</string>
 
-    <string name="equalizer_bands">Bands</string>
+    <string name="equalizer_bands">Bänder</string>
 
-    <string name="equalizer_bands_footer">Moving a band leaves the preset behind and the curve becomes your own.</string>
+    <string name="equalizer_bands_footer">Sobald du ein Band bewegst, verlässt du die Vorlage und die Kurve wird deine eigene.</string>
 
-    <string name="equalizer_reset">Reset all bands</string>
+    <string name="equalizer_reset">Alle Bänder zurücksetzen</string>
 
     <string name="equalizer_balance">Balance</string>
 
@@ -1089,78 +1121,78 @@
 
     <string name="equalizer_balance_right">R</string>
 
-    <string name="equalizer_balance_footer">Shifts the sound towards one ear by quietening the other.</string>
+    <string name="equalizer_balance_footer">Verschiebt den Klang zu einem Ohr, indem das andere leiser wird.</string>
     <string name="equalizer_bitstream_title">Gerade nicht aktiv</string>
     <string name="equalizer_bitstream_subtitle">Dieser Titel wird undekodiert an die Ausgabe gesendet</string>
     <string name="equalizer_bitstream_footer">Der Equalizer arbeitet mit dekodiertem Audio. Dieser Titel wird als Bitstream durchgereicht, den dein Gerät selbst dekodiert – hier gibt es also keine Samples zum Filtern.</string>
 
-    <string name="system_equalizer">System equalizer</string>
+    <string name="system_equalizer">System-Equalizer</string>
 
-    <string name="system_equalizer_subtitle">Your device\'s own panel</string>
+    <string name="system_equalizer_subtitle">Der Equalizer deines Geräts</string>
 
-    <string name="system_equalizer_footer">Runs after SomiMusic\'s, on the whole audio session. Using both applies both.</string>
+    <string name="system_equalizer_footer">Arbeitet nach dem von SomiMusic und auf der ganzen Audiositzung. Sind beide an, wirken beide.</string>
 
-    <string name="eq_preset_flat">Flat</string>
+    <string name="eq_preset_flat">Neutral</string>
 
-    <string name="eq_preset_acoustic">Acoustic</string>
+    <string name="eq_preset_acoustic">Akustisch</string>
 
-    <string name="eq_preset_bass_boost">Bass boost</string>
+    <string name="eq_preset_bass_boost">Mehr Bass</string>
 
-    <string name="eq_preset_bass_cut">Bass cut</string>
+    <string name="eq_preset_bass_cut">Weniger Bass</string>
 
-    <string name="eq_preset_vocal">Vocal</string>
+    <string name="eq_preset_vocal">Gesang</string>
 
-    <string name="eq_preset_treble_boost">Treble boost</string>
+    <string name="eq_preset_treble_boost">Mehr Höhen</string>
 
-    <string name="eq_preset_treble_cut">Treble cut</string>
+    <string name="eq_preset_treble_cut">Weniger Höhen</string>
 
     <string name="eq_preset_loudness">Loudness</string>
 
-    <string name="eq_preset_spoken_word">Spoken word</string>
+    <string name="eq_preset_spoken_word">Sprache</string>
 
-    <string name="eq_preset_electronic">Electronic</string>
+    <string name="eq_preset_electronic">Elektronisch</string>
 
     <string name="eq_preset_rock">Rock</string>
 
-    <string name="eq_preset_hip_hop">Hip-hop</string>
+    <string name="eq_preset_hip_hop">Hip-Hop</string>
 
     <string name="eq_preset_jazz">Jazz</string>
 
-    <string name="eq_preset_classical">Classical</string>
+    <string name="eq_preset_classical">Klassik</string>
 
-    <string name="eq_preset_small_speakers">Small speakers</string>
+    <string name="eq_preset_small_speakers">Kleine Lautsprecher</string>
 
-    <string name="eq_preset_late_night">Late night</string>
+    <string name="eq_preset_late_night">Spät am Abend</string>
 
-    <string name="eq_preset_custom">Custom</string>
+    <string name="eq_preset_custom">Eigene</string>
 
-    <string name="translation_language">Translation language</string>
+    <string name="translation_language">Übersetzungssprache</string>
 
-    <string name="translation_language_description">The language the translate button turns lyrics into.</string>
+    <string name="translation_language_description">In diese Sprache übersetzt die Übersetzen-Taste den Songtext.</string>
 
-    <string name="translation_language_app_default">App language</string>
+    <string name="translation_language_app_default">Sprache der App</string>
 
-    <string name="translation_language_subtitle">Follows the app language</string>
+    <string name="translation_language_subtitle">Wie die Sprache der App</string>
 
-    <string name="search_languages">Search languages</string>
+    <string name="search_languages">Sprachen durchsuchen</string>
 
-    <string name="no_languages_match">No languages match</string>
+    <string name="no_languages_match">Keine passende Sprache</string>
 
 
 
-    <string name="audio_pipeline">Audio Pipeline</string>
-    <string name="cast_dialog_title">Cast</string>
-    <string name="cast_dialog_subtitle">Play on a Chromecast or Google Cast speaker</string>
-    <string name="cast_searching">Looking for devices…</string>
-    <string name="cast_searching_hint">Your phone and the receiver need to be on the same Wi-Fi network.</string>
-    <string name="cast_device_connecting">Connecting…</string>
-    <string name="cast_device_connected">Casting</string>
-    <string name="cast_stop">Stop casting</string>
-    <string name="cast_track_unsupported">This track can\'t be cast</string>
-    <string name="cast_connect_failed">Couldn\'t connect to the receiver</string>
+    <string name="audio_pipeline">Signalweg</string>
+    <string name="cast_dialog_title">Streamen</string>
+    <string name="cast_dialog_subtitle">Auf Chromecast oder einem Google-Cast-Lautsprecher abspielen</string>
+    <string name="cast_searching">Geräte werden gesucht …</string>
+    <string name="cast_searching_hint">Dein Telefon und der Empfänger müssen im selben WLAN sein.</string>
+    <string name="cast_device_connecting">Wird verbunden …</string>
+    <string name="cast_device_connected">Wird gestreamt</string>
+    <string name="cast_stop">Streamen beenden</string>
+    <string name="cast_track_unsupported">Dieser Titel lässt sich nicht streamen</string>
+    <string name="cast_connect_failed">Keine Verbindung zum Empfänger</string>
     <string name="audio_pipeline_subtitle">Live-Signalweg vom Decoder bis zur Ausgabe</string>
 
-    <string name="pipeline_track_info">Track Info</string>
+    <string name="pipeline_track_info">Titelinfo</string>
 
     <string name="pipeline_decoder">Decoder</string>
 
@@ -1168,49 +1200,49 @@
 
     <string name="pipeline_dsp">DSP</string>
 
-    <string name="pipeline_output_device">Output Device</string>
+    <string name="pipeline_output_device">Ausgabegerät</string>
 
-    <string name="pipeline_source">Source</string>
+    <string name="pipeline_source">Quelle</string>
 
     <string name="pipeline_format">Format</string>
 
-    <string name="pipeline_bit_depth">Bit Depth</string>
+    <string name="pipeline_bit_depth">Bittiefe</string>
 
-    <string name="pipeline_sample_rate">Sample Rate</string>
+    <string name="pipeline_sample_rate">Abtastrate</string>
 
     <string name="pipeline_bitrate">Bitrate</string>
 
-    <string name="pipeline_channels">Channels</string>
+    <string name="pipeline_channels">Kanäle</string>
 
-    <string name="pipeline_decoder_name">Decoder Name</string>
+    <string name="pipeline_decoder_name">Name des Decoders</string>
 
-    <string name="pipeline_io_rate">I/O Rate</string>
+    <string name="pipeline_io_rate">Ein-/Ausgaberate</string>
 
-    <string name="pipeline_type">Type</string>
+    <string name="pipeline_type">Typ</string>
 
-    <string name="pipeline_cutoff">Cutoff</string>
+    <string name="pipeline_cutoff">Grenzfrequenz</string>
 
-    <string name="pipeline_quality">Quality</string>
+    <string name="pipeline_quality">Qualität</string>
 
-    <string name="pipeline_pcm_format">PCM Format</string>
+    <string name="pipeline_pcm_format">PCM-Format</string>
 
-    <string name="pipeline_eq_preset">EQ Preset</string>
+    <string name="pipeline_eq_preset">EQ-Vorlage</string>
 
-    <string name="pipeline_stereo_expand">Stereo Expand</string>
+    <string name="pipeline_stereo_expand">Stereobreite</string>
 
-    <string name="pipeline_buffers">Buffers</string>
+    <string name="pipeline_buffers">Puffer</string>
 
-    <string name="pipeline_output_api">Output API</string>
+    <string name="pipeline_output_api">Ausgabe-API</string>
 
-    <string name="pipeline_device_name">Device Name</string>
+    <string name="pipeline_device_name">Gerätename</string>
 
 
 
-    <string name="shared_link">Shared link</string>
+    <string name="shared_link">Geteilter Link</string>
 
-    <string name="song_will_play_next">Song will play next</string>
+    <string name="song_will_play_next">Song wird als Nächstes gespielt</string>
 
-    <string name="song_added_to_queue">Song added to queue</string>
+    <string name="song_added_to_queue">Song zur Warteschlange hinzugefügt</string>
     <string name="song_added_to_playlist">Zur Playlist hinzugefügt</string>
     <string name="song_already_in_playlist">Bereits in der Playlist</string>
     <plurals name="add_to_playlists_count">
@@ -1243,7 +1275,7 @@
     <string name="source_downloads_on">Downloads erlaubt</string>
     <string name="source_downloads_off">Nur Streaming</string>
     <string name="lossless_output_permission">Bluetooth-Codec prüfen</string>
-    <string name="lossless_output_permission_detail">Geräte in der Nähe erlauben, damit LDAC- oder LHDC-Kopfhörer Lossless-Addons freischalten</string>
+    <string name="lossless_output_permission_detail">Geräte in der Nähe erlauben, damit LDAC- oder LHDC-Kopfhörer Lossless-Add-ons freischalten</string>
     <string name="cached_songs">Zwischengespeicherte Songs</string>
     <string name="cached_songs_subtitle">Songs von YouTube und JioSaavn im Song-Cache</string>
     <string name="cached_songs_empty">Noch keine zwischengespeicherten Songs. Songs, die du von YouTube oder JioSaavn abspielst, erscheinen hier.</string>
@@ -1252,7 +1284,7 @@
     <string name="cached_song_remove">Entfernen</string>
     <string name="removed_from_cache">Aus dem Song-Cache entfernt</string>
     <string name="show_cache_folder">Ordner für zwischengespeicherte Songs anzeigen</string>
-    <string name="show_cache_folder_subtitle">Fügt der Mediathek einen Ordner mit den YouTube- und JioSaavn-Songs im Song-Cache hinzu</string>
+    <string name="show_cache_folder_subtitle">Fügt der Bibliothek einen Ordner mit den YouTube- und JioSaavn-Songs im Song-Cache hinzu</string>
     <string name="song_cache_unlimited">Unbegrenzt</string>
     <string name="song_cache_unlimited_subtitle">Kein Limit. Zwischengespeicherte Audiodaten können wachsen, bis dein Speicher voll ist.</string>
     <string name="clear_song_cache_title">Song-Cache leeren?</string>
@@ -1290,8 +1322,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Nicht konfiguriert — tippen, um die API-URL festzulegen</string>
     <string name="artist_signatures_test_failed">Die API war unter dieser URL nicht erreichbar</string>
-    <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">Es sind keine Addons aktiviert. Füge eines unter Einstellungen → Quellen hinzu.</string>
+    <string name="search_source_addons">Add-ons</string>
+    <string name="search_addons_none">Es sind keine Add-ons aktiviert. Füge eines unter Einstellungen → Quellen hinzu.</string>
     <string name="app_icon">App-Symbol</string>
     <string name="app_icon_default">Somi</string>
     <string name="app_icon_gray">Schwarz-Weiß</string>
@@ -1352,7 +1384,7 @@
     <string name="wear_os_value_up_to_date">Aktuell</string>
     <string name="wear_os_looking">Suche nach Uhren…</string>
     <string name="wear_os_no_watch">Keine Uhr verbunden</string>
-    <string name="wear_os_no_watch_subtitle">Koppel zuerst eine Wear-OS-Uhr in deren Begleit-App mit diesem Smartphone.</string>
+    <string name="wear_os_no_watch_subtitle">Koppel zuerst eine Wear-OS-Uhr in deren Begleit-App mit diesem Telefon.</string>
     <string name="wear_os_checking">Wird geprüft…</string>
     <string name="wear_os_not_installed">SomiMusic ist nicht auf dieser Uhr</string>
     <string name="wear_os_up_to_date">Aktuell · %1$s</string>
@@ -1364,7 +1396,7 @@
     <string name="wear_os_install">Installieren</string>
     <string name="wear_os_update">Aktualisieren</string>
     <string name="wear_os_install_title">Auf deiner Uhr installieren</string>
-    <string name="wear_os_step_wifi">Verbinde deine Uhr mit demselben WLAN wie dieses Smartphone.</string>
+    <string name="wear_os_step_wifi">Verbinde deine Uhr mit demselben WLAN wie dieses Telefon.</string>
     <string name="wear_os_step_developer">Aktiviere die Entwickleroptionen auf der Uhr. Galaxy Watch: Einstellungen → Über die Uhr → Softwareinformationen → fünfmal auf Softwareversion tippen. Pixel Watch: Einstellungen → System → Über → siebenmal auf Build-Nummer tippen.</string>
     <string name="wear_os_step_debugging">Aktiviere in den Entwickleroptionen ADB-Debugging und Debugging über WLAN.</string>
     <string name="wear_os_step_pair">Tippe auf „Neues Gerät koppeln“ und gib den sechsstelligen Code ein, den die Uhr anzeigt.</string>
@@ -1374,7 +1406,7 @@
     <string name="wear_os_installing">SomiMusic wird auf deiner Uhr installiert…</string>
     <string name="wear_os_installed">Installiert. Du kannst das Debugging über WLAN wieder ausschalten.</string>
     <string name="wear_os_failed">Das hat nicht geklappt (%1$s). Prüfe den Code und versuche es erneut.</string>
-    <string name="wear_os_unsupported">Die Installation auf einer Uhr erfordert Android 11 oder neuer auf diesem Smartphone.</string>
+    <string name="wear_os_unsupported">Die Installation auf einer Uhr erfordert Android 11 oder neuer auf diesem Telefon.</string>
     <string name="wear_os_code_hint">Kopplungscode</string>
     <string name="wear_os_done">Fertig</string>
     <string name="signed_by">Signiert von %1$s</string>
@@ -1387,9 +1419,9 @@
     <string name="song_info_unavailable">Nicht verfügbar</string>
     <string name="song_info_error">Einige Informationen konnten nicht geladen werden.</string>
     <string name="song_info_retry">Erneut versuchen</string>
-    <string name="no_audio_version">No audio version found for this video</string>
-    <string name="no_video_version">No video version found for this song</string>
-    <string name="version_switch_in_party">Everyone in Listen Together hears the same version</string>
+    <string name="no_audio_version">Zu diesem Video gibt es keinen Song</string>
+    <string name="no_video_version">Zu diesem Song gibt es kein Video</string>
+    <string name="version_switch_in_party">Bei „Gemeinsam hören“ hören alle dieselbe Version</string>
     <string name="opened_file">Geöffnete Datei</string>
     <string name="folders">Ordner</string>
     <string name="folder">Ordner</string>
@@ -1397,7 +1429,7 @@
     <string name="offline_playlist_empty">Diese Playlist ist noch leer. Füge Songs über ihr Menü hinzu.</string>
     <string name="offline_liked_empty">Songs, die dir auf diesem Gerät gefallen, erscheinen hier</string>
     <string name="saved_on_this_device">Auf diesem Gerät gespeichert</string>
-    <string name="direct_source_stream_in_party">Während einer Listen Together-Party deaktiviert</string>
+    <string name="direct_source_stream_in_party">Aus, solange du mit anderen gemeinsam hörst</string>
     <string name="direct_source_stream">Direkter Quell-Stream</string>
     <string name="find_your_mood">Finde deine Stimmung</string>
     <string name="progressive_blur">Progressive Unschärfe</string>
@@ -1411,11 +1443,11 @@
     <string name="download_addon_not_allowed">%1$s erlaubt keine Downloads, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
     <string name="download_addon_needs_lossless_output">%1$s liefert Musik nur, solange kabelgebundene, USB- oder LDAC-Kopfhörer verbunden sind. Downloads überspringen es, bis welche verbunden sind, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
     <string name="show_listen_together_button">Schaltfläche „Gemeinsam hören“ anzeigen</string>
-    <string name="show_listen_together_button_subtitle">Wenn aus, zeigt der Player zwischen Liedtexten und Warteschlange nur die Schaltfläche für die Audioausgabe</string>
+    <string name="show_listen_together_button_subtitle">Wenn aus, zeigt der Player zwischen Songtext und Warteschlange nur die Schaltfläche für die Audioausgabe</string>
     <string name="font">Schriftart</string>
     <string name="font_default">SomiMusic</string>
     <string name="font_system">Schrift des Telefons</string>
-    <string name="font_default_subtitle">Mona Sans, für Persisch und Arabisch Vazirmatn</string>
+    <string name="font_default_subtitle">Mona Sans, die Hausschrift von SomiMusic</string>
     <string name="font_system_subtitle">Die Schrift, die Android verwendet</string>
     <string name="bit_perfect_output">Bit-perfekte Ausgabe</string>
     <string name="bit_perfect_bypassed_footer">Die bit-perfekte Ausgabe ist bereit, daher werden die ausgegrauten Einstellungen umgangen und keine Dolby-Atmos-Versionen angefordert. Sie funktionieren wieder, wenn der DAC getrennt oder der Modus ausgeschaltet wird.</string>
@@ -1446,7 +1478,7 @@
     <string name="bit_perfect_status_unavailable">Für diesen Titel nicht verfügbar (%1$s)</string>
     <string name="find_a_playlist">Playlist finden</string>
     <string name="no_playlists_match">Keine Playlists für „%1$s“</string>
-    <string name="hide_lyrics_preview">Songtext ausblenden</string>
+    <string name="hide_lyrics_preview">Songtext-Vorschau ausblenden</string>
     <string name="hide_lyrics_preview_subtitle">Blendet die Songtextzeile im Player aus</string>
     <string name="show_total_duration">Gesamtdauer anzeigen</string>
     <string name="show_total_duration_subtitle">Zeigt die volle Länge des Songs statt der Restzeit</string>
@@ -1591,12 +1623,11 @@
     <string name="replay_year_summary_minutes">Gehörte Minuten</string>
     <string name="replay_year_mute">Story stummschalten</string>
     <string name="replay_year_unmute">Story-Ton einschalten</string>
-    <string name="search_source_youtube">YouTube</string>
     <string name="pipeline_pcm_data_rate">PCM-Datenrate</string>
     <string name="lyrics_share_apple_canvas">Apple</string>
     <string name="lyrics_share_spotify_canvas">Spotify</string>
     <string name="spotify_import_language_preference">Sprachpräferenz</string>
-    <string name="spotify_import_language_hint">z. B. Punjabi, Marathi oder Koreanisch …</string>
+    <string name="spotify_import_language_hint">z. B. Deutsch, Englisch, Koreanisch …</string>
     <string name="haptic_feedback">Haptisches Feedback</string>
     <string name="haptic_feedback_subtitle">Vibriert bei Bedienelementen und wenn die Wiedergabe pausiert, fortgesetzt wird oder der Titel wechselt, auf diesem Telefon und einer verbundenen Uhr.</string>
     <string name="network">Netzwerk</string>

@@ -144,9 +144,9 @@ enum class SourceKind(
      * radio station or a related-tracks queue.
      */
     YOUTUBE(
-        label = "YouTube Music",
-        detail = "The full catalogue, at Opus up to about 171 kbps. Lossy — there is no " +
-            "lossless rendition to ask for.",
+        label = "YouTube",
+        detail = "YouTube Music's catalogue and every video on YouTube, at Opus up to about " +
+            "171 kbps. Lossy — there is no lossless rendition to ask for.",
         labels = listOf("Lossy", "Full catalogue", "Radio"),
         needsServer = false,
         canServeLossless = false,

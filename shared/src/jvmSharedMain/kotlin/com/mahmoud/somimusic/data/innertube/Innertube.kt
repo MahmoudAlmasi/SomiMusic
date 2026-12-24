@@ -99,11 +99,17 @@ object Innertube {
     private const val WEB_REMIX_CLIENT_ID = "67"
 
     /**
-     * The plain youtube.com client, for [webNext] only. Kept in step with the
+     * The plain youtube.com client, for [postWeb] only. Kept in step with the
      * WEB entry in [PlayerClient]; `next` is lenient about an old version.
      */
     private const val WEB_CLIENT_VERSION = "2.20260708.00.00"
     private const val WEB_CLIENT_ID = "1"
+
+    /** The filter behind youtube.com's own "Videos": no channels, playlists or Shorts. */
+    private const val WEB_SEARCH_VIDEOS = "EgIQAQ=="
+
+    /** The "Videos" tab of a channel's page: no Shorts, and nothing that is still on air. */
+    private const val WEB_CHANNEL_VIDEOS = "EgZ2aWRlb3PyBgQKAjoA"
 
     /**
      * The Android Music client, which is the only one YouTube serves its timed
@@ -665,10 +671,11 @@ object Innertube {
      * youtube.com's own `next` answer for [videoId], asked as the plain WEB
      * client rather than YouTube Music.
      *
-     * Only for what YouTube Music's answer leaves out: the "Most replayed"
+     * For what YouTube Music's answer leaves out. One is the "Most replayed"
      * heat markers the Replay year story uses to start each song on its best
-     * part. Same video, same timeline, but only youtube.com's watch page
-     * carries the curve.
+     * part: same video, same timeline, but only youtube.com's watch page
+     * carries the curve. The other is what to play after a video that YouTube
+     * Music has no radio for.
      *
      * Anonymous on purpose. No cookie, no visitor id, no account: which part
      * of a song the world replays is not something the listener's account has
@@ -677,29 +684,62 @@ object Innertube {
      * two, because a miss here only costs a clip starting at a guessed point,
      * and the answer is around half a megabyte.
      */
-    suspend fun webNext(videoId: String): JsonObject = withRetry(attempts = 2) {
-        client.post("$YOUTUBE_ORIGIN/youtubei/v1/next") {
-            contentType(ContentType.Application.Json)
-            parameter("prettyPrint", "false")
+    suspend fun webNext(videoId: String): JsonObject = postWeb("next", attempts = 2) {
+        put("videoId", videoId)
+    }
+
+    /**
+     * A search of youtube.com itself, for videos: all of YouTube, not only the
+     * part of it that YouTube Music has a place for.
+     *
+     * Anonymous like [webNext], so what somebody looks for here stays off their
+     * YouTube history. The region is left to YouTube, as in [search].
+     */
+    suspend fun webSearch(query: String): JsonObject = postWeb("search", region = searchRegion) {
+        put("query", query)
+        put("params", WEB_SEARCH_VIDEOS)
+    }
+
+    /** The next page of a [webSearch]. */
+    suspend fun webSearchContinuation(token: String): JsonObject = postWeb("search", region = searchRegion) {
+        put("continuation", token)
+    }
+
+    /** A channel's own videos, newest first, with what the channel says about itself. */
+    suspend fun webChannelVideos(channelId: String): JsonObject = postWeb("browse", attempts = 2) {
+        put("browseId", channelId)
+        put("params", WEB_CHANNEL_VIDEOS)
+    }
+
+    /** The next page of [webChannelVideos]. */
+    suspend fun webBrowseContinuation(token: String): JsonObject = postWeb("browse", attempts = 2) {
+        put("continuation", token)
+    }
+
+    /** What youtube.com's own search box would complete [input] to, exactly as it is sent. */
+    suspend fun webSuggestions(input: String): String = withRetry(attempts = 2) {
+        client.get("https://suggestqueries-clients6.youtube.com/complete/search") {
+            parameter("client", "youtube")
+            parameter("ds", "yt")
+            parameter("xhr", "t")
+            parameter("hl", currentLanguage)
+            parameter("q", input)
             header("User-Agent", WEB_USER_AGENT)
             header("Origin", YOUTUBE_ORIGIN)
             header("Referer", "$YOUTUBE_ORIGIN/")
-            header("X-YouTube-Client-Name", WEB_CLIENT_ID)
-            header("X-YouTube-Client-Version", WEB_CLIENT_VERSION)
-            header("Accept-Language", acceptLanguageHeader)
-            setBody(
-                buildJsonObject {
-                    putJsonObject("context") {
-                        putJsonObject("client") {
-                            put("clientName", "WEB")
-                            put("clientVersion", WEB_CLIENT_VERSION)
-                            put("hl", currentLanguage)
-                            put("gl", currentRegion)
-                        }
-                    }
-                    put("videoId", videoId)
-                },
-            )
+        }.bodyAsText()
+    }
+
+    /**
+     * Title and channel of any public video, from the oEmbed answer YouTube gives
+     * to every site that wants to show one. For a link to a video that YouTube
+     * Music doesn't know.
+     */
+    suspend fun oEmbed(videoId: String): JsonObject = withRetry(attempts = 2) {
+        client.get("$YOUTUBE_ORIGIN/oembed") {
+            parameter("url", "$YOUTUBE_ORIGIN/watch?v=$videoId")
+            parameter("format", "json")
+            header("User-Agent", WEB_USER_AGENT)
         }.body<JsonObject>()
     }
 
@@ -1283,6 +1323,38 @@ object Innertube {
                 ?.get("visitorData")?.jsonPrimitive?.content
         }
         return response
+    }
+
+    /** Asks youtube.com the way its own page does, signed out: no cookie, no visitor id, no account. */
+    private suspend fun postWeb(
+        endpoint: String,
+        region: String? = currentRegion,
+        attempts: Int = 3,
+        body: JsonObjectBuilder.() -> Unit,
+    ): JsonObject = withRetry(attempts) {
+        client.post("$YOUTUBE_ORIGIN/youtubei/v1/$endpoint") {
+            contentType(ContentType.Application.Json)
+            parameter("prettyPrint", "false")
+            header("User-Agent", WEB_USER_AGENT)
+            header("Origin", YOUTUBE_ORIGIN)
+            header("Referer", "$YOUTUBE_ORIGIN/")
+            header("X-YouTube-Client-Name", WEB_CLIENT_ID)
+            header("X-YouTube-Client-Version", WEB_CLIENT_VERSION)
+            header("Accept-Language", acceptLanguageHeader)
+            setBody(
+                buildJsonObject {
+                    putJsonObject("context") {
+                        putJsonObject("client") {
+                            put("clientName", "WEB")
+                            put("clientVersion", WEB_CLIENT_VERSION)
+                            put("hl", currentLanguage)
+                            region?.let { put("gl", it) }
+                        }
+                    }
+                    body()
+                },
+            )
+        }.body<JsonObject>()
     }
 
     /**

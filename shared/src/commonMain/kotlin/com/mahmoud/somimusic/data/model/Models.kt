@@ -439,6 +439,13 @@ enum class PlaybackSourceType {
     EXPLORE,
     BROWSE,
     SHARED_LINK,
+
+    /**
+     * youtube.com rather than YouTube Music: a video found, opened or listed there. What
+     * plays on after one is what YouTube puts beside it, since the station YouTube Music
+     * makes from a video that isn't music is only what is popular.
+     */
+    YOUTUBE,
     QUEUE,
 }
 
@@ -455,23 +462,23 @@ data class BrowseItem(
 sealed interface SearchResult {
     /** The promoted card returned only at the head of an unfiltered search. */
     data class TopTrack(val song: Song) : SearchResult
-    data class Track(val song: Song) : SearchResult
+    /** @property note what the source says about it besides, such as "2.5M views · 6 years ago". */
+    data class Track(val song: Song, val note: String? = null) : SearchResult
     data class Browse(val item: BrowseItem) : SearchResult
 }
 
 enum class SearchFilter(
-    val label: String,
     val params: String?,
     val requiresAuth: Boolean = false,
 ) {
     /** YouTube Music's mixed search page: songs, artists, albums and playlists. */
-    ALL("All", null),
-    SONGS("Songs", "EgWKAQIIAWoKEAkQChAFEAMQBA=="),
-    VIDEOS("Videos", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
-    ALBUMS("Albums", "EgWKAQIYAWoKEAkQChAFEAMQBA=="),
-    ARTISTS("Artists", "EgWKAQIgAWoKEAkQChAFEAMQBA=="),
-    PLAYLISTS("Playlists", "EgWKAQIoAWoKEAkQChAFEAMQBA=="),
-    LIBRARY("Library", "agIYBA==", requiresAuth = true);
+    ALL(null),
+    SONGS("EgWKAQIIAWoKEAkQChAFEAMQBA=="),
+    VIDEOS("EgWKAQIQAWoKEAkQChAFEAMQBA=="),
+    ALBUMS("EgWKAQIYAWoKEAkQChAFEAMQBA=="),
+    ARTISTS("EgWKAQIgAWoKEAkQChAFEAMQBA=="),
+    PLAYLISTS("EgWKAQIoAWoKEAkQChAFEAMQBA=="),
+    LIBRARY("agIYBA==", requiresAuth = true);
 }
 
 /** A card in a home-feed carousel: either a track (videoId) or an album/playlist (browseId). */
@@ -701,6 +708,12 @@ data class DetailPage(
      * fetched with a session; see [SubscriptionState].
      */
     val subscription: SubscriptionState? = null,
+    /** The channel's own videos, for an artist page that has no songs — see [ArtistPage.videos]. */
+    val videos: List<SearchResult.Track> = emptyList(),
+    /** Continuation behind [videos], while there are more. */
+    val moreVideos: String? = null,
+    /** Whether the page behind [moreVideos] is on its way. */
+    val loadingMoreVideos: Boolean = false,
 )
 
 /**
@@ -753,6 +766,13 @@ data class ArtistPage(
     val radio: WatchTarget? = null,
     /** The header's Shuffle button: the artist's own catalogue, shuffled. */
     val shuffle: WatchTarget? = null,
+    /**
+     * What a channel that has no songs has instead: everything it uploaded, newest first,
+     * as youtube.com lists it. Empty for a musician.
+     */
+    val videos: List<SearchResult.Track> = emptyList(),
+    /** Continuation behind [videos], while there are more. */
+    val moreVideos: String? = null,
 )
 
 /**
@@ -765,10 +785,10 @@ data class ArtistPage(
 enum class LikeStatus { LIKE, DISLIKE, INDIFFERENT }
 
 /** Who can see a playlist. YouTube's own three values, sent verbatim. */
-enum class PlaylistPrivacy(val label: String, val apiValue: String) {
-    PRIVATE("Private", "PRIVATE"),
-    UNLISTED("Unlisted", "UNLISTED"),
-    PUBLIC("Public", "PUBLIC"),
+enum class PlaylistPrivacy(val apiValue: String) {
+    PRIVATE("PRIVATE"),
+    UNLISTED("UNLISTED"),
+    PUBLIC("PUBLIC"),
 }
 
 /**

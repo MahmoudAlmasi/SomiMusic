@@ -98,11 +98,15 @@
     <string name="download_recovery_channel_description">Downloads that a restart interrupted</string>
     <string name="download_failed_connection">Download failed. Check your connection.</string>
     <string name="download_failed_storage">Not enough free storage to finish this download.</string>
+    <string name="download_failed_to_start">Downloads can\'t start right now</string>
+    <string name="download_stopped">Download stopped. Tap to retry</string>
+    <string name="download_wifi_only_refusal">Downloads are set to Wi-Fi only</string>
     <string name="download_failed_source">Couldn’t download this song from %1$s. Check that it’s still connected.</string>
     <string name="no_downloaded_songs">No downloaded songs yet</string>
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Downloaded songs</string>
     <string name="local_music">Local music</string>
+    <string name="search_source_youtube_music" translatable="false">YT Music</string>
     <string name="search_source_youtube" translatable="false">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
@@ -265,10 +269,10 @@
     <string name="app_language">App language</string>
     <string name="app_language_description">Choose the language used by SomiMusic.</string>
     <!-- Hidden tester-code field: tap the App language title 10 times. Not translated: testers only. -->
-    <string name="english">English</string>
-    <string name="german">German</string>
+    <!-- A language is listed by the name its own speakers look for. -->
+    <string name="english" translatable="false">English</string>
+    <string name="german" translatable="false">Deutsch</string>
     <string name="system_default">System default</string>
-    <string name="persian">Persian</string>
     <string name="show_all">Show all</string>
     <string name="switch_to_grid_view">Switch to grid view</string>
     <string name="switch_to_list_view">Switch to list view</string>
@@ -381,7 +385,7 @@
     <string name="font">Font</string>
     <string name="font_default">SomiMusic</string>
     <string name="font_system">Your phone\'s</string>
-    <string name="font_default_subtitle">Mona Sans, with Vazirmatn for Persian and Arabic</string>
+    <string name="font_default_subtitle">Mona Sans, the letters on SomiMusic\'s own signs</string>
     <string name="font_system_subtitle">The typeface Android uses</string>
     <string name="reduce_animation">Reduce animation</string>
     <string name="reduce_animation_subtitle">Freezes the main player\'s gradient instead of drifting</string>
@@ -479,7 +483,6 @@
     <string name="after_this_song">After this song</string>
     <string name="always_on">Always on</string>
     <string name="api_token">API token</string>
-    <string name="audio_quality_connection">While on %1$s</string>
     <string name="back_in_future_version">Back in a future version</string>
     <string name="buttons">Buttons</string>
     <string name="clear_name">Clear name</string>
@@ -547,7 +550,7 @@
     <string name="pipeline_bit_depth">Bit depth</string>
     <string name="pipeline_sample_rate">Sample rate</string>
     <string name="pipeline_bitrate">Bitrate</string>
-    <string name="pipeline_pcm_data_rate" translatable="false">PCM data rate</string>
+    <string name="pipeline_pcm_data_rate">PCM data rate</string>
     <string name="pipeline_channels">Channels</string>
     <string name="pipeline_decoder_name">Decoder name</string>
     <string name="pipeline_io_rate">I/O rate</string>
@@ -589,6 +592,7 @@
     <string name="no_local_audio_found">No audio files found on this device</string>
     <string name="no_internet_connection">No internet connection</string>
     <string name="youtube_request_rejected">YouTube Music rejected the request. Try signing in again.</string>
+    <string name="youtube_refused">YouTube isn\'t answering this phone right now. Try again in a few minutes.</string>
     <string name="something_went_wrong">Something went wrong</string>
     <string name="unknown_artist">Unknown artist</string>
     <plurals name="downloads_failed_count">
@@ -613,7 +617,11 @@
     </plurals>
     <string name="your_playlists">Your playlists</string>
     <string name="who_can_see_it">Who can see it</string>
+    <string name="privacy_private">Private</string>
+    <string name="privacy_unlisted">Unlisted</string>
+    <string name="privacy_public">Public</string>
     <string name="about_artist">About the artist</string>
+    <string name="about_channel">About the channel</string>
     <string name="recent_album">Recent album</string>
     <string name="recent_single">Recent single</string>
     <string name="recent_ep">Recent EP</string>
@@ -667,6 +675,17 @@
     <string name="listenbrainz_token_description">Paste your ListenBrainz user token to enable scrobbling.</string>
     <string name="listening_history">Listening history</string>
     <string name="lyrics_sources_order">Sources are tried in this order. Drag to reorder them. The first source with lyrics wins unless syllable lyrics are prioritized.</string>
+    <string name="lyrics_detail_lrc_red">Apple timings by recording, syllable by syllable</string>
+    <string name="lyrics_detail_bini_lyrics">The same Apple timings, matched on the recording itself</string>
+    <string name="lyrics_detail_better_lyrics">Apple Music timings, word by word</string>
+    <string name="lyrics_detail_portato">QQ Music karaoke timings through BetterLyrics</string>
+    <string name="lyrics_detail_lyrics_plus">Syllable by syllable, on community mirrors</string>
+    <string name="lyrics_detail_unison">Contributed by listeners, so it has what nobody licensed</string>
+    <string name="lyrics_detail_captions">The captions of the very video that is playing</string>
+    <string name="lyrics_detail_youtube_music">Timed lyrics from the playing video\'s Lyrics tab</string>
+    <string name="lyrics_detail_kugou">Whole lines, strong outside the English catalogue</string>
+    <string name="lyrics_detail_lrclib">Whole lines only, and always up</string>
+    <string name="lyrics_detail_genius">Plain text as a last resort, from a huge catalogue</string>
     <string name="max_delay">Maximum delay</string>
     <string name="max_delay_subtitle">Maximum scrobble delay in seconds</string>
     <string name="min_song_duration">Minimum song duration</string>
@@ -680,6 +699,7 @@
     <string name="one_hour">1 hour</string>
     <string name="open_album">Open album</string>
     <string name="open_artist">Open artist</string>
+    <string name="open_channel">Open channel</string>
     <string name="pause_after_a_while">Pause playback after a while</string>
     <string name="pause_after_song">Pausing when this song ends</string>
     <string name="pause_countdown">%1$s until playback pauses</string>
@@ -689,8 +709,14 @@
     <string name="preview">Preview</string>
     <string name="prioritize_syllable_lyrics">Prioritize syllable lyrics</string>
     <string name="prioritize_syllable_lyrics_subtitle">Keep searching past a line-synced match for word-by-word lyrics</string>
-    <string name="quality_hourly">%1$s · %2$s</string>
     <string name="quality_per_track">%1$s · %2$s per track</string>
+    <string name="quality_low_detail">~64 kbps, the smallest download · 29 MB an hour</string>
+    <string name="quality_medium_detail">The best of YouTube, Opus at ~171 kbps · 77 MB an hour</string>
+    <string name="quality_high_detail">JioSaavn up to 320 kbps, or else YouTube · 144 MB an hour</string>
+    <string name="quality_lossless_detail">Your addons and JioSaavn, bit-exact where they can be · 300 MB an hour and more</string>
+    <string name="download_quality_standard_detail">Opus at ~128 kbps, so more fits on the device</string>
+    <string name="download_quality_high_detail">The best audio on offer, your sources first</string>
+    <string name="download_quality_lossless_detail">Bit-exact if a source has it, or else the best Opus</string>
     <string name="queued">Queued</string>
     <string name="remove">Remove</string>
     <string name="remove_from_liked">Remove from Liked Music</string>
@@ -741,6 +767,7 @@
     <string name="jiosaavn_mismatch_warning">May match the wrong version of a song. Enable at your own risk.</string>
     <string name="enable_jiosaavn">Enable JioSaavn?</string>
     <string name="enable_anyway">Enable anyway</string>
+    <string name="source_youtube_offers">YouTube Music and every video on YouTube</string>
     <string name="sources_subtitle">Where audio comes from and the order used</string>
     <string name="source_matching">Source matching</string>
     <string name="upgrade_length_slack">Track length tolerance</string>
@@ -894,6 +921,7 @@
     <string name="webdav_skip">Skip</string>
     <string name="webdav_apply_to_all">Apply to all</string>
     <string name="webdav_upload_summary">%1$d uploaded · %2$d skipped · %3$d failed</string>
+    <string name="upload_failed">Upload failed</string>
     <string name="smb">SMB</string>
     <string name="smb_subtitle">Music on a file share</string>
     <string name="smb_not_configured">Connect a share under Sources</string>
@@ -1052,6 +1080,14 @@
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">Invalid server URL. Please enter a valid address (e.g. https://your-server.com)</string>
     <string name="listen_together_err_whitespace">Server URLs cannot contain spaces</string>
+    <string name="listen_together_err_sign_in">Sign in to listen together</string>
+    <string name="listen_together_err_no_server">Set the party server\'s address first</string>
+    <string name="listen_together_err_no_such_party">There is no party with that code</string>
+    <string name="listen_together_err_party_too_small">More people than that are in the party</string>
+    <string name="listen_together_err_rejoin_denied">This device is already in that party. Rejoin from the app it joined with</string>
+    <string name="listen_together_err_queue_full">The queue is full</string>
+    <string name="listen_together_err_too_often">That was a lot at once. Try again in a moment</string>
+    <string name="listen_together_err_server">The party server has a problem right now. Try again in a moment</string>
     <string name="listen_together_err_invalid_path">Server URL contains an invalid path</string>
     <string name="listen_together_err_no_path">Server URL must not include a path</string>
     <string name="listen_together_err_no_query">Server URL must not include query parameters</string>
@@ -1182,8 +1218,8 @@
     <string name="offline_liked_empty">Songs you like on this device show up here</string>
     <string name="saved_on_this_device">Saved on this device</string>
     <string name="spotify_import_empty_playlist">No songs in this playlist</string>
-    <string name="spotify_import_language_preference" translatable="false">Language preference</string>
-    <string name="spotify_import_language_hint" translatable="false">e.g. Punjabi, Marathi, Korean…</string>
+    <string name="spotify_import_language_preference">Language preference</string>
+    <string name="spotify_import_language_hint">e.g. German, English, Korean…</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="access_gate_description">Use the username and password you were given.</string>
     <string name="access_checking">Checking your access…</string>

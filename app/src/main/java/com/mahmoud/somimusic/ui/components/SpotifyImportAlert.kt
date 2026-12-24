@@ -268,7 +268,7 @@ fun SpotifyImportAlert(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    text = option.label,
+                                    text = option.localizedLabel(),
                                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary
                                     else MaterialTheme.colorScheme.onSurfaceVariant,

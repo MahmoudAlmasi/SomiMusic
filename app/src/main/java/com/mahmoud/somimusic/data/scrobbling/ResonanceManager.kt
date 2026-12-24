@@ -3,6 +3,7 @@ package com.mahmoud.somimusic.data.scrobbling
 import com.mahmoud.somimusic.data.DebugLog as Log
 import com.mahmoud.somimusic.data.Http
 import com.mahmoud.somimusic.data.model.Song
+import com.mahmoud.somimusic.data.model.durationMillis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -100,7 +101,7 @@ object ResonanceManager {
     ): Boolean {
         if (!isConfigured(server, username, apiKey) || song == null) return false
         val artist = if (primaryArtistOnly) song.artist.primaryArtist() else song.artist
-        val durationMs = durationMsOverride ?: parseDurationMs(song.durationText)
+        val durationMs = durationMsOverride ?: song.durationMillis()
         // How long the now-playing state should live: the rest of the track,
         // falling back to a minute for tracks with no known duration.
         val remainingSeconds = ((durationMs - positionMs.coerceAtLeast(0L)) / 1000L).coerceIn(1L, 86400L)
@@ -200,15 +201,6 @@ object ResonanceManager {
                 HTTP_TRANSPORT_FAILURE
             }
         }
-
-    private fun parseDurationMs(text: String?): Long {
-        if (text == null) return 0L
-        val parts = text.split(":")
-        if (parts.size != 2) return 0L
-        val minutes = parts[0].toLongOrNull() ?: return 0L
-        val seconds = parts[1].toLongOrNull() ?: return 0L
-        return (minutes * 60 + seconds) * 1000
-    }
 
     internal fun escapeJson(s: String): String =
         buildString {

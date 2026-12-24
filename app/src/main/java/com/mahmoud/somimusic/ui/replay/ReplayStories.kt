@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -66,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -304,12 +302,11 @@ private fun Stage(
     artwork: String?,
     page: ReplayStoryPage,
 ) {
-    val direction = LocalLayoutDirection.current
     Box(
         Modifier
             .fillMaxSize()
             .background(Color(0xFF141920))
-            .pointerInput(direction) {
+            .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
                         onHold(true)
@@ -326,7 +323,7 @@ private fun Stage(
                     onLongPress = {},
                     // Every tap is a step; where it lands is worked out in
                     // [ReplayStories.step], which owns the pager.
-                    onTap = { offset -> onStep(goesOn(offset.x, size.width, direction)) },
+                    onTap = { offset -> onStep(goesOn(offset.x, size.width)) },
                 )
             },
     ) {
@@ -925,12 +922,11 @@ private const val STORY_ASPECT = 9f / 16f
 /** How long a card holds before moving on, unless a finger is on the screen. */
 private const val PAGE_MILLIS = 14_000f
 
-/** The share of the width that means "back": the side reading starts from, as everywhere else. */
+/** The share of the width that means "back": the leading third or so, as everywhere else. */
 private const val BACK_ZONE = 0.32f
 
 /** Whether a tap at [x], on a card [width] wide, goes on to the next one rather than back. */
-internal fun goesOn(x: Float, width: Int, direction: LayoutDirection): Boolean =
-    if (direction == LayoutDirection.Ltr) x >= width * BACK_ZONE else x <= width * (1f - BACK_ZONE)
+internal fun goesOn(x: Float, width: Int): Boolean = x >= width * BACK_ZONE
 
 /**
  * What a story's cards are timed by.

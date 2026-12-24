@@ -107,6 +107,7 @@ import com.mahmoud.somimusic.data.model.Account
 import com.mahmoud.somimusic.data.LocalMediaRepository
 import com.mahmoud.somimusic.data.NerdStats
 import com.mahmoud.somimusic.data.listentogether.ListenTogether
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.OutputPcmMode
 import com.mahmoud.somimusic.data.settings.BitPerfectMode
@@ -831,7 +832,6 @@ fun SettingsScreen(
                             checked = artwork.miniPlayerTransition,
                             onCheckedChange = AppSettings::setAutoMixMiniPlayerTransition,
                             enabled = !bitPerfectReady,
-                            titleMaxLines = 2,
                             subtitleEndPadding = 12.dp,
                         )
                     }
@@ -2056,7 +2056,7 @@ fun SettingsScreen(
         if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language)) {
             val appLanguageTitle = stringResource(R.string.app_language)
             row(appLanguageTitle, "locale", "translate") {
-                val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
+                val selectedLanguage = AppLanguages.chosen(context)
                 SettingsRow(
                     icon = AppIcons.Language,
                     title = appLanguageTitle,
@@ -2889,7 +2889,6 @@ internal fun SettingsSubRow(
     subtitle: String? = null,
     enabled: Boolean = true,
     indent: Dp = 0.dp,
-    titleMaxLines: Int = 1,
     subtitleEndPadding: Dp = 0.dp,
 ) {
     Row(
@@ -2911,8 +2910,9 @@ internal fun SettingsSubRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = titleMaxLines,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (badge != null) {
                     Spacer(Modifier.width(8.dp))
@@ -3162,11 +3162,17 @@ fun SettingsChoicePage(
                     options = AudioQuality.entries.reversed(),
                     selected = if (wifi) wifiQuality else cellularQuality,
                     label = { it.localizedLabel() },
-                    detail = { stringResource(R.string.quality_hourly, it.detail, it.hourly) },
-                    footer = stringResource(
-                        R.string.audio_quality_connection,
-                        stringResource(if (wifi) R.string.wifi else R.string.mobile_data).lowercase(Locale.getDefault()),
-                    ),
+                    detail = {
+                        stringResource(
+                            when (it) {
+                                AudioQuality.LOW -> R.string.quality_low_detail
+                                AudioQuality.MEDIUM -> R.string.quality_medium_detail
+                                AudioQuality.HIGH -> R.string.quality_high_detail
+                                AudioQuality.LOSSLESS -> R.string.quality_lossless_detail
+                            },
+                        )
+                    },
+                    footer = null,
                 ) { quality ->
                     // Writes the one ceiling being edited and nothing else —
                     // which sources a rung consults is read per stream off the
@@ -3185,7 +3191,14 @@ fun SettingsChoicePage(
                     options = DownloadQuality.entries.reversed(),
                     selected = selected,
                     label = { it.localizedLabel() },
-                    detail = { stringResource(R.string.quality_per_track, it.detail, it.perTrack) },
+                    detail = {
+                        val what = when (it) {
+                            DownloadQuality.STANDARD -> R.string.download_quality_standard_detail
+                            DownloadQuality.HIGH -> R.string.download_quality_high_detail
+                            DownloadQuality.LOSSLESS -> R.string.download_quality_lossless_detail
+                        }
+                        stringResource(R.string.quality_per_track, stringResource(what), it.perTrack)
+                    },
                     footer = stringResource(R.string.download_quality_dialog_subtitle),
                 ) { quality ->
                     AppSettings.setDownloadQuality(quality)

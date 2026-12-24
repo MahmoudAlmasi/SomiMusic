@@ -10,8 +10,11 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** What an intent from outside the app turned out to be asking for. */
 sealed interface LinkRequest {
-    /** A song, by video id — `watch?v=`, a `youtu.be` short link, a Short. */
-    data class Track(val videoId: String) : LinkRequest
+    /**
+     * A song, by video id — `watch?v=`, a `youtu.be` short link, a Short. [fromYouTube]
+     * unless the link is YouTube Music's own, where every video is a song's.
+     */
+    data class Track(val videoId: String, val fromYouTube: Boolean = false) : LinkRequest
 
     /** An album, playlist or artist page, by browse id. */
     data class Page(val browseId: String) : LinkRequest
@@ -22,9 +25,9 @@ sealed interface LinkRequest {
      * [play] separates the two. A spoken request is an instruction — it should
      * start the best match, not leave a list on screen for someone whose phone
      * is in their pocket — while a search *link* is a page somebody meant to
-     * show you.
+     * show you. [videos] is for one from youtube.com, whose results are videos.
      */
-    data class Search(val query: String, val play: Boolean) : LinkRequest
+    data class Search(val query: String, val play: Boolean, val videos: Boolean = false) : LinkRequest
 
     /** "Play music", with nothing said about what. */
     data object Resume : LinkRequest
@@ -120,27 +123,30 @@ object MusicLink {
         val host = uri.host?.lowercase()?.removePrefix("www.") ?: return null
         val segments = uri.pathSegments.orEmpty()
         if (host == "youtu.be") {
-            return segments.firstOrNull()?.let(::track)
+            return segments.firstOrNull()?.let { track(it, fromYouTube = true) }
         }
         if (host != "youtube.com" && host != "music.youtube.com" && host != "m.youtube.com") {
             return null
         }
+        val fromYouTube = host != "music.youtube.com"
         val list = uri.getQueryParameter("list")?.trim().orEmpty()
         return when (segments.firstOrNull()) {
             // A watch link often carries the playlist it was opened from as
             // well. The video is what was tapped, so it wins; the list only
             // stands in when the link names no video at all, which is how YT
             // Music writes "play this album" links.
-            "watch" -> uri.getQueryParameter("v")?.let(::track) ?: playlist(list)
+            "watch" -> uri.getQueryParameter("v")?.let { track(it, fromYouTube) } ?: playlist(list)
             "playlist" -> playlist(list)
-            // A Short and an embed are both a bare id in the path.
-            "shorts", "embed", "v" -> segments.getOrNull(1)?.let(::track)
+            // A Short, a past broadcast and an embed are all a bare id in the path.
+            "shorts", "live", "embed", "v" -> segments.getOrNull(1)?.let { track(it, fromYouTube) }
             // `channel/UC…` is an artist; `browse/MPREb…` is a release. Both
             // are browse ids already, so neither needs rewriting.
             "channel", "browse" -> segments.getOrNull(1)?.takeIf { it.isNotBlank() }
                 ?.let(LinkRequest::Page)
             "search" -> uri.getQueryParameter("q")?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { LinkRequest.Search(it, play = false) }
+            "results" -> uri.getQueryParameter("search_query")?.trim()?.takeIf { it.isNotEmpty() }
+                ?.let { LinkRequest.Search(it, play = false, videos = true) }
             // A link to nothing in particular — music.youtube.com itself, an
             // account page. Opening the app on its own tab is the right answer,
             // and that has already happened by the time this is read.
@@ -148,8 +154,8 @@ object MusicLink {
         }
     }
 
-    private fun track(videoId: String): LinkRequest.Track? =
-        videoId.trim().takeIf { it.isNotEmpty() }?.let(LinkRequest::Track)
+    private fun track(videoId: String, fromYouTube: Boolean): LinkRequest.Track? =
+        videoId.trim().takeIf { it.isNotEmpty() }?.let { LinkRequest.Track(it, fromYouTube) }
 
     /**
      * A playlist id as the browse id its page is fetched under.

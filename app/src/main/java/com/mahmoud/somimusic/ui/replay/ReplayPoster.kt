@@ -12,7 +12,6 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
 import coil3.SingletonImageLoader
@@ -89,63 +88,25 @@ suspend fun renderReplayPoster(
             ?: songs.firstOrNull()?.artworkUrl
         val bitmap = Bitmap.createBitmap(POSTER_W, POSTER_H, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val sheet = Sheet(canvas, context)
         val type = Fonts(context)
 
         // The same cover and the same turn of the colour wheel the card on
         // screen was drawn with, so the picture is recognisably that card.
         drawBackdrop(canvas, covers[lit], page?.let(::storyHue) ?: 0f)
-        var y = drawHeader(sheet, context, type, summary, holder, memberSince)
+        var y = drawHeader(canvas, context, type, summary, holder, memberSince)
         if (page == null) {
-            y = drawTotals(sheet, context, type, summary, y)
-            y = drawColumns(sheet, context, type, songs, artists, covers, y)
-            y = drawAlbums(sheet, context, type, albums, covers, y)
-            drawGenres(sheet, context, type, summary, y)
+            y = drawTotals(canvas, context, type, summary, y)
+            y = drawColumns(canvas, context, type, songs, artists, covers, y)
+            y = drawAlbums(canvas, context, type, albums, covers, y)
+            drawGenres(canvas, context, type, summary, y)
         } else {
-            y = drawRuns(sheet, type, summary.storyHeadline(context, page), MARGIN, y, CONTENT_W)
-            drawCard(sheet, context, type, summary, page, covers, y + 56f)
+            y = drawRuns(canvas, type, summary.storyHeadline(context, page), MARGIN, y, CONTENT_W)
+            drawCard(canvas, context, type, summary, page, covers, y + 56f)
         }
-        drawFooter(sheet, context, type)
+        drawFooter(canvas, context, type)
         bitmap
     }
 }
-
-/**
- * The picture being drawn, measured from the side its language is read from.
- *
- * Every x is a distance from that side, so one set of numbers puts the margin, the
- * ranks and the covers on the right of the Persian picture and on the left of the
- * English one. A paint that ends at its x ends there from either side.
- */
-private class Sheet(val canvas: Canvas, context: Context) {
-    private val fromRight = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-
-    /** Where the left edge falls of something [width] wide that begins at [x]. */
-    fun left(x: Float, width: Float): Float = if (fromRight) POSTER_W - x - width else x
-
-    fun text(text: String, x: Float, y: Float, paint: Paint) {
-        if (!fromRight) {
-            canvas.drawText(text, x, y, paint)
-            return
-        }
-        val align = paint.textAlign
-        paint.textAlign = if (align == Paint.Align.RIGHT) Paint.Align.LEFT else Paint.Align.RIGHT
-        canvas.drawText(text, POSTER_W - x, y, paint)
-        paint.textAlign = align
-    }
-
-    fun artwork(bitmap: Bitmap?, fallback: String, x: Float, y: Float, size: Float, circular: Boolean) =
-        drawArtwork(canvas, bitmap, fallback, left(x, size), y, size, circular)
-
-    /**
-     * A name and a number, or anything else with a dot in it, in the order the
-     * picture is read. A canvas goes by the first letter it is given otherwise.
-     */
-    fun line(text: String): String = text.inReadingOrder().let { if (fromRight) RIGHT_TO_LEFT + it else it }
-}
-
-/** The mark that makes the line after it run from the right. Nothing is drawn for it. */
-private const val RIGHT_TO_LEFT = "\u200F"
 
 // ── One story card ──────────────────────────────────────────────────────────
 
@@ -159,7 +120,7 @@ private const val RIGHT_TO_LEFT = "\u200F"
  * somebody who saw it are looking at the same facts.
  */
 private fun drawCard(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     summary: ReplaySummary,
@@ -169,22 +130,22 @@ private fun drawCard(
 ) {
     when (page) {
         ReplayStoryPage.INTRO, ReplayStoryPage.MINUTES ->
-            drawCollage(sheet, summary, covers, top)
+            drawCollage(canvas, summary, covers, top)
         ReplayStoryPage.SONGS ->
-            drawLeaderboard(sheet, context, type, summary.songRows(CARD_ROWS), covers, top, false)
+            drawLeaderboard(canvas, context, type, summary.songRows(CARD_ROWS), covers, top, false)
         ReplayStoryPage.ARTISTS ->
-            drawLeaderboard(sheet, context, type, summary.artistRows(CARD_ROWS), covers, top, true)
+            drawLeaderboard(canvas, context, type, summary.artistRows(CARD_ROWS), covers, top, true)
         ReplayStoryPage.ALBUMS ->
-            drawLeaderboard(sheet, context, type, summary.albumRows(CARD_ROWS), covers, top, false)
-        ReplayStoryPage.GENRES -> drawBigList(sheet, context, type, summary.genreRows(CARD_ROWS), top)
-        ReplayStoryPage.HABITS -> drawHabits(sheet, context, type, summary, top)
-        ReplayStoryPage.SUMMARY -> drawRecap(sheet, context, type, summary, top)
+            drawLeaderboard(canvas, context, type, summary.albumRows(CARD_ROWS), covers, top, false)
+        ReplayStoryPage.GENRES -> drawBigList(canvas, context, type, summary.genreRows(CARD_ROWS), top)
+        ReplayStoryPage.HABITS -> drawHabits(canvas, context, type, summary, top)
+        ReplayStoryPage.SUMMARY -> drawRecap(canvas, context, type, summary, top)
     }
 }
 
 /** The number one, large, with its runners-up under it. */
 private fun drawLeaderboard(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     rows: List<ReplayRow>,
@@ -194,20 +155,20 @@ private fun drawLeaderboard(
 ) {
     val lead = rows.firstOrNull() ?: return
     val hero = 348f
-    sheet.artwork(lead.artworkUrl?.let { covers[it] }, lead.title, MARGIN, top, hero, circular)
+    drawArtwork(canvas, lead.artworkUrl?.let { covers[it] }, lead.title, MARGIN, top, hero, circular)
 
     val textX = MARGIN + hero + 48f
     val textWidth = POSTER_W - MARGIN - textX
     val title = type.heading(78f, Color.WHITE).fitted(lead.title, textWidth, 54f)
-    sheet.text(ellipsised(lead.title, title, textWidth), textX, top + 86f, title)
+    canvas.drawText(ellipsised(lead.title, title, textWidth), textX, top + 86f, title)
     var y = top + 86f
     lead.subtitle?.let {
         val sub = type.body(50f, 0xB3FFFFFF.toInt())
         y += 62f
-        sheet.text(ellipsised(it, sub, textWidth), textX, y, sub)
+        canvas.drawText(ellipsised(it, sub, textWidth), textX, y, sub)
     }
     val stats = type.body(44f, 0x8CFFFFFF.toInt())
-    sheet.text(
+    canvas.drawText(
         "${formatListening(context, lead.ms)} · ${context.replayCount(lead.plays, R.plurals.replay_play_count)}",
         textX,
         y + 62f,
@@ -216,53 +177,53 @@ private fun drawLeaderboard(
 
     var rowY = top + hero + 90f
     rows.drop(1).forEach { row ->
-        sheet.text(
+        canvas.drawText(
             counted(row.rank),
             MARGIN,
             rowY + 72f,
             type.heading(44f, 0x73FFFFFF),
         )
         val artX = MARGIN + 62f
-        sheet.artwork(row.artworkUrl?.let { covers[it] }, row.title, artX, rowY, 108f, circular)
+        drawArtwork(canvas, row.artworkUrl?.let { covers[it] }, row.title, artX, rowY, 108f, circular)
         val name = type.body(48f, Color.WHITE, bold = true)
         val nameX = artX + 108f + 28f
         val stat = type.body(38f, 0x80FFFFFF.toInt())
         val statWidth = stat.measureText(formatListening(context, row.ms))
-        sheet.text(
+        canvas.drawText(
             ellipsised(row.title, name, POSTER_W - MARGIN - nameX - statWidth - 32f),
             nameX,
             rowY + 72f,
             name,
         )
         stat.textAlign = Paint.Align.RIGHT
-        sheet.text(formatListening(context, row.ms), POSTER_W - MARGIN, rowY + 72f, stat)
+        canvas.drawText(formatListening(context, row.ms), POSTER_W - MARGIN, rowY + 72f, stat)
         rowY += 148f
     }
 }
 
 /** The genre card: one word, big, then the rest as a ranked list. */
-private fun drawBigList(sheet: Sheet, context: Context, type: Fonts, rows: List<ReplayRow>, top: Float) {
+private fun drawBigList(canvas: Canvas, context: Context, type: Fonts, rows: List<ReplayRow>, top: Float) {
     val lead = rows.firstOrNull() ?: return
     val word = type.heading(150f, Color.WHITE).fitted(lead.title, CONTENT_W, 72f)
-    sheet.text(ellipsised(lead.title, word, CONTENT_W), MARGIN, top + 120f, word)
-    sheet.text(formatListening(context, lead.ms), MARGIN, top + 186f, type.body(46f, 0x99FFFFFF.toInt()))
+    canvas.drawText(ellipsised(lead.title, word, CONTENT_W), MARGIN, top + 120f, word)
+    canvas.drawText(formatListening(context, lead.ms), MARGIN, top + 186f, type.body(46f, 0x99FFFFFF.toInt()))
 
     var y = top + 300f
     rows.drop(1).forEach { row ->
-        sheet.text(counted(row.rank), MARGIN, y, type.heading(48f, 0x73FFFFFF))
+        canvas.drawText(counted(row.rank), MARGIN, y, type.heading(48f, 0x73FFFFFF))
         val name = type.body(52f, Color.WHITE, bold = true)
-        sheet.text(row.title, MARGIN + 80f, y, name)
+        canvas.drawText(row.title, MARGIN + 80f, y, name)
         val stat = type.body(38f, 0x80FFFFFF.toInt()).apply { textAlign = Paint.Align.RIGHT }
-        sheet.text(formatListening(context, row.ms), POSTER_W - MARGIN, y, stat)
+        canvas.drawText(formatListening(context, row.ms), POSTER_W - MARGIN, y, stat)
         y += 106f
     }
 }
 
-private fun drawHabits(sheet: Sheet, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
+private fun drawHabits(canvas: Canvas, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
     var y = top + 40f
     fun stat(value: String, label: String) {
-        sheet.text(value, MARGIN, y, type.heading(84f, Color.WHITE))
-        sheet.text(label, MARGIN, y + 56f, type.body(42f, 0x99FFFFFF.toInt()))
+        canvas.drawText(value, MARGIN, y, type.heading(84f, Color.WHITE))
+        canvas.drawText(label, MARGIN, y + 56f, type.body(42f, 0x99FFFFFF.toInt()))
         y += 176f
     }
     if (summary.distinctAlbums > 0) {
@@ -279,12 +240,12 @@ private fun drawHabits(sheet: Sheet, context: Context, type: Fonts, summary: Rep
     }
 }
 
-private fun drawRecap(sheet: Sheet, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
+private fun drawRecap(canvas: Canvas, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
     var y = top + 40f
     fun line(label: String, value: String) {
-        sheet.text(label, MARGIN, y, type.body(42f, 0x80FFFFFF.toInt()))
+        canvas.drawText(label, MARGIN, y, type.body(42f, 0x80FFFFFF.toInt()))
         val v = type.body(52f, Color.WHITE, bold = true)
-        sheet.text(ellipsised(value, v, CONTENT_W - 320f), MARGIN + 320f, y, v)
+        canvas.drawText(ellipsised(value, v, CONTENT_W - 320f), MARGIN + 320f, y, v)
         y += 96f
     }
     line(context.getString(R.string.minutes), formatMinutes(summary.totalMs))
@@ -296,7 +257,7 @@ private fun drawRecap(sheet: Sheet, context: Context, type: Fonts, summary: Repl
 
 /** The scatter of covers the opening cards are built around. */
 private fun drawCollage(
-    sheet: Sheet,
+    canvas: Canvas,
     summary: ReplaySummary,
     covers: Map<String, Bitmap?>,
     top: Float,
@@ -310,11 +271,11 @@ private fun drawCollage(
     val height = 900f
     squares.forEachIndexed { index, url ->
         val (fx, fy, size) = squareAt[index]
-        sheet.artwork(covers[url], "", MARGIN + CONTENT_W * fx, top + height * fy, size, false)
+        drawArtwork(canvas, covers[url], "", MARGIN + CONTENT_W * fx, top + height * fy, size, false)
     }
     faces.forEachIndexed { index, url ->
         val (fx, fy, size) = faceAt[index]
-        sheet.artwork(covers[url], "", MARGIN + CONTENT_W * fx, top + height * fy, size, true)
+        drawArtwork(canvas, covers[url], "", MARGIN + CONTENT_W * fx, top + height * fy, size, true)
     }
 }
 
@@ -429,7 +390,7 @@ private fun dimmed(color: Int): Int {
 // ── Bands ───────────────────────────────────────────────────────────────────
 
 private fun drawHeader(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     summary: ReplaySummary,
@@ -442,46 +403,45 @@ private fun drawHeader(
     } else {
         "Replay · $label"
     }
-    sheet.text(title, MARGIN, 132f, type.heading(46f, 0xFFFFFFFF.toInt()))
+    canvas.drawText(title, MARGIN, 132f, type.heading(46f, 0xFFFFFFFF.toInt()))
     val brand = type.heading(46f, 0xE6FFFFFF.toInt()).apply {
         textAlign = Paint.Align.RIGHT
     }
-    sheet.text("SomiMusic", POSTER_W - MARGIN, 132f, brand)
-    // The mark, before the word, exactly as the story header and the card
-    // carry it. Without it the one artefact of this app that ends up in
+    canvas.drawText("SomiMusic", POSTER_W - MARGIN, 132f, brand)
+    // The mark, to the left of the word, exactly as the story header and the
+    // card carry it. Without it the one artefact of this app that ends up in
     // somebody else's chat was the only place the logo didn't appear.
     val wordWidth = brand.measureText("SomiMusic")
-    val portrait = sheet.left(POSTER_W - MARGIN - wordWidth - LOGO_GAP - LOGO_SIZE, LOGO_SIZE)
-    drawLogo(sheet.canvas, context, portrait + LOGO_SIZE, 132f)
+    drawLogo(canvas, context, POSTER_W - MARGIN - wordWidth - LOGO_GAP, 132f)
 
     val credit = listOfNotNull(
         holder.ifBlank { context.getString(R.string.default_replay_holder) },
         memberSince?.let { context.getString(R.string.member_since_value, it) },
-    ).joinToString(" · ")
-    sheet.text(sheet.line(credit), MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
+    ).joinToString(" · ").inReadingOrder()
+    canvas.drawText(credit, MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
     return 300f
 }
 
 private fun drawTotals(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     summary: ReplaySummary,
     top: Float,
 ): Float {
-    sheet.text(
+    canvas.drawText(
         formatMinutes(summary.totalMs),
         MARGIN,
         top + 120f,
         type.heading(148f, Color.WHITE),
     )
-    sheet.text(
+    canvas.drawText(
         context.getString(R.string.minutes_listened),
         MARGIN,
         top + 176f,
         type.label(30f, 0xB3FFFFFF.toInt()),
     )
-    sheet.text(
+    canvas.drawText(
         "${context.replayCount(summary.totalPlays, R.plurals.replay_play_count)} · " +
             "${context.replayCount(summary.distinctSongs, R.plurals.replay_song_count)} · " +
             context.replayCount(summary.distinctArtists, R.plurals.replay_artist_count),
@@ -500,7 +460,7 @@ private fun drawTotals(
  * since every music app on the device makes it.
  */
 private fun drawColumns(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     songs: List<ReplayRow>,
@@ -511,13 +471,13 @@ private fun drawColumns(
     val columnWidth = (POSTER_W - MARGIN * 2 - COLUMN_GAP) / 2f
     val right = MARGIN + columnWidth + COLUMN_GAP
 
-    sheet.text(
+    canvas.drawText(
         context.getString(R.string.top_songs),
         MARGIN,
         top,
         type.label(28f, 0xB3FFFFFF.toInt()),
     )
-    sheet.text(
+    canvas.drawText(
         context.getString(R.string.top_artists),
         right,
         top,
@@ -528,10 +488,10 @@ private fun drawColumns(
     var y = top + 54f
     repeat(rows) { index ->
         songs.getOrNull(index)?.let {
-            drawRow(sheet, context, type, it, covers, MARGIN, y, columnWidth, false)
+            drawRow(canvas, context, type, it, covers, MARGIN, y, columnWidth, false)
         }
         artists.getOrNull(index)?.let {
-            drawRow(sheet, context, type, it, covers, right, y, columnWidth, true)
+            drawRow(canvas, context, type, it, covers, right, y, columnWidth, true)
         }
         y += ROW_HEIGHT
     }
@@ -539,7 +499,7 @@ private fun drawColumns(
 }
 
 private fun drawRow(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     row: ReplayRow,
@@ -549,7 +509,7 @@ private fun drawRow(
     width: Float,
     circular: Boolean,
 ) {
-    sheet.text(
+    canvas.drawText(
         counted(row.rank),
         x,
         y + ART * 0.68f,
@@ -557,19 +517,19 @@ private fun drawRow(
     )
     val artX = x + 44f
     val art = row.artworkUrl?.let { covers[it] }
-    sheet.artwork(art, row.title, artX, y, ART, circular)
+    drawArtwork(canvas, art, row.title, artX, y, ART, circular)
 
     val textX = artX + ART + 20f
     val textWidth = width - (textX - x)
     val title = type.body(30f, Color.WHITE, bold = true)
-    sheet.text(ellipsised(row.title, title, textWidth), textX, y + 36f, title)
+    canvas.drawText(ellipsised(row.title, title, textWidth), textX, y + 36f, title)
     val sub = type.body(25f, 0x99FFFFFF.toInt())
-    val detail = sheet.line(listOfNotNull(row.subtitle, formatListening(context, row.ms)).joinToString(" · "))
-    sheet.text(ellipsised(detail, sub, textWidth), textX, y + 72f, sub)
+    val detail = listOfNotNull(row.subtitle, formatListening(context, row.ms)).joinToString(" · ").inReadingOrder()
+    canvas.drawText(ellipsised(detail, sub, textWidth), textX, y + 72f, sub)
 }
 
 private fun drawAlbums(
-    sheet: Sheet,
+    canvas: Canvas,
     context: Context,
     type: Fonts,
     albums: List<ReplayRow>,
@@ -577,7 +537,7 @@ private fun drawAlbums(
     top: Float,
 ): Float {
     if (albums.isEmpty()) return top
-    sheet.text(
+    canvas.drawText(
         context.getString(R.string.top_albums),
         MARGIN,
         top,
@@ -588,11 +548,11 @@ private fun drawAlbums(
     val y = top + 40f
     albums.take(POSTER_ALBUMS).forEachIndexed { index, album ->
         val x = MARGIN + index * (size + gap)
-        sheet.artwork(album.artworkUrl?.let { covers[it] }, album.title, x, y, size, false)
+        drawArtwork(canvas, album.artworkUrl?.let { covers[it] }, album.title, x, y, size, false)
         val name = type.body(25f, Color.WHITE, bold = true)
-        sheet.text(ellipsised(album.title, name, size), x, y + size + 38f, name)
+        canvas.drawText(ellipsised(album.title, name, size), x, y + size + 38f, name)
         val sub = type.body(22f, 0x8CFFFFFF.toInt())
-        sheet.text(
+        canvas.drawText(
             ellipsised(album.subtitle ?: formatListening(context, album.ms), sub, size),
             x,
             y + size + 70f,
@@ -602,10 +562,10 @@ private fun drawAlbums(
     return y + size + 130f
 }
 
-private fun drawGenres(sheet: Sheet, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
+private fun drawGenres(canvas: Canvas, context: Context, type: Fonts, summary: ReplaySummary, top: Float) {
     val genres = summary.genreRows(POSTER_GENRES)
     if (genres.isEmpty()) return
-    sheet.text(
+    canvas.drawText(
         context.getString(R.string.top_genres),
         MARGIN,
         top,
@@ -618,15 +578,14 @@ private fun drawGenres(sheet: Sheet, context: Context, type: Fonts, summary: Rep
     genres.forEach { genre ->
         val width = paint.measureText(genre.title) + 44f
         if (x + width > POSTER_W - MARGIN) return
-        val left = sheet.left(x, width)
-        sheet.canvas.drawRoundRect(RectF(left, y, left + width, y + 62f), 31f, 31f, chip)
-        sheet.text(genre.title, x + 22f, y + 42f, paint)
+        canvas.drawRoundRect(RectF(x, y, x + width, y + 62f), 31f, 31f, chip)
+        canvas.drawText(genre.title, x + 22f, y + 42f, paint)
         x += width + 14f
     }
 }
 
-private fun drawFooter(sheet: Sheet, context: Context, type: Fonts) {
-    sheet.text(
+private fun drawFooter(canvas: Canvas, context: Context, type: Fonts) {
+    canvas.drawText(
         context.getString(R.string.counted_on_device_with_somimusic),
         MARGIN,
         POSTER_H - 64f,
@@ -683,7 +642,7 @@ internal fun drawArtwork(
  * middle of the bold part — which every one of these sentences does.
  */
 private fun drawRuns(
-    sheet: Sheet,
+    canvas: Canvas,
     type: Fonts,
     runs: List<HeadlineRun>,
     x: Float,
@@ -725,7 +684,7 @@ private fun drawRuns(
             lineX = x
             y += HEADLINE_LEADING
         }
-        sheet.text(word, lineX, y, paint)
+        canvas.drawText(word, lineX, y, paint)
         lineX += width
         index = end
     }

@@ -2,6 +2,7 @@ package com.mahmoud.somimusic.playback
 
 import com.mahmoud.somimusic.data.YtMusicRepository
 import com.mahmoud.somimusic.data.listentogether.ListenTogether
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.SearchFilter
 import com.mahmoud.somimusic.data.model.SearchResult
 import com.mahmoud.somimusic.data.model.QueueTier
@@ -108,10 +109,22 @@ suspend fun loadAutoplayTracks(
     trackFeatures: (String) -> Pair<Float?, Float?> = { null to null },
 ): Result<List<Song>> {
     val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+    // A video from youtube.com goes on with what YouTube puts beside it. YouTube Music
+    // has a station for a talk or a documentary too, but only of what is popular.
+    if (seedSong.playbackSourceType == PlaybackSourceType.YOUTUBE) {
+        val beside = YtMusicRepository.relatedVideos(seed).getOrNull().orEmpty()
+        val next = QueueBuilder.extend(existing, beside, limit, preferVideos = true)
+        if (next.isNotEmpty()) {
+            MusicOnlyPlayback.keep(next.map { it.videoId })
+            return Result.success(next.playingOnFrom(seedSong))
+        }
+    }
     // A music video plays on with music videos, as YouTube Music does — unless
     // they would only be converted again, when the station's songs are the answer.
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
-    val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
+    val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse {
+        if (videos) emptyList() else return Result.failure(it)
+    }
     // Twice what is asked for when there is a taste to choose by, or ranking
     // could only reorder the first few tracks and never pass one over.
     val pool = if (tasteStore == null) limit else limit * 2
@@ -127,12 +140,15 @@ suspend fun loadAutoplayTracks(
         limit = limit,
     ) ?: extra
 
-    return Result.success(ranked.map {
-        it.copy(
-            radioName = seedSong.radioName,
-            playbackSource = seedSong.playbackSource,
-            playbackSourceType = seedSong.playbackSourceType,
-            playbackSourceId = seedSong.playbackSourceId,
-        ).asQueueEntry(QueueTier.AUTOPLAY)
-    })
+    return Result.success(ranked.playingOnFrom(seedSong))
+}
+
+/** These as AutoPlay queues them: under the name of whatever [seed] was played from. */
+private fun List<Song>.playingOnFrom(seed: Song): List<Song> = map {
+    it.copy(
+        radioName = seed.radioName,
+        playbackSource = seed.playbackSource,
+        playbackSourceType = seed.playbackSourceType,
+        playbackSourceId = seed.playbackSourceId,
+    ).asQueueEntry(QueueTier.AUTOPLAY)
 }

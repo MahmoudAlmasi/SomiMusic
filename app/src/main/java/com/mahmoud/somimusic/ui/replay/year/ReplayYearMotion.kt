@@ -216,9 +216,8 @@ fun Modifier.breathe(clock: SlideClock, start: Long, amount: Float = 0.025f, per
  * the rest light, as on the ordinary Replay story, so the number is still the
  * loud part of an ordinary sentence.
  *
- * The words stand in the order they are read in, which is the sentence's own
- * and not always the app's: an English name in the Persian app starts at its
- * left, and a Persian one in the English app at its right.
+ * The words stand in the order they are read in, so a title in Persian or Arabic
+ * begins at its right.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -240,21 +239,14 @@ fun KineticText(
     // Each word is its own text, carrying its side bearings into the gap, so the
     // gap is set well under a typed space to read as one.
     val gap = style.fontSize.value.dp * 0.16f
-    val around = LocalLayoutDirection.current
-    val own = remember(runs, around) {
-        val sentence = runs.joinToString("") { it.text }
-        when {
-            sentence.none(Char::isLetter) -> around
-            isRtl(sentence) -> LayoutDirection.Rtl
-            else -> LayoutDirection.Ltr
-        }
-    }
+    val fromRight = remember(runs) { isRtl(runs.joinToString("") { it.text }) }
+    // Either way it stands at the left of the card, where the lines around it do.
     val edge = when {
         center -> Alignment.CenterHorizontally
-        own == around -> Alignment.Start
-        else -> Alignment.End
+        fromRight -> Alignment.End
+        else -> Alignment.Start
     }
-    CompositionLocalProvider(LocalLayoutDirection provides own) {
+    CompositionLocalProvider(LocalLayoutDirection provides if (fromRight) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(gap, edge)) {
             words.forEachIndexed { index, (word, bold) ->
                 Text(

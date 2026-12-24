@@ -123,7 +123,7 @@ fun SomiAiStudioSheet(
     val aiClient = remember(tasteStore) { SomiAiClient(tasteStore) }
     val soundTuner = remember { SomiAiSoundTuner() }
     val languageCode = context.resources.configuration.locales[0]?.language
-        ?.takeIf { it == "de" || it == "fa" } ?: "en"
+        ?.takeIf { it == "de" } ?: "en"
 
     LaunchedEffect(context) { withContext(Dispatchers.IO) { SomiAudioBridge.init(context) } }
     val activeProfile by SomiAudioBridge.profile.collectAsStateWithLifecycle()

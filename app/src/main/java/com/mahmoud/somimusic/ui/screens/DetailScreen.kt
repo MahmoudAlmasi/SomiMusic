@@ -59,9 +59,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource as sharedString
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -151,7 +153,11 @@ import com.mahmoud.somimusic.ui.components.SearchPlayingBars
 import com.mahmoud.somimusic.ui.components.libraryGrid
 import com.mahmoud.somimusic.ui.components.lightweightLiquidGlass
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
+import com.mahmoud.somimusic.sharedui.resources.Res
+import com.mahmoud.somimusic.sharedui.resources.videos
+import com.mahmoud.somimusic.ui.components.VideoRow
 import com.mahmoud.somimusic.ui.components.detailSkeleton
+import com.mahmoud.somimusic.ui.components.videoListSkeleton
 import com.mahmoud.somimusic.ui.components.topBarContentPadding
 import com.mahmoud.somimusic.ui.components.trackColumnWidth
 import com.mahmoud.somimusic.ui.haptics.Haptic
@@ -292,6 +298,8 @@ fun DetailScreen(
     onSectionItemClick: (ShelfItem) -> Unit,
     onArtistClick: (String, String) -> Unit,
     onAddSuggested: (Song) -> Unit,
+    /** The last of [DetailPage.videos] is near, and there is more behind it. */
+    onMoreVideos: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -421,6 +429,16 @@ fun DetailScreen(
         imageUrl = appleArt?.heroUrl ?: page.thumbnailUrl,
         keyColors = if (disableArtistVideo) appleArt?.stillKeyColors else appleArt?.keyColors(),
     )
+
+    // A channel with no songs of its own: what it uploaded stands where they would.
+    val videos = remember(page.videos) { page.videos.map { it.song } }
+    LaunchedEffect(listState, page.moreVideos, page.loadingMoreVideos) {
+        if (page.moreVideos == null || page.loadingMoreVideos) return@LaunchedEffect
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            (layout.visibleItemsInfo.lastOrNull()?.index ?: -1) to layout.totalItemsCount
+        }.collect { (lastVisible, total) -> if (total > videos.size && lastVisible >= total - 4) onMoreVideos() }
+    }
 
     // Narrowing the running order in place — the release equivalent of the
     // filter box on the Local Music tab, and the one thing a long track list
@@ -610,11 +628,11 @@ fun DetailScreen(
 
             val description = page.description
 
-            if (songs.isNotEmpty() && isArtist) {
+            if (isArtist && (songs.isNotEmpty() || videos.isNotEmpty())) {
                 item(key = "actions") {
                     ActionRow(
-                        onPlay = { onPlay(songs) },
-                        onShuffle = { onShuffle(songs) },
+                        onPlay = { onPlay(songs.ifEmpty { videos }) },
+                        onShuffle = { onShuffle(songs.ifEmpty { videos }) },
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         bottomSpace = 22.dp,
@@ -660,7 +678,11 @@ fun DetailScreen(
                     Box(Modifier.padding(top = if (isArtist) 28.dp else 0.dp)) {
                     AboutSection(
                         title = stringResource(
-                            if (isArtist) R.string.about_artist else R.string.about_album,
+                            when {
+                                videos.isNotEmpty() -> R.string.about_channel
+                                isArtist -> R.string.about_artist
+                                else -> R.string.about_album
+                            },
                         ),
                         text = description?.takeIf { it.isNotBlank() },
                         palette = palette,
@@ -713,7 +735,7 @@ fun DetailScreen(
                 } else if (isArtist) {
                     // An artist's full song list would bury the album shelves, so
                     // it pages sideways four at a time and stops at twenty.
-                    item {
+                    if (state.data.isNotEmpty()) item {
                         val top = state.data.take(MAX_ARTIST_SONGS)
                         val isCurrentRow = playingRowMatcher(top, currentSong)
                         SectionHeading(
@@ -864,6 +886,38 @@ fun DetailScreen(
                 }
             }
             if (isArtist) aboutItem()
+
+            // Last, as it grows for as long as it is scrolled.
+            if (videos.isNotEmpty()) {
+                val isCurrentRow = playingRowMatcher(videos, currentSong)
+                item(key = "videos") {
+                    Box(Modifier.padding(top = if (page.sections.isEmpty() && !showAbout) 0.dp else 22.dp)) {
+                        SectionHeading(
+                            title = sharedString(Res.string.videos),
+                            palette = palette,
+                            horizontalPadding = ARTIST_CONTENT_GUTTER,
+                        )
+                    }
+                }
+                itemsIndexed(page.videos, key = { _, row -> "video_${row.song.videoId}" }) { index, row ->
+                    val isCurrent = isCurrentRow(row.song)
+                    VideoRow(
+                        song = row.song,
+                        note = row.note,
+                        onClick = { onSongClick(videos, index) },
+                        onLongPress = { onSongLongPress(row.song) },
+                        onSwipeToQueue = { onSongSwipe(row.song) },
+                        isCurrent = isCurrent,
+                        isPlaying = isCurrent && isPlaying,
+                        showChannel = false,
+                        rowBackground = Color.Transparent,
+                        titleColor = palette.onBackground,
+                        subtitleColor = palette.onBackgroundVariant,
+                        activeTint = palette.accent,
+                    )
+                }
+                if (page.loadingMoreVideos) videoListSkeleton(count = 2, keyPrefix = "skeleton:video:more")
+            }
         }
 
                 if (folder != null && folderState != null && folderState.selecting) {
@@ -1697,19 +1751,24 @@ private fun ArtistStatsRow(
         subscriberCountText?.let {
             StatChip(
                 icon = AppIcons.Person,
-                text = stringResource(R.string.subscribers, it.substringBefore(' ')),
+                text = stringResource(R.string.subscribers, leadingCount(it)),
                 palette = palette,
             )
         }
         monthlyListenerCount?.let {
             StatChip(
                 icon = AppIcons.GraphicEq,
-                text = stringResource(R.string.monthly_listeners, it.substringBefore(' ')),
+                text = stringResource(R.string.monthly_listeners, leadingCount(it)),
                 palette = palette,
             )
         }
     }
 }
+
+/** The number that a count of YouTube's opens with, short form and all: "1.2M" and "1,2 Mio.". */
+internal fun leadingCount(text: String): String = LEADING_COUNT.find(text)?.value ?: text.substringBefore(' ')
+
+private val LEADING_COUNT = Regex("""^[\d.,]+([KMB]\b|[\s\u00A0]?(Tsd|Mio|Mrd)\.)?""")
 
 @Composable
 private fun StatChip(icon: ImageVector, text: String, palette: ArtworkPalette) {

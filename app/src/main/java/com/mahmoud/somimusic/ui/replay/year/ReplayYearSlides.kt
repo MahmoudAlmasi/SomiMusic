@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,14 +47,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -148,11 +145,6 @@ private fun huge(size: TextUnit) = Huge.copy(fontSize = size, lineHeight = size 
 private fun huge(size: TextUnit, text: String) =
     if (isRtl(text)) Huge.copy(fontSize = size, lineHeight = size * 1.25f, letterSpacing = TextUnit.Unspecified) else huge(size)
 
-/** For what is a picture made of parts, a number's digits among them, and reads the same way round in every language. */
-@Composable
-private fun LeftToRight(content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content)
-
 /** A line that sets a card up, arriving word by word from the top of the card. */
 @Composable
 private fun SetupLine(text: String, start: Long = 120) {
@@ -175,7 +167,7 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.matchParentSize()) {
-            LeftToRight { CoverWall(year, start = 60L, modifier = Modifier.matchParentSize()) }
+            CoverWall(year, start = 60L, modifier = Modifier.matchParentSize())
         }
         // A pool of shade under the digits, so they read over any artwork.
         Box(
@@ -190,20 +182,18 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
                 ),
         )
         Burst(at = reveal, colors = confetti, modifier = Modifier.matchParentSize())
-        LeftToRight {
-            Row(Modifier.shake(clock, reveal)) {
-                counted(year.year).forEachIndexed { index, digit ->
-                    Text(
-                        text = digit.toString(),
-                        style = huge(112.sp).copy(
-                            fontFamily = SomiType.Title,
-                            fontWeight = FontWeight.W900,
-                            shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 6f), blurRadius = 28f),
-                        ),
-                        color = Color.White,
-                        modifier = Modifier.slam(clock, start = 380L + index * 190L, from = 3.2f),
-                    )
-                }
+        Row(Modifier.shake(clock, reveal)) {
+            counted(year.year).forEachIndexed { index, digit ->
+                Text(
+                    text = digit.toString(),
+                    style = huge(112.sp).copy(
+                        fontFamily = SomiType.Title,
+                        fontWeight = FontWeight.W900,
+                        shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 6f), blurRadius = 28f),
+                    ),
+                    color = Color.White,
+                    modifier = Modifier.slam(clock, start = 380L + index * 190L, from = 3.2f),
+                )
             }
         }
     }
@@ -342,7 +332,6 @@ private fun ColumnScope.Minutes(year: ReplayYear, accent: Color, confetti: List<
     val reveal = YearSlide.MINUTES.revealAtMs
     val countFor = 1_900L
     val landed = reveal + countFor
-    val fromRight = LocalLayoutDirection.current == LayoutDirection.Rtl
     clock.beat(landed, Haptic.Slam)
     SetupLine(stringResource(R.string.replay_year_minutes_start))
     Spacer(Modifier.weight(0.7f))
@@ -364,7 +353,7 @@ private fun ColumnScope.Minutes(year: ReplayYear, accent: Color, confetti: List<
                         val s = 1f + 0.14f * sin(p * PI.toFloat())
                         scaleX = s
                         scaleY = s
-                        transformOrigin = TransformOrigin(if (fromRight) 1f else 0f, 0.5f)
+                        transformOrigin = TransformOrigin(0f, 0.5f)
                     },
                 format = ::grouped,
             )
@@ -414,7 +403,7 @@ private fun ColumnScope.BusiestDay(year: ReplayYear, accent: Color) {
     )
     Spacer(Modifier.height(18.dp))
     Box(Modifier.fillMaxWidth().weight(1f)) {
-        LeftToRight { YearGrid(year, busiest, accent, reveal, Modifier.fillMaxSize()) }
+        YearGrid(year, busiest, accent, reveal, Modifier.fillMaxSize())
     }
     Spacer(Modifier.height(14.dp))
     Text(
@@ -839,7 +828,6 @@ private fun ColumnScope.RankList(title: String, rows: List<ReplayRow>, circular:
 private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
     val clock = LocalSlideClock.current
     val tops = year.data.monthTops
-    val fromRight = LocalLayoutDirection.current == LayoutDirection.Rtl
     SetupLine(stringResource(R.string.replay_year_months))
     Spacer(Modifier.weight(0.5f))
     val card = 156.dp
@@ -858,7 +846,7 @@ private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
                 .wrapContentWidth(Alignment.Start, unbounded = true)
                 .graphicsLayer {
                     val p = if (clock.reduceMotion) 0f else easeInOutCubic(window(clock.elapsed(), RIBBON_START, RIBBON_MS))
-                    translationX = travel.toPx() * p * if (fromRight) 1f else -1f
+                    translationX = -travel.toPx() * p
                 },
         ) {
             tops.forEachIndexed { index, top ->

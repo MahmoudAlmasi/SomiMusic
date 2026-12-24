@@ -15,6 +15,7 @@ import com.mahmoud.somimusic.data.model.LibraryState
 import com.mahmoud.somimusic.data.model.LikeStatus
 import com.mahmoud.somimusic.data.model.MoodGenre
 import com.mahmoud.somimusic.data.model.MoodGenreSection
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.SearchResult
 import com.mahmoud.somimusic.data.model.ShelfItem
 import com.mahmoud.somimusic.data.model.shelfLayoutFor
@@ -25,6 +26,7 @@ import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.VersionPair
 import com.mahmoud.somimusic.data.model.VersionTimeMap
 import com.mahmoud.somimusic.data.model.WatchTarget
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -154,6 +156,174 @@ object InnertubeParser {
      */
     fun parseSearchSuggestionEntities(response: JsonObject): List<SearchResult> =
         parseSearchPage(response).rows
+
+    // ---- youtube.com --------------------------------------------------------
+
+    /**
+     * One page of youtube.com's own results: every video in it as a track, with
+     * the line YouTube puts under its title.
+     *
+     * Only what has a length. A broadcast that is still running, and a premiere
+     * that hasn't begun, have none, and nothing to play to its end.
+     */
+    fun parseVideoSearch(response: JsonObject): SearchPage {
+        val rows = collectRenderers(response, "videoRenderer").mapNotNull { webVideo(it) }
+        return SearchPage(rows.distinctBy { it.song.videoId }, continuationToken(response))
+    }
+
+    /**
+     * What youtube.com lists beside a video, off its `next` answer: the videos it
+     * would go on to. The list comes as rows of two kinds, the older of which is
+     * the one a search has.
+     */
+    fun parseRelatedVideos(response: JsonObject): List<Song> {
+        val beside = response.o("contents").o("twoColumnWatchNextResults").o("secondaryResults") ?: return emptyList()
+        val rows = collectRenderers(beside, "lockupViewModel").mapNotNull { lockupVideo(it) } +
+            collectRenderers(beside, "compactVideoRenderer").mapNotNull { webVideo(it) }
+        return rows.map { it.song }.distinctBy { it.videoId }
+    }
+
+    /**
+     * The "Videos" tab of a channel's page on youtube.com, as the page of an artist
+     * whose videos stand where the songs would be.
+     */
+    fun parseChannel(channelId: String, response: JsonObject): ArtistPage {
+        val about = response.o("metadata").o("channelMetadataRenderer")
+        val name = about.s("title")?.withoutTopic()?.takeIf { it.isNotBlank() }
+        val videos = parseChannelVideos(ArtistRef(name.orEmpty(), channelId), response)
+        return ArtistPage(
+            songs = emptyList(),
+            moreSongsBrowseId = null,
+            sections = emptyList(),
+            thumbnailUrl = about.o("avatar").a("thumbnails").best(),
+            name = name,
+            description = about.s("description")?.takeIf { it.isNotBlank() },
+            videos = videos.rows.filterIsInstance<SearchResult.Track>(),
+            moreVideos = videos.continuation,
+        )
+    }
+
+    /**
+     * One page of a channel's videos, the first or one that followed it. The rows
+     * don't say whose they are, as the page they are on is [channel]'s.
+     */
+    fun parseChannelVideos(channel: ArtistRef, response: JsonObject): SearchPage {
+        val rows = collectRenderers(response, "richItemRenderer").mapNotNull { item ->
+            val content = item.o("content")
+            content.o("videoRenderer")?.let { webVideo(it, channel) }
+                ?: content.o("lockupViewModel")?.let { lockupVideo(it, channel) }
+        }
+        return SearchPage(rows.distinctBy { it.song.videoId }, continuationToken(response))
+    }
+
+    /**
+     * The completions in the answer of youtube.com's search box:
+     * `["lofi",[["lofi hip hop",0,[512]],…],{…}]`, bare or as the argument of a call.
+     */
+    fun parseVideoSuggestions(answer: String): List<String> {
+        val start = answer.indexOf('[')
+        val end = answer.lastIndexOf(']')
+        if (start < 0 || end < start) return emptyList()
+        val root = runCatching { Json.parseToJsonElement(answer.substring(start, end + 1)) }.getOrNull() as? JsonArray
+        return (root?.getOrNull(1) as? JsonArray).orEmpty()
+            .mapNotNull { ((it as? JsonArray)?.firstOrNull() as? JsonPrimitive)?.contentOrNull?.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+    }
+
+    /** The video an oEmbed answer describes, which is only its title, channel and picture. */
+    fun parseOEmbed(videoId: String, response: JsonObject): Song? {
+        val title = response.s("title")?.takeIf { it.isNotBlank() } ?: return null
+        return Song(
+            videoId = videoId,
+            title = title,
+            artist = response.s("author_name").orEmpty().withoutTopic(),
+            thumbnailUrl = response.s("thumbnail_url"),
+            isVideo = true,
+            playbackSourceType = PlaybackSourceType.YOUTUBE,
+        )
+    }
+
+    private fun webVideo(renderer: JsonObject, channel: ArtistRef? = null): SearchResult.Track? {
+        if (isForMembers(renderer)) return null
+        val videoId = renderer.s("videoId") ?: return null
+        val title = renderer.o("title").words().takeIf { it.isNotBlank() } ?: return null
+        val length = renderer.o("lengthText").words().takeIf { it.matches(DURATION) } ?: return null
+        val owner = renderer.o("ownerText") ?: renderer.o("longBylineText") ?: renderer.o("shortBylineText")
+        return SearchResult.Track(
+            song = videoSong(
+                videoId, title,
+                channel = channel ?: ArtistRef(owner.words(), owner.findString("browseId")),
+                length = length,
+                thumbnailUrl = renderer.o("thumbnail").a("thumbnails").best(),
+            ),
+            note = noteOf(
+                listOf((renderer.o("shortViewCountText") ?: renderer.o("viewCountText")).words(), renderer.o("publishedTimeText").words()),
+            ),
+        )
+    }
+
+    private fun lockupVideo(model: JsonObject, channel: ArtistRef? = null): SearchResult.Track? {
+        if (model.s("contentType") != "LOCKUP_CONTENT_TYPE_VIDEO" || isForMembers(model)) return null
+        val videoId = model.s("contentId") ?: return null
+        val card = model.o("metadata").o("lockupMetadataViewModel")
+        val title = card.o("title").s("content")?.takeIf { it.isNotBlank() } ?: return null
+        val picture = model.o("contentImage") ?: return null
+        // The badge in the picture's corner says how long it is, or that it is live.
+        val length = collectRenderers(picture, "thumbnailBadgeViewModel")
+            .firstNotNullOfOrNull { badge -> badge.s("text")?.takeIf { it.matches(DURATION) } } ?: return null
+        // Whose it is, then how often it was watched and when it came out. On the
+        // channel's own page there is only the second of the two.
+        val lines = card.o("metadata").o("contentMetadataViewModel").a("metadataRows").orEmpty().map { row ->
+            row.a("metadataParts").orEmpty().map { it.o("text").s("content").orEmpty() }
+        }.filter { it.isNotEmpty() }
+        val said = if (channel == null) lines.drop(1) else lines
+        return SearchResult.Track(
+            song = videoSong(
+                videoId, title,
+                channel = channel ?: ArtistRef(lines.firstOrNull()?.firstOrNull().orEmpty(), card.o("image").findString("browseId")),
+                length = length,
+                thumbnailUrl = picture.o("thumbnailViewModel").o("image").a("sources").best(),
+            ),
+            note = noteOf(said.lastOrNull().orEmpty()),
+        )
+    }
+
+    /** Whether a badge says that only the paying members of its channel can play a video. */
+    private fun isForMembers(video: JsonObject): Boolean =
+        (collectRenderers(video, "metadataBadgeRenderer").map { it.s("style") } +
+            collectRenderers(video, "badgeViewModel").map { it.s("badgeStyle") })
+            .any { "MEMBERS_ONLY" in it.orEmpty() }
+
+    private fun noteOf(parts: List<String>): String? =
+        parts.filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null }
+
+    private fun videoSong(
+        videoId: String,
+        title: String,
+        channel: ArtistRef,
+        length: String,
+        thumbnailUrl: String?,
+    ): Song {
+        val name = channel.name.withoutTopic()
+        val id = channel.browseId?.takeIf { it.startsWith("UC") }
+        return Song(
+            videoId = videoId,
+            title = title,
+            artist = name,
+            thumbnailUrl = thumbnailUrl,
+            durationText = length,
+            artistId = id,
+            artists = if (id != null && name.isNotBlank()) listOf(ArtistRef(name, id)) else emptyList(),
+            isVideo = true,
+            playbackSourceType = PlaybackSourceType.YOUTUBE,
+        )
+    }
+
+    /** `Queen - Topic` is the channel YouTube itself fills with Queen's songs; the band is Queen. */
+    private fun String.withoutTopic(): String = replace(TOPIC_CHANNEL, "")
+
+    private val TOPIC_CHANNEL = Regex("""\s[-–]\s(Topic|Thema)$""")
 
     /** Depth-first collection of a named renderer, preserving document order. */
     private fun collectRenderers(root: JsonElement, name: String): List<JsonObject> {
@@ -783,7 +953,7 @@ object InnertubeParser {
         // row that says "Episode" or links to a show is an episode; any other
         // row carrying the type is a video.
         val show = showNameFromRuns(subtitleRuns)
-        val episode = rowType == "episode" || show != null
+        val episode = rowType in EPISODE_WORDS || show != null
 
         val thumbnails = renderer.o("thumbnail").o("musicThumbnailRenderer")
             .o("thumbnail").a("thumbnails")
@@ -876,15 +1046,16 @@ object InnertubeParser {
     /**
      * "2 hr 43 min" as the "2:43:00" every other row states its runtime in,
      * which is what [com.mahmoud.somimusic.data.model.durationMillis] reads.
-     * Null for anything it can't read, such as another language's units.
+     * "2 Std. 43 Min." is the same in German. Null for anything it can't read.
      */
     private fun episodeRuntime(text: String): String? {
         var seconds = 0L
         RUNTIME_PART.findAll(text).forEach { part ->
             val count = part.groupValues[1].toLong()
-            seconds += when (part.groupValues[2].lowercase(Locale.ROOT).first()) {
-                'h' -> count * 3_600
-                'm' -> count * 60
+            val unit = part.groupValues[2].lowercase(Locale.ROOT)
+            seconds += when {
+                unit.startsWith("h") || unit.startsWith("st") -> count * 3_600
+                unit.startsWith("m") -> count * 60
                 else -> count
             }
         }
@@ -1441,9 +1612,11 @@ object InnertubeParser {
             artists = completeArtistCredits(artist.orEmpty(), credits.artists),
             albumId = credits.albumId,
             albumName = credits.albumName,
-            // A catalogue track is credited "Artist • Album • Year"; the
-            // matching music video is "Artist • 417M views • 2.4M likes".
-            isVideo = byline.any { it.contains("views", ignoreCase = true) },
+            // Where the row doesn't say which it is: a catalogue track is
+            // credited "Artist • Album • Year", the matching music video
+            // "Artist • 417M views • 2.4M likes".
+            isVideo = renderer.musicVideoType().asVideoOrNull()
+                ?: byline.any { it.contains("views", ignoreCase = true) || it.contains("Aufrufe", ignoreCase = true) },
             isPodcast = renderer.musicVideoType() == MUSIC_VIDEO_TYPE_PODCAST_EPISODE,
             isExplicit = renderer.hasExplicitBadge(),
         )
@@ -1846,9 +2019,11 @@ object InnertubeParser {
             }
         }
 
-    private val DURATION = Regex("""\d+:\d{2}""")
-    /** One unit of an episode's runtime — "2 hr", "43 min", "10 sec". */
-    private val RUNTIME_PART = Regex("""(\d+)\s*(hours?|hr|min|sec)""", RegexOption.IGNORE_CASE)
+    /** `4:30`, or `1:58:25` for a concert or a mix. */
+    private val DURATION = Regex("""\d+(:\d{2}){1,2}""")
+    /** One unit of an episode's runtime — "2 hr", "43 min", "10 sec", or "2 Std.", "43 Min.", "10 Sek." */
+    private val RUNTIME_PART =
+        Regex("""(\d+)[\s\u00A0]*(hours?|hr|std|stunden?|min|sec|sek)""", RegexOption.IGNORE_CASE)
     private val YEAR = Regex("""\d{4}""")
     /**
      * A counted quantity rather than a name — "12.4M plays", "13 songs",
@@ -1857,8 +2032,9 @@ object InnertubeParser {
      * counting one of the words YouTube counts with.
      */
     private val TALLY = Regex(
-        """[\d.,]+\s*[KMB]?\s+(plays|views|likes|songs|tracks|subscribers|""" +
-            """hours?|minutes?|seconds?)\b.*""",
+        """[\d.,]+[\s\u00A0]*([KMB]|Tsd\.|Mio\.|Mrd\.)?[\s\u00A0]+(plays|views|likes|songs|tracks|subscribers|""" +
+            """hours?|minutes?|seconds?|""" +
+            """Wiedergaben?|Aufrufe?|Titel|Abonnenten|Stunden?|Minuten?|Sekunden?)\b.*""",
         RegexOption.IGNORE_CASE,
     )
     /** Header words that mark a page as a release, whose rows share its credit. */
@@ -1872,7 +2048,10 @@ object InnertubeParser {
     private val TYPE_WORDS = setOf(
         "song", "video", "album", "single", "ep", "artist",
         "playlist", "podcast", "episode",
+        // The same in German, where they differ.
+        "titel", "künstler", "folge",
     )
+    private val EPISODE_WORDS = setOf("episode", "folge")
     /**
      * Flags a browse card as video content: "50 videos" in a subtitle
      * (instead of "50 songs"), or the word right in a title like
@@ -1920,6 +2099,9 @@ private fun JsonObject.isPodcastEpisode(): Boolean =
 private fun JsonObject.isPrivateUpload(): Boolean =
     hasKey("musicDeletePrivatelyOwnedEntityCommand") ||
         findString("musicVideoType")?.contains("PRIVATELY_OWNED", ignoreCase = true) == true
+
+/** A label as youtube.com sends it: whole, or in runs. */
+private fun JsonElement?.words(): String = s("simpleText") ?: runs()
 
 private fun JsonElement?.runs(): String =
     this.a("runs")?.joinToString("") { it.s("text").orEmpty() }.orEmpty()

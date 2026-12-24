@@ -3,6 +3,7 @@ package com.mahmoud.somimusic.data.webdav
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.Song
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -128,7 +129,7 @@ object WebDavUploads {
                     }
                 },
                 onFailure = {
-                    set(song.videoId, TrackState.Failed(it.message ?: "Upload failed"))
+                    set(song.videoId, TrackState.Failed(it.message ?: appContext.getString(R.string.upload_failed)))
                     failed++
                 },
             )

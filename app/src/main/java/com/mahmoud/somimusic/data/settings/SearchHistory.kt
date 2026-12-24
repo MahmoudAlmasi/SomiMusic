@@ -9,6 +9,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import com.mahmoud.somimusic.data.model.SearchHistoryEntity
+import com.mahmoud.somimusic.data.model.isVideo
 import com.mahmoud.somimusic.data.model.withCorrectedType
 
 /**
@@ -24,7 +25,7 @@ import com.mahmoud.somimusic.data.model.withCorrectedType
  */
 object SearchHistory {
 
-    /** Deep enough to be useful, shallow enough that the list stays scannable. */
+    /** Deep enough to be useful, shallow enough that the list stays scannable. Videos are listed apart. */
     private const val MAX_ENTRIES = 20
 
     private lateinit var prefs: SharedPreferences
@@ -90,14 +91,22 @@ object SearchHistory {
      */
     fun record(entity: SearchHistoryEntity) {
         val deduped = _recent.value.filterNot { it.id.equals(entity.id, ignoreCase = true) }
-        save((listOf(entity) + deduped).take(MAX_ENTRIES))
+        val kept = HashMap<Boolean, Int>()
+        save(
+            (listOf(entity) + deduped).filter {
+                val rank = (kept[it.isVideo] ?: 0) + 1
+                kept[it.isVideo] = rank
+                rank <= MAX_ENTRIES
+            },
+        )
     }
 
     fun remove(id: String) {
         save(_recent.value.filterNot { it.id.equals(id, ignoreCase = true) })
     }
 
-    fun clear() = save(emptyList())
+    /** Forgets the videos, or everything else: whichever list "Clear" stood over. */
+    fun clear(videos: Boolean) = save(_recent.value.filterNot { it.isVideo == videos })
 
     private fun save(value: List<SearchHistoryEntity>) {
         _recent.value = value
