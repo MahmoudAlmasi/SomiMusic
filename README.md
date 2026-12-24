@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Banner.png" alt="SomiMusic on three phones: the home page, the player and Somi Studio" width="100%" />
+<img src="Banner.png" alt="SomiMusic on three phones: Radio with its moods, the player, and lyrics that light up word by word" width="100%" />
 
 # SomiMusic
 
@@ -21,10 +21,10 @@ English, German and Persian, right to left where that is due.
 > or any other service named here. Use it at your own discretion.
 
 <p align="center">
-<img src="docs/screenshots/home.jpg" alt="Home, with a greeting and mood stations" width="19%" />
-<img src="docs/screenshots/explore.jpg" alt="Explore, with moods and genres" width="19%" />
+<img src="docs/screenshots/radio.jpg" alt="Radio, with a station for every mood" width="19%" />
 <img src="docs/screenshots/player.jpg" alt="The player, with the play button in the shape of a lens" width="19%" />
 <img src="docs/screenshots/lyrics.jpg" alt="Lyrics, lit up word by word" width="19%" />
+<img src="docs/screenshots/studio.jpg" alt="Somi Studio, with the equalizer" width="19%" />
 <img src="docs/screenshots/studio-fa.jpg" alt="Somi Studio in Persian" width="19%" />
 </p>
 
