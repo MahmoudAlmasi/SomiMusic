@@ -38,6 +38,7 @@ import com.mahmoud.somimusic.data.lyrics.EmbeddedLyrics
 import com.mahmoud.somimusic.data.lyrics.LyricLine
 import com.mahmoud.somimusic.data.lyrics.LyricsRepository
 import com.mahmoud.somimusic.data.lyrics.LyricsSource
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.ui.navigation.AppNavigator
 import com.mahmoud.somimusic.data.innertube.Innertube
@@ -1798,6 +1799,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             _refreshing.value = _refreshing.value - feed
         }
+    }
+
+    /** What YouTube was asked to answer in for everything on screen. */
+    private var askedIn = AppLanguages.current()
+
+    /**
+     * Call as the app opens, which it does again when its language changes. YouTube writes
+     * its shelves, categories and lists in the language it is asked in, so whatever is on
+     * screen from before is asked for once more.
+     */
+    fun onLanguage(language: String) {
+        if (language == askedIn) return
+        askedIn = language
+        searchCache.evictAll()
+        if (_results.value != null) runSearch()
+        loadHome()
+        closeMoodGenre()
+        if (exploreRequested) loadExplore()
+        if (!_signedIn.value) return
+        loadLibrary()
+        loadPlaylists()
+        if (mixesRequested) loadMixes()
     }
 
     fun loadExplore() {

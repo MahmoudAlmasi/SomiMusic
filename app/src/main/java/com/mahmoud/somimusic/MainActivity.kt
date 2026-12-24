@@ -616,6 +616,8 @@ private fun SomiMusicApp(
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    // Another language draws the app anew, around what YouTube wrote in the one before.
+    LaunchedEffect(Unit) { viewModel.onLanguage(AppLanguages.current()) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
         if (selectedTab == TAB_EXPLORE) viewModel.onExploreShown()
