@@ -250,6 +250,20 @@ class VideoSearchTest {
         assertEquals(listOf("Somi Orchester", "Somi Orchester"), songs.map { it.artist })
     }
 
+    @Test
+    fun aConcertOfTwoHours_hasALengthToo() {
+        fun row(length: String) = """
+            { "musicResponsiveListItemRenderer": {
+              "flexColumns": [ ${column("The whole evening")}, ${column("$length • Somi Orchestra • 105M views • $length")} ],
+              "playlistItemData": { "videoId": "$length" }
+            } }"""
+        val lengths = listOf("58:25", "1:58:25", "10:00:00")
+        val songs = InnertubeParser.parseSearchSongs(json("""{ "contents": [ ${lengths.joinToString(",", transform = ::row)} ] }"""))
+        assertEquals(lengths, songs.map { it.durationText })
+        // Nor is it taken for the name of whoever played it.
+        assertEquals(listOf("Somi Orchestra"), songs.map { it.artist }.distinct())
+    }
+
     private companion object {
         /** The part of [video] that names its channel, which a channel's own page leaves out. */
         val OWNER = Regex(""""ownerText": \{.*?\} \} \] \},\s*(?="lengthText")""", RegexOption.DOT_MATCHES_ALL)

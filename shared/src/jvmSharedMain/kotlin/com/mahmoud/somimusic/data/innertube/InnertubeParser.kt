@@ -248,7 +248,7 @@ object InnertubeParser {
         if (isForMembers(renderer)) return null
         val videoId = renderer.s("videoId") ?: return null
         val title = renderer.o("title").words().takeIf { it.isNotBlank() } ?: return null
-        val length = renderer.o("lengthText").words().takeIf { it.matches(VIDEO_LENGTH) } ?: return null
+        val length = renderer.o("lengthText").words().takeIf { it.matches(DURATION) } ?: return null
         val owner = renderer.o("ownerText") ?: renderer.o("longBylineText") ?: renderer.o("shortBylineText")
         return SearchResult.Track(
             song = videoSong(
@@ -271,7 +271,7 @@ object InnertubeParser {
         val picture = model.o("contentImage") ?: return null
         // The badge in the picture's corner says how long it is, or that it is live.
         val length = collectRenderers(picture, "thumbnailBadgeViewModel")
-            .firstNotNullOfOrNull { badge -> badge.s("text")?.takeIf { it.matches(VIDEO_LENGTH) } } ?: return null
+            .firstNotNullOfOrNull { badge -> badge.s("text")?.takeIf { it.matches(DURATION) } } ?: return null
         // Whose it is, then how often it was watched and when it came out. On the
         // channel's own page there is only the second of the two.
         val lines = card.o("metadata").o("contentMetadataViewModel").a("metadataRows").orEmpty().map { row ->
@@ -324,7 +324,6 @@ object InnertubeParser {
     private fun String.withoutTopic(): String = replace(TOPIC_CHANNEL, "")
 
     private val TOPIC_CHANNEL = Regex("""\s[-–]\s(Topic|Thema)$""")
-    private val VIDEO_LENGTH = Regex("""\d{1,3}(:\d{2}){1,2}""")
 
     /** Depth-first collection of a named renderer, preserving document order. */
     private fun collectRenderers(root: JsonElement, name: String): List<JsonObject> {
@@ -2020,7 +2019,8 @@ object InnertubeParser {
             }
         }
 
-    private val DURATION = Regex("""\d+:\d{2}""")
+    /** `4:30`, or `1:58:25` for a concert or a mix. */
+    private val DURATION = Regex("""\d+(:\d{2}){1,2}""")
     /** One unit of an episode's runtime — "2 hr", "43 min", "10 sec", or "2 Std.", "43 Min.", "10 Sek." */
     private val RUNTIME_PART =
         Regex("""(\d+)[\s\u00A0]*(hours?|hr|std|stunden?|min|sec|sek)""", RegexOption.IGNORE_CASE)

@@ -2,6 +2,7 @@ package com.mahmoud.somimusic.data.scrobbling
 
 import com.mahmoud.somimusic.data.DebugLog as Log
 import com.mahmoud.somimusic.data.model.Song
+import com.mahmoud.somimusic.data.model.durationMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -64,7 +65,7 @@ class ScrobbleManager(
     ) {
         scrobbleJob?.cancel()
         val resolvedDurationSeconds = durationMs?.toInt()?.div(1000)
-            ?: song.durationText?.let { parseDurationSeconds(it) }
+            ?: song.statedSeconds()
             ?: return
 
         if (resolvedDurationSeconds <= minSongDuration) return
@@ -102,7 +103,7 @@ class ScrobbleManager(
         scrobbleJob =
             scope.launch {
                 delay(scrobbleRemainingMillis)
-                val durationSeconds = song.durationText?.let { parseDurationSeconds(it) } ?: 0
+                val durationSeconds = song.statedSeconds() ?: 0
                 scrobbleSong(song, durationSeconds)
                 scrobbleJob = null
             }
@@ -144,7 +145,7 @@ class ScrobbleManager(
                     artist = scrobbleArtist,
                     track = song.title,
                     album = song.albumName,
-                    duration = song.durationText?.let { parseDurationSeconds(it) },
+                    duration = song.statedSeconds(),
                 ).onSuccess {
                     Log.d(TAG, "Updated now playing: ${song.title}")
                 }.onFailure { throwable ->
@@ -171,16 +172,8 @@ class ScrobbleManager(
         }
     }
 
-    /**
-     * Parse "M:SS" or "MM:SS" duration text to total seconds.
-     */
-    private fun parseDurationSeconds(text: String): Int {
-        val parts = text.split(":")
-        if (parts.size != 2) return 0
-        val minutes = parts[0].toIntOrNull() ?: return 0
-        val seconds = parts[1].toIntOrNull() ?: return 0
-        return minutes * 60 + seconds
-    }
+    /** The length its row states, in seconds; null when it states none. */
+    private fun Song.statedSeconds(): Int? = durationMillis().takeIf { it > 0 }?.let { (it / 1_000).toInt() }
 
     private fun String.forScrobble(): String = if (usePrimaryArtistOnly) primaryArtist() else this
 
