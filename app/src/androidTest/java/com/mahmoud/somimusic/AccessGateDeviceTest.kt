@@ -110,6 +110,35 @@ class AccessGateDeviceTest {
     }
 
     @Test
+    fun thePlayerOpensOnASongAndShowsItsQueue() {
+        signInOffline()
+        val controller = connect()
+        try {
+            onMain {
+                controller.setMediaItems(listOf(tone("first", 120), tone("second", 40)).map { it.toMediaItem() })
+                controller.prepare()
+                controller.play()
+            }
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val bar = device.wait(Until.findObject(By.text("first")), WAIT_MS)
+                checkNotNull(bar) { "the song never showed in the bar" }.click()
+                // The player's own texts are not among the app's resources.
+                val queue = By.desc("Up next")
+                assertTrue("the player", device.wait(Until.hasObject(queue), WAIT_MS))
+                screenshot("player")
+                device.findObject(queue).click()
+                assertTrue("its queue", device.wait(Until.hasObject(By.text("second")), WAIT_MS))
+                screenshot("player-queue")
+            }
+        } finally {
+            onMain {
+                controller.clearMediaItems()
+                controller.release()
+            }
+        }
+    }
+
+    @Test
     fun musicPlaysThroughTheEqualizerTeachesTheDjAndStopsWithTheAccess() {
         signInOffline()
         val taste = File(context.filesDir, "somi_taste_history.json").apply { delete() }

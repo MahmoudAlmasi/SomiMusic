@@ -1,6 +1,5 @@
 package com.mahmoud.somimusic.ui.player
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.offset
@@ -12,7 +11,6 @@ import com.mahmoud.somimusic.playback.PlaybackPosition
 import com.mahmoud.somimusic.sharedui.resources.*
 
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,7 +64,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
@@ -142,7 +139,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.mahmoud.somimusic.ui.components.ExplicitBadge
@@ -183,6 +179,8 @@ import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.TextStyle
 
 
 /** Collapsed-header geometry, shared by the layout and its animation. */
@@ -1042,9 +1040,7 @@ fun NowPlayingScreen(
     val disableBlendEffects by PlayerSettings.disableBlendEffects.collectAsStateWithLifecycle()
     // The lyric slot above the scrubber: the tallest line it holds — titleMedium's
     // own line box — and the 4dp each of them is padded by above and below.
-    val lyricSlotHeight = with(density) {
-        MaterialTheme.typography.titleMedium.lineHeight.takeIf { it.isSpecified }?.toDp() ?: 24.dp
-    } + 8.dp
+    val lyricSlotHeight = MaterialTheme.typography.titleMedium.lineBox(density) + 8.dp
     val hideSongStatus by PlayerSettings.hideSongStatus.collectAsStateWithLifecycle()
 
     // Animated cover art: the looping video some labels publish alongside a
@@ -4834,4 +4830,13 @@ private suspend fun AwaitPointerEventScope.dragQueueIn(
     }
     onHold(false)
     onSettle(open)
+}
+
+/** How tall a line of this style is. Its line height is in sp, or, as in the app's own typography, a part of its size. */
+private fun TextStyle.lineBox(density: Density): Dp = with(density) {
+    when {
+        lineHeight.isSp -> lineHeight.toDp()
+        lineHeight.isEm && fontSize.isSp -> (fontSize * lineHeight.value).toDp()
+        else -> 24.dp
+    }
 }

@@ -665,10 +665,15 @@ object TopPicks {
      */
     private suspend fun moodQueue(pick: TopPick): Result<List<Song>> = coroutineScope {
         val mood = pick.mood ?: return@coroutineScope Result.failure(IllegalStateException("mood card without a mood"))
-        val shelves = YtMusicRepository.moodGenreShelves(TopPickMood.CATEGORY_BROWSE_ID, mood.params)
-            .getOrElse { return@coroutineScope Result.failure(it) }
         val playlists = { shelf: HomeShelf -> shelf.items.filter { it.browseId?.startsWith("VL") == true } }
-        val candidates = shelves.filter { playlists(it).isNotEmpty() }
+        suspend fun shelvesOf(params: String): Result<List<HomeShelf>> =
+            YtMusicRepository.moodGenreShelves(TopPickMood.CATEGORY_BROWSE_ID, params)
+                .map { shelves -> shelves.filter { playlists(it).isNotEmpty() } }
+        var found = shelvesOf(mood.params)
+        if (found.getOrNull().isNullOrEmpty()) {
+            mood.paramsElsewhere?.let { params -> shelvesOf(params).onSuccess { found = Result.success(it) } }
+        }
+        val candidates = found.getOrElse { return@coroutineScope Result.failure(it) }
         val score = { shelf: HomeShelf ->
             val title = shelf.title.lowercase(Locale.ROOT)
             2 * mood.shelfWords.count { it in title } + pick.hints.count { it.isNotBlank() && it in title }

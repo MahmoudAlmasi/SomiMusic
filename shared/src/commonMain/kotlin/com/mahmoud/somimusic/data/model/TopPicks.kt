@@ -91,6 +91,15 @@ enum class TopPickMood(val params: String, val shelfWords: List<String> = emptyL
     WORK(FOCUS_CATEGORY, listOf("flow", "instrumental", "reading")),
     ;
 
+    /** The id that some countries, the United States among them, have for the same category. */
+    val paramsElsewhere: String? get() = when (params) {
+        PARTY_CATEGORY -> "ggMPOg1uX2w1aW1CRDFTSUNo"
+        ROMANCE -> "ggMPOg1uX1JCQnB2QXVYVEIz"
+        SAD -> "ggMPOg1uX3NISTh4UmtWcFgz"
+        WORKOUT -> "ggMPOg1uXzIxYkNac21YZ2Z0"
+        else -> null
+    }
+
     /** One of Apple's seven "Find Your Mood" stations, rather than an activity. */
     val isCoreMood: Boolean get() = ordinal <= LOVE.ordinal
 
@@ -100,7 +109,7 @@ enum class TopPickMood(val params: String, val shelfWords: List<String> = emptyL
         /** Which mood a whole category of YouTube Music's is; null for a genre. */
         fun ofCategory(params: String?): TopPickMood? =
             listOf(CHILL, COMMUTING, ENERGY, FEEL_GOOD, FOCUS, GAMING, PARTY, LOVE, FEELING_BLUE, SLEEP, FITNESS)
-                .firstOrNull { it.params == params }
+                .firstOrNull { it.params == params || it.paramsElsewhere == params }
     }
 }
 
