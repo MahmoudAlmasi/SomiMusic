@@ -64,6 +64,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // One APK for every phone. Many a cheaper one, the Galaxy A10 for example, runs a
+        // 32-bit Android on its 64-bit processor, and refuses an APK with nothing but arm64.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+
         // The servers are public addresses, not secrets: see cloudflare-worker/ and party-worker/.
         buildConfigField(
             "String",
@@ -81,15 +85,6 @@ android {
         // Google lets only apps it knows reach Drive, so the backup is offered once SomiMusic is one of them.
         buildConfigField("boolean", "DRIVE_BACKUP", (setting("DRIVE_BACKUP") == "true").toString())
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"SomiMusic-\"")
-    }
-
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
-        }
     }
 
     // The phone <-> watch protocol, one file shared with the watch app so the

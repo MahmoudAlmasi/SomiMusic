@@ -90,7 +90,7 @@ jobs:
       - name: Name the APK
         run: |
           mkdir dist
-          cp app/build/outputs/apk/prod/*/*arm64-v8a*.apk \
+          cp app/build/outputs/apk/prod/*/*.apk \
             "dist/SomiMusic-${{ env.SIGNED != 'true' && 'benchmark-' || '' }}${GITHUB_SHA::8}.apk"
 
       # Not zipped, so that a phone can open it straight from the run's page.
@@ -102,10 +102,24 @@ jobs:
           if-no-files-found: error
 
   device:
-    name: Device tests
+    name: Device tests (${{ matrix.device }})
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: Android 14
+            api-level: 34
+            arch: x86_64
+            ram-size: 4096M
+          # What a Galaxy A10 is: a 32-bit Android 11 with little memory. It refuses
+          # an APK that has only 64-bit libraries, which nothing else here notices.
+          - device: 32-bit Android 11
+            api-level: 30
+            arch: x86
+            ram-size: 2048M
     env:
       # No account is checked anywhere: the tests run on a saved session.
       CLOUDFLARE_AUTH_URL: https://access.invalid
@@ -140,18 +154,18 @@ jobs:
       - name: Run them on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           target: google_apis
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           profile: pixel_7
-          ram-size: 4096M
+          ram-size: ${{ matrix.ram-size }}
           script: .github/scripts/device-tests.sh r8-build
 
       - name: Upload the screenshots and the log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: device-results
+          name: device-results-${{ matrix.arch }}
           path: device-results/
           retention-days: 14
 

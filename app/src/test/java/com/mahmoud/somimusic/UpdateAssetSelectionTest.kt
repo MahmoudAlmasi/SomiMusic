@@ -37,6 +37,13 @@ class UpdateAssetSelectionTest {
     }
 
     @Test
+    fun `a 32-bit phone gets the one APK a release has`() {
+        val release = releases(listOf("SHA256SUMS.txt", "SomiMusic-v2.0.0.apk")).first().jsonObject
+        val asset = AppUpdateChecker.selectUpdateApk(release, listOf("armeabi-v7a", "armeabi"), "SomiMusic-")
+        assertEquals("SomiMusic-v2.0.0.apk", asset?.name)
+    }
+
+    @Test
     fun `the TV APK is never selected by the phone prefix`() {
         val asset = AppUpdateChecker.selectUpdateApk(release, listOf("arm64-v8a"), "SomiMusic-")
         assertEquals("SomiMusic-v1.9.1_arm64-v8a.apk", asset?.name)

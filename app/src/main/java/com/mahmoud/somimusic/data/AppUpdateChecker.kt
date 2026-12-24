@@ -229,23 +229,20 @@ object AppUpdateChecker {
     }
 
     /**
-     * One release carries the phone app and the TV app, each as a universal
-     * APK plus per-ABI splits:
+     * Picks this device's APK out of a release. The phone app is one file for
+     * every phone; the TV app comes as one for every TV and split by ABI:
      *
-     *     SomiMusic-v1.8.apk     SomiMusic-v1.8_arm64-v8a.apk     ...
-     *     SomiMusicTV-v1.8.apk   SomiMusicTV-v1.8_arm64-v8a.apk   ...
+     *     SomiMusic-v2.0.0.apk
+     *     SomiMusicTV-v2.0.0.apk   SomiMusicTV-v2.0.0_arm64-v8a.apk   ...
      *
-     * so this app's APKs are the ones named with its own
-     * [BuildConfig.UPDATE_APK_PREFIX] — "SomiMusic-" never matches a TV file,
-     * since the prefix ends at the hyphen. The universal build (no `_ABI`
-     * suffix) is taken first, as it installs anywhere; failing that, the split
-     * for this device's ABI. A release with neither leaves
-     * [UpdateInfo.apkUrl] null and the UI falls back to opening the releases
-     * page.
-     */
-    /**
-     * Pick this device's APK: its own ABI split first, then the universal file.
-     * Every asset's published digest and size travel with it so the download
+     * An app's own files are the ones named with its
+     * [BuildConfig.UPDATE_APK_PREFIX]: "SomiMusic-" never matches a TV file,
+     * since the prefix ends at the hyphen. A split for this device's ABI wins,
+     * being the smaller download, and the file for all of them comes next.
+     * With neither, [UpdateInfo.apkUrl] stays null and the UI opens the
+     * releases page instead.
+     *
+     * Every asset's published digest and size travel with it, so the download
      * can be verified before the installer sees it.
      */
     internal fun selectUpdateApk(
