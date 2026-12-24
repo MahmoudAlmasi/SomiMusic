@@ -23,51 +23,23 @@ val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val lastfmApiKey: String = (
-    localProps.getProperty("LASTFM_API_KEY")
-        ?: System.getenv("LASTFM_API_KEY")
-        ?: ""
-    ).trim()
-val lastfmSecret: String = (
-    localProps.getProperty("LASTFM_SECRET")
-        ?: System.getenv("LASTFM_SECRET")
-        ?: ""
-    ).trim()
 
-/*
- * The access service every install signs in to; see cloudflare-worker/. A public
- * address rather than a secret. Blank counts as unset, because an empty value is
- * what a CI job is handed for a variable nobody has defined.
+/**
+ * A setting from local.properties or the environment; README.md lists them.
+ * Blank counts as unset, because that is what CI is handed for a variable
+ * nobody has defined.
  */
-val cloudflareAuthUrl: String = listOfNotNull(
-    localProps.getProperty("CLOUDFLARE_AUTH_URL"),
-    System.getenv("CLOUDFLARE_AUTH_URL"),
-    "https://somimusic-auth.somitv.workers.dev",
-).first { it.isNotBlank() }.trim().trimEnd('/')
+fun setting(name: String, default: String = ""): String =
+    listOf(localProps.getProperty(name), System.getenv(name)).firstOrNull { !it.isNullOrBlank() }?.trim() ?: default
 
-/*
- * Where Listen Together's party server lives. Not a credential — it is a public
- * URL, and every device in a party has to be pointed at the same one — but it is
- * deployment-specific rather than a property of the source, which is what puts
- * it here beside the others instead of in a constant.
- *
- * Empty is a supported state, not a broken build: the field below is only the
- * *default* the address box on the Listen Together screen starts with, and
- * anything typed there wins and persists. So a fresh checkout without this line
- * builds and runs, and simply asks for an address the first time somebody opens
- * the screen. See ListenTogether.DEFAULT_SERVER.
- */
-val listenTogetherServer: String = (
-    localProps.getProperty("LISTEN_TOGETHER_SERVER")
-        ?: System.getenv("LISTEN_TOGETHER_SERVER")
-        ?: "https://bitchord-listen-together.onrender.com"
-    ).trim().trimEnd('/')
+/** [text] as BuildConfig wants a string. */
+fun quoted(text: String) = "\"${text.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
 // See the root build.gradle.kts: one version for the phone, the watch and the TV.
 val betaSuffix = rootProject.extra["somimusicBetaSuffix"] as String
 
 android {
-    namespace = "com.music.bitchord"
+    namespace = "com.mahmoud.somimusic"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
 
@@ -77,7 +49,7 @@ android {
     // pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
-        localeFilters += listOf("en", "de")
+        localeFilters += listOf("en", "de", "fa")
     }
 
     defaultConfig {
@@ -93,22 +65,22 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Last.fm credentials are supplied locally and never committed.
-        buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
-        buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        // The servers are public addresses, not secrets: see cloudflare-worker/ and party-worker/.
         buildConfigField(
             "String",
             "CLOUDFLARE_AUTH_URL",
-            "\"${cloudflareAuthUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+            quoted(setting("CLOUDFLARE_AUTH_URL", "https://somimusic-auth.somitv.workers.dev").trimEnd('/')),
         )
         buildConfigField(
             "String",
             "LISTEN_TOGETHER_SERVER",
-            "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+            quoted(setting("LISTEN_TOGETHER_SERVER", "https://somimusic-party.somitv.workers.dev").trimEnd('/')),
         )
-        // TV has no addons; AddonAuth only reaches the compiler through the
-        // shared phone sources, so it gets no server.
-        buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
+        buildConfigField("String", "LASTFM_API_KEY", quoted(setting("LASTFM_API_KEY")))
+        buildConfigField("String", "LASTFM_SECRET", quoted(setting("LASTFM_SECRET")))
+        buildConfigField("String", "DISCORD_APPLICATION_ID", quoted(setting("DISCORD_APPLICATION_ID")))
+        // Google lets only apps it knows reach Drive, so the backup is offered once SomiMusic is one of them.
+        buildConfigField("boolean", "DRIVE_BACKUP", (setting("DRIVE_BACKUP") == "true").toString())
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (SomiMusicTV-v1.8.apk, SomiMusicTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
@@ -161,7 +133,7 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.dev.bitchord.tv"
+            applicationId = "com.mahmoud.somimusic.dev.tv"
             resValue("string", "app_name", "SomiMusic TV")
         }
         create("prod") {
@@ -326,7 +298,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
@@ -337,6 +308,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    // The app's shared sources include Spotify's WebView sign-in, which needs it.
+    implementation("androidx.webkit:webkit:1.14.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // ---- Android TV (Compose for TV) ----
@@ -345,16 +318,16 @@ dependencies {
     implementation("androidx.startup:startup-runtime:1.2.0")
 
     // ---- Media playback: Media3 / ExoPlayer ----
-    implementation("androidx.media3:media3-exoplayer:1.11.0")
-    implementation("androidx.media3:media3-session:1.11.0")
-    implementation("androidx.media3:media3-common:1.11.0")
-    implementation("androidx.media3:media3-datasource-okhttp:1.11.0")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-session:1.11.1")
+    implementation("androidx.media3:media3-common:1.11.1")
+    implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
     // The lyrics share's video: a canvas clip, blurred, with the card laid over it.
-    implementation("androidx.media3:media3-transformer:1.11.0")
-    implementation("androidx.media3:media3-effect:1.11.0")
+    implementation("androidx.media3:media3-transformer:1.11.1")
+    implementation("androidx.media3:media3-effect:1.11.1")
     // Audio is progressive, but Apple serves its motion artwork as HLS — this
     // is what lets the animated sleeve play it. See CanvasArtworkPlayer.
-    implementation("androidx.media3:media3-exoplayer-hls:1.11.0")
+    implementation("androidx.media3:media3-exoplayer-hls:1.11.1")
     // Source modules hand back manifests rather than files, and which kind is
     // the backend's choice, not ours: the Tidal one served `.m3u8` until
     // September 2026 and `.mpd` after it, for the same track and the same
@@ -362,7 +335,7 @@ dependencies {
     // DefaultMediaSourceFactory cannot build a source for it, falls back to
     // progressive, and the extractors try to sniff XML as audio
     // (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED). See withResolvedStreamType.
-    implementation("androidx.media3:media3-exoplayer-dash:1.11.0")
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
     // FFmpeg audio decoding for what the phone has no decoder of its own for:
     // ALAC on every phone, and AC-4, E-AC-3 / AC-3 (Dolby Atmos music),
     // TrueHD and DTS on phones without Dolby or DTS licensed in. Added as the
@@ -379,12 +352,6 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
     // The shared app sources register SvgDecoder (artist signatures).
     implementation("io.coil-kt.coil3:coil-svg:3.0.4")
-    // SF Symbols as Compose vectors: the shared app sources draw their menus and
-    // settings with them. Without its own dependencies, for the reason given in
-    // app/build.gradle.kts.
-    implementation("com.github.cosmictaserdev-creator.Jetpack_SF_Symbols:sfsymbols-android:1.1.1") {
-        isTransitive = false
-    }
     implementation("androidx.palette:palette-ktx:1.0.0")
 
     // ---- Frosted glass / progressive blur (Telegram-style bars) ----
@@ -396,7 +363,7 @@ dependencies {
     // a camera scanner and an Activity with it, and nothing here reads a code —
     // a party is joined by tapping somebody else's link or typing six
     // characters. This produces the bit matrix; the drawing is ours, in
-    // [com.music.bitchord.ui.components.QrCode], so the result is styled like
+    // [com.mahmoud.somimusic.ui.components.QrCode], so the result is styled like
     // the rest of the app rather than a stock black-and-white bitmap.
     implementation("com.google.zxing:core:3.5.3")
 
@@ -419,7 +386,7 @@ dependencies {
     implementation("io.ktor:ktor-client-websockets:3.5.2")
 
     // ---- YouTube stream extraction: live-benchmarked client catalog + cipher tiers ----
-    implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.7.0")
+    implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.14.0")
 
     // ---- Stream resolution: NewPipe solves YouTube's signature + `n` throttling ----
     // Pinned to v0.26.3, not the newer v0.26.4: v0.26.4's player-JS parser fails with
@@ -463,14 +430,14 @@ dependencies {
     // ---- Casting: Google Cast sender + the route discovery it sits on ----
     // The framework and the router only. media3-cast is left out on purpose:
     // its CastPlayer hands the receiver whatever URI a MediaItem carries, and
-    // ours are `bitchord://` addresses that only the service's resolver can
-    // turn into a real stream — see [com.music.bitchord.playback.cast.CastPlayback].
+    // ours are `somimusic://` addresses that only the service's resolver can
+    // turn into a real stream — see [com.mahmoud.somimusic.playback.cast.CastPlayback].
     implementation("com.google.android.gms:play-services-cast-framework:22.2.0")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
 
     // ---- Google Drive backup ----
     // The TV compiles the phone's sources, which include
-    // com.music.bitchord.data.backup.DriveAuth; same dependency as the phone.
+    // com.mahmoud.somimusic.data.backup.DriveAuth; same dependency as the phone.
     implementation("com.google.android.gms:play-services-auth:21.3.0")
 
     testImplementation("junit:junit:4.13.2")
@@ -508,10 +475,10 @@ val verifyDevInstall = tasks.register("verifyDevInstall") {
             .drop(1)
             .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 && it[1] == "device" }?.get(0) }
         serials.forEach { serial ->
-            logger.lifecycle("verifyDevInstall: compiling com.dev.bitchord on $serial")
+            logger.lifecycle("verifyDevInstall: compiling com.mahmoud.somimusic.dev on $serial")
             ProcessBuilder(
                 adbPath, "-s", serial, "shell", "cmd", "package", "compile",
-                "-m", "verify", "-f", "com.dev.bitchord",
+                "-m", "verify", "-f", "com.mahmoud.somimusic.dev",
             ).inheritIO().start().waitFor()
         }
     }

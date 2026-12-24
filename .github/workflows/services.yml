@@ -1,16 +1,20 @@
-name: Web and servers
+name: Servers
 
 on:
   push:
     branches: [main]
     paths: &paths
-      - 'backend/**'
       - 'cloudflare-worker/**'
-      - 'web/**'
+      - 'party-worker/**'
       - '.github/workflows/services.yml'
   pull_request:
     paths: *paths
   workflow_dispatch:
+    inputs:
+      deployed:
+        description: Also test the deployed Listen Together server
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,52 +41,34 @@ jobs:
       - name: Test
         run: npm test
 
-  backend:
+  party:
     name: Listen Together server
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     defaults:
       run:
-        working-directory: backend
+        working-directory: party-worker
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
-
-      - name: Vet and test
-        run: go vet ./... && go test ./...
-
-  web:
-    name: Web app and extension
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v7
-
-      # Installs the pnpm version that web/package.json names.
-      - name: Install pnpm
-        run: npm install --global corepack@latest && corepack enable pnpm
 
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
 
-      - name: Install
-        run: pnpm install --frozen-lockfile
+      - name: Test the rules
+        run: npm test
 
-      - name: Check the types and test
-        run: pnpm typecheck && pnpm test
+      - name: Test the server in Cloudflare's runtime
+        run: |
+          npx --yes wrangler@4 dev --port 8787 > server.log 2>&1 &
+          if ! timeout 120 sh -c 'until curl -sf http://localhost:8787/healthz; do sleep 1; done'; then
+            cat server.log
+            exit 1
+          fi
+          npm run test:socket
 
-      - name: Build
+      - name: Test the deployed server
+        if: inputs.deployed
         env:
-          # Any address will do: this only shows that the build still works.
-          VITE_PARTY_SERVER_URL: https://party.example.com
-        run: pnpm build
+          PARTY_SERVER: https://somimusic-party.somitv.workers.dev
+        run: npm run test:socket

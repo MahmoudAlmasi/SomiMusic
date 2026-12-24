@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Compose owns all theming; this just gives an edge-to-edge, action-bar-free window. -->
-    <style name="Theme.BitChord" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+    <!--
+      Compose owns all theming; this gives an edge-to-edge window without an action
+      bar, and the picture Android shows while the app starts. From Android 12 on
+      that is values-v31's business.
+    -->
+    <style name="Theme.SomiMusic" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@drawable/window_starting</item>
+    </style>
+
+    <!--
+      Android Auto's colours for SomiMusic (manifest: com.google.android.gms.car.application.theme).
+      Only accents: Now Playing keeps the colours Android Auto takes from each song's cover.
+    -->
+    <style name="Theme.SomiMusic.Car" parent="">
+        <item name="colorPrimary">@color/amber_deep</item>
+        <item name="colorPrimaryDark">@color/amber_deep</item>
+        <item name="colorAccent">@color/amber</item>
+        <item name="android:colorPrimary">@color/amber_deep</item>
+        <item name="android:colorPrimaryDark">@color/amber_deep</item>
+        <item name="android:colorAccent">@color/amber</item>
     </style>
 </resources>

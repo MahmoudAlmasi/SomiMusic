@@ -55,7 +55,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:fontFamily="@font/sf_pro_display_semibold"
+                    android:fontFamily="@font/widget_semibold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:paddingLeft="10dp"
@@ -75,7 +75,7 @@
                         android:layout_height="@dimen/widget_button_pill"
                         android:contentDescription="@string/like"
                         android:padding="9dp"
-                        android:src="@drawable/ic_widget_star" />
+                        android:src="@drawable/ic_widget_heart" />
 
                     <FrameLayout
                         android:layout_width="0dp"
@@ -97,9 +97,9 @@
                     <ImageView
                         android:layout_width="@dimen/widget_button_pill"
                         android:layout_height="@dimen/widget_button_pill"
-                        android:contentDescription="@string/widget_play"
-                        android:padding="4dp"
-                        android:src="@drawable/ic_widget_play" />
+                        android:contentDescription="@string/widget_pause"
+                        android:padding="1dp"
+                        android:src="@drawable/ic_widget_pause" />
 
                     <FrameLayout
                         android:layout_width="0dp"

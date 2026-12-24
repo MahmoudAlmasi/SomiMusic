@@ -1,0 +1,22 @@
+# Android Auto's start-up path. Profiles recorded from the phone UI (#2053) can't reach it:
+# only a trusted controller such as Android Auto may bind the library session, so the generator
+# can't record it. Without these rules the car path is only precompiled while a blanket
+# wildcard profile is in place.
+HSPLcom/mahmoud/somimusic/playback/PlaybackService$MediaLibraryCallback;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/CarArtwork;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/CarArtworkProvider;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/ShortLivedCache;->**(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*forCar*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*withInlineCovers*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createFolderItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createGridPlaylistItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*createInfoItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*loadFailedItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*autoBrowseItems*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*browsePage*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*fetchBrowsePage*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*browseItemToGridItem*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*buildContentStyleBundle*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*playableStyleFor*(**)**
+HSPLcom/mahmoud/somimusic/playback/PlaybackService;->*paginate*(**)**

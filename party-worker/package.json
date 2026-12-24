@@ -1,0 +1,9 @@
+{
+  "name": "somimusic-party",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test party.test.js",
+    "test:socket": "node --test socket.test.js"
+  }
+}

@@ -36,6 +36,8 @@
 -keep class org.jsoup.** { *; }
 -keep class com.metrolist.** { *; }
 -keep class com.dokar.quickjs.** { *; }
+# QuackJS: InnerTubeX's pure-Kotlin engine for the player's signature and n code.
+-keep class meow.nyx.quackjs.** { *; }
 
 # ---- Native and crypto --------------------------------------------------------
 # ONNX Runtime and QuickJS are called from JNI, which R8 cannot see. SMBJ picks
@@ -64,7 +66,7 @@
 -keep class io.ktor.** { *; }
 # Our own @Serializable models, whole: kotlinx.serialization's bundled rules
 # cover the generated serializers, and keeping the classes too costs little.
--keep @kotlinx.serialization.Serializable class com.music.bitchord.** { *; }
+-keep @kotlinx.serialization.Serializable class com.mahmoud.somimusic.** { *; }
 -keep @kotlinx.serialization.Serializable class com.my.kizzy.** { *; }
 
 # ---- WebView bridges ------------------------------------------------------------
@@ -85,7 +87,7 @@
 -dontwarn jdk.dynalink.**
 -dontwarn org.ietf.jgss.**
 
-# ---- "BitChord for Wear OS": the ADB client that installs the watch app ----
+# ---- "SomiMusic for Wear OS": the ADB client that installs the watch app ----
 # libadb-android drives the pairing and transport through Conscrypt and SPAKE2,
 # both of which reach their native halves by name.
 -keep class io.github.muntashirakon.adb.** { *; }

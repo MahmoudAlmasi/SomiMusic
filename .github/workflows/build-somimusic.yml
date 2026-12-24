@@ -5,10 +5,9 @@ on:
     branches: [main]
     paths-ignore: &elsewhere
       - '**.md'
-      - 'backend/**'
       - 'cloudflare-worker/**'
       - 'docs/**'
-      - 'web/**'
+      - 'party-worker/**'
   pull_request:
     paths-ignore: *elsewhere
   workflow_dispatch:
@@ -19,6 +18,13 @@ permissions:
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # What the app is told by this repository's own variables and secrets; see "Build" in the README.
+  DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+  DRIVE_BACKUP: ${{ vars.DRIVE_BACKUP }}
+  LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+  LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
 
 jobs:
   test:

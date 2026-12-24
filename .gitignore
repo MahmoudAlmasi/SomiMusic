@@ -44,6 +44,9 @@ keystore.properties
 AGENTS.md
 /output/
 
+# Wrangler's working files
+.wrangler/
+
 # Built packages — release APKs/bundles are handed out, never committed
 *.apk
 *.aab

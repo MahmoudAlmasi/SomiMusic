@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Skip to next: a rounded play triangle with its stop bar. See ic_widget_play. -->
+<!-- Made by tools/icons.py; the glyph is SomiMusic's own. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7.4,7.7L7.4,16.3L13.3,12Z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="2.4" />
-    <path
-        android:pathData="M17,7.4L17,16.6"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="2.4" />
+    <group
+        android:scaleX="0.028125"
+        android:scaleY="0.028125"
+        android:translateX="-1.5"
+        android:translateY="-1.5">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M196,293.8 A58,58 0 0 1 281.8 242.9 L622.8,429.1 A58,58 0 0 1 622.8 530.9 L281.8,717.1 A58,58 0 0 1 196 666.2 Z M700,256 A42,42 0 0 1 784 256 L784,704 A42,42 0 0 1 700 704 Z" />
+    </group>
 </vector>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting">در حال اتصال…</string>
+    <string name="no_phone_title">گوشی وصل نیست</string>
+    <string name="no_phone_body">سومی موزیک را روی گوشی باز کنید و آن را نزدیک ساعت نگه دارید.</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="nothing_playing">چیزی پخش نمی‌شود</string>
+    <string name="nothing_playing_body">آهنگی را در سومی موزیک روی گوشی پخش کنید.</string>
+    <string name="resume">ادامه</string>
+    <string name="up_next">بعدی‌ها</string>
+    <string name="queue_empty">چیزی در صف نیست</string>
+    <string name="loading">در حال بارگیری…</string>
+    <string name="playing_now">در حال پخش</string>
+    <string name="more">بیشتر</string>
+    <string name="shuffle">پخش تصادفی</string>
+    <string name="repeat">تکرار</string>
+    <string name="repeat_off">خاموش</string>
+    <string name="repeat_all">همه</string>
+    <string name="repeat_one">یکی</string>
+    <string name="on">روشن</string>
+    <string name="off">خاموش</string>
+    <string name="love">پسندیدن</string>
+    <string name="loved">پسندیده شد</string>
+    <string name="volume">بلندی صدا</string>
+    <string name="play">پخش</string>
+    <string name="pause">مکث</string>
+    <string name="next">بعدی</string>
+    <string name="previous">قبلی</string>
+    <string name="output">خروجی صدا</string>
+    <string name="this_watch">همین ساعت</string>
+    <string name="watch_speaker">بلندگوی ساعت یا هدفون</string>
+    <string name="on_phone_output">روی گوشی</string>
+    <string name="phone_speaker">بلندگوی گوشی</string>
+    <string name="wired_headphones">هدفون سیمی</string>
+    <string name="usb_audio">صدای USB</string>
+    <string name="hdmi">HDMI</string>
+    <string name="other_output">خروجی دیگر</string>
+    <string name="update_channel">به‌روزرسانی‌ها</string>
+    <string name="update_ready">نسخهٔ تازهٔ سومی موزیک آماده است</string>
+    <string name="update_tap">برای نصب آن از روی گوشی لمس کنید.</string>
+</resources>

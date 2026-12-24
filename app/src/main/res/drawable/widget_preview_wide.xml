@@ -19,9 +19,9 @@
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FF2E3446" android:offset="0" />
-                <item android:color="#FF1B2130" android:offset="0.45" />
-                <item android:color="#FF07090E" android:offset="1" />
+                <item android:color="#FFC46A24" android:offset="0" />
+                <item android:color="#FF3A2414" android:offset="0.45" />
+                <item android:color="#FF080A0E" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
@@ -35,8 +35,12 @@
         <path android:pathData="M7,7.4L7,16.6" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.4" />
         <path android:fillColor="#FFFFFFFF" android:pathData="M16.6,7.7L16.6,16.3L10.7,12Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.4" />
     </group>
-    <group android:translateX="188" android:translateY="68" android:scaleX="1" android:scaleY="1">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M8.4,6.4L8.4,17.6L17.6,12Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.6" />
+    <!-- Play: the lens, lit. -->
+    <group android:translateX="181" android:translateY="61" android:scaleX="0.38" android:scaleY="0.38">
+        <path android:fillColor="#FFFFA040" android:pathData="M50,8C68,8 80,8.8 87,12.6C94,16.6 96.6,23.6 95.4,33.4C93.6,49 88.6,64.6 80,75.6C72.4,85.4 62,91 50,91C38,91 27.6,85.4 20,75.6C11.4,64.6 6.4,49 4.6,33.4C3.4,23.6 6,16.6 13,12.6C20,8.8 32,8 50,8Z" />
+    </group>
+    <group android:translateX="192.4" android:translateY="71.07" android:scaleX="0.059375" android:scaleY="0.059375">
+        <path android:fillColor="#FF1F1003" android:pathData="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z" />
     </group>
     <group android:translateX="216" android:translateY="68" android:scaleX="1" android:scaleY="1">
         <path android:fillColor="#FFFFFFFF" android:pathData="M7.4,7.7L7.4,16.3L13.3,12Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.4" />

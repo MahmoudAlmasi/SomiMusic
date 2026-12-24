@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The phone, for the connection screen. -->
+<!-- Made by tools/icons.py; the glyph is from Phosphor Icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:pathData="M8.5,2.8L15.5,2.8A2.2,2.2 0,0 1,17.7,5L17.7,19A2.2,2.2 0,0 1,15.5,21.2L8.5,21.2A2.2,2.2 0,0 1,6.3,19L6.3,5A2.2,2.2 0,0 1,8.5,2.8ZM10.6,18.2L13.4,18.2"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="2.2" />
+    <group
+        android:scaleX="0.09375"
+        android:scaleY="0.09375"
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z" />
+    </group>
 </vector>

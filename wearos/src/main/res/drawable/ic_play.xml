@@ -1,9 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/icons.py; the glyph is from Phosphor Icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M320,687L320,273Q320,256 332,244.5Q344,233 360,233Q365,233 370.5,234.5Q376,236 381,239L707,446Q716,452 720.5,461Q725,470 725,480Q725,490 720.5,499Q716,508 707,514L381,721Q376,724 370.5,725.5Q365,727 360,727Q344,727 332,715.5Q320,704 320,687Z" />
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:scaleX="0.48"
+        android:scaleY="0.48">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M50,8C68,8 80,8.8 87,12.6C94,16.6 96.6,23.6 95.4,33.4C93.6,49 88.6,64.6 80,75.6C72.4,85.4 62,91 50,91C38,91 27.6,85.4 20,75.6C11.4,64.6 6.4,49 4.6,33.4C3.4,23.6 6,16.6 13,12.6C20,8.8 32,8 50,8Z" />
+    </group>
+    <group
+        android:scaleX="0.074219"
+        android:scaleY="0.074219"
+        android:translateX="14.5"
+        android:translateY="12.8">
+        <path
+            android:fillColor="#FF080A0E"
+            android:pathData="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z" />
+    </group>
 </vector>

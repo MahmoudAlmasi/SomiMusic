@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same start on Android 11 and older. MainActivity takes it down as soon as it is there. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ink" />
+    <item
+        android:drawable="@drawable/ic_splash"
+        android:gravity="center" />
+</layer-list>

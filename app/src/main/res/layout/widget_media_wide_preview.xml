@@ -33,7 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/sf_pro_display_semibold"
+                android:fontFamily="@font/widget_semibold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="@string/widget_preview_title"
@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:fontFamily="@font/sf_pro_display_regular"
+                android:fontFamily="@font/widget_regular"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="@string/widget_preview_artist"
@@ -63,9 +63,9 @@
         <ImageView
             android:layout_width="@dimen/widget_button_wide"
             android:layout_height="@dimen/widget_button_wide"
-            android:contentDescription="@string/widget_play"
-            android:padding="10dp"
-            android:src="@drawable/ic_widget_play" />
+            android:contentDescription="@string/widget_pause"
+            android:padding="1dp"
+            android:src="@drawable/ic_widget_pause" />
 
         <ImageView
             android:layout_width="@dimen/widget_button_wide"

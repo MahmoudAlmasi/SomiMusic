@@ -10,6 +10,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # What the app is told by this repository's own variables and secrets; see "Build" in the README.
+  DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+  DRIVE_BACKUP: ${{ vars.DRIVE_BACKUP }}
+  LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+  LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+
 jobs:
   draft:
     name: Draft the release

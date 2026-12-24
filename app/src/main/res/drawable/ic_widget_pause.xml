@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Pause. Two bars drawn as round-capped lines rather than as rounded rectangles:
-  a line of stroke width w with a round cap *is* a bar w wide with fully rounded
-  ends, which is what the rounded icon set's pause looks like, and it needs four
-  numbers instead of a dozen. See ic_widget_play for why the glyphs are white.
--->
+<!-- Made by tools/icons.py; the glyph is from Phosphor Icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M8.2,6.8L8.2,17.2"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="3.6" />
-    <path
-        android:pathData="M15.8,6.8L15.8,17.2"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="3.6" />
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:scaleX="0.48"
+        android:scaleY="0.48">
+        <path
+            android:fillColor="#FFFFA040"
+            android:pathData="M50,8C68,8 80,8.8 87,12.6C94,16.6 96.6,23.6 95.4,33.4C93.6,49 88.6,64.6 80,75.6C72.4,85.4 62,91 50,91C38,91 27.6,85.4 20,75.6C11.4,64.6 6.4,49 4.6,33.4C3.4,23.6 6,16.6 13,12.6C20,8.8 32,8 50,8Z" />
+    </group>
+    <group
+        android:scaleX="0.074219"
+        android:scaleY="0.074219"
+        android:translateX="14.5"
+        android:translateY="12.8">
+        <path
+            android:fillColor="#FF1F1003"
+            android:pathData="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z" />
+    </group>
 </vector>
