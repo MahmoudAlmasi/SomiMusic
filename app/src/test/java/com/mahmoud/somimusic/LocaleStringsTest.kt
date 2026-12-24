@@ -53,6 +53,18 @@ class LocaleStringsTest(private val tag: String) {
             translatableKeys(parse(File(resDir, "values/strings.xml")))
         }
 
+        /** Every translatable entry's name and the blanks in it, such as `%1$s`. */
+        private fun blanks(doc: Document): Map<String, Set<String>> {
+            val blank = Regex("""%\d+\$[a-z]""")
+            return entries(doc).filter { it.getAttribute("translatable") != "false" }
+                .associate { it.getAttribute("name") to blank.findAll(it.textContent).map { found -> found.value }.toSet() }
+        }
+
+        private fun entries(doc: Document): List<Element> {
+            val nodes = doc.documentElement.childNodes
+            return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
+        }
+
         /**
          * App language tags are BCP-47 (`zh-CN` / `zh-TW`) while Android
          * resource directories use `-r` regions (`values-zh`, `values-zh-rTW`).
@@ -77,5 +89,31 @@ class LocaleStringsTest(private val tag: String) {
             "values-$qualifier/strings.xml (language $tag) is missing ${missingKeys.size} keys from values/strings.xml: $missingKeys",
             missingKeys.isEmpty(),
         )
+    }
+
+    /** What the app fills in has to be there to be filled in, wherever in the sentence the language puts it. */
+    @Test
+    fun strings_haveTheSameBlanksAsTheBase() {
+        val base = blanks(parse(File(resDir, "values/strings.xml")))
+        val different = blanks(parse(File(resDir, "values-${tagToQualifier(tag)}/strings.xml")))
+            .filter { (name, blanks) -> base[name] != null && base[name] != blanks }
+        assertTrue("$tag fills in something else than English in $different", different.isEmpty())
+    }
+
+    /**
+     * A string that a careless edit put inside another one is still good XML, and is
+     * then missing from the app without a word about why.
+     */
+    @Test
+    fun strings_areNotInsideOneAnother() {
+        for (folder in listOf("values", "values-${tagToQualifier(tag)}")) {
+            val swallowed = entries(parse(File(resDir, "$folder/strings.xml"))).flatMap { entry ->
+                listOf("string", "plurals", "string-array").flatMap { kind ->
+                    val inside = entry.getElementsByTagName(kind)
+                    (0 until inside.length).map { (inside.item(it) as Element).getAttribute("name") }
+                }
+            }
+            assertTrue("$folder/strings.xml has entries inside others: $swallowed", swallowed.isEmpty())
+        }
     }
 }
