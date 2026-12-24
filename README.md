@@ -30,7 +30,7 @@ English and German.
 
 ## Install
 
-You need a 64-bit ARM phone with Android 8.0 or newer, and a SomiMusic account.
+You need a phone or tablet with Android 8.0 or newer, and a SomiMusic account.
 Accounts are handed out personally: the app opens with a sign-in and there is no
 public registration.
 

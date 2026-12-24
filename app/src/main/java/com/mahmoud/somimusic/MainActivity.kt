@@ -275,6 +275,7 @@ import com.mahmoud.somimusic.ui.components.backdrop.backdrops.rememberLayerBackd
 import com.mahmoud.somimusic.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
 import com.mahmoud.somimusic.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.mahmoud.somimusic.ui.components.isGlassSupported
+import com.mahmoud.somimusic.ui.components.solidWithoutBlur
 import com.mahmoud.somimusic.data.sources.SourceConfig
 import com.mahmoud.somimusic.data.sources.SourceKind
 import com.mahmoud.somimusic.data.sources.SourceRegistry
@@ -379,6 +380,7 @@ import com.mahmoud.somimusic.ai.SomiTasteStore
 import com.mahmoud.somimusic.data.stats.ArtistFacts
 import com.mahmoud.somimusic.ui.screens.SomiAiStudioSheet
 import com.mahmoud.somimusic.ui.theme.rememberArtworkPalette
+import com.mahmoud.somimusic.ui.theme.SheetBarIcons
 import com.mahmoud.somimusic.data.canvas.AppleArtistArtRepository
 import com.mahmoud.somimusic.data.canvas.keyColors
 import com.mahmoud.somimusic.ui.theme.SystemBarIcons
@@ -5093,6 +5095,8 @@ private fun SomiMusicApp(
                 // exit animation with the artwork still drawn in it.
                 properties = ModalBottomSheetProperties(shouldDismissOnBackPress = reducePlayerMotion),
             ) {
+                // The player's background goes on behind the buttons of the phone.
+                SystemBarIcons(dark = false, seeThrough = true)
                 val playerView = LocalView.current
                 DisposableEffect(playerView, keepScreenOn) {
                     playerView.keepScreenOn = keepScreenOn
@@ -5237,6 +5241,7 @@ private fun SomiMusicApp(
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     containerColor = MaterialTheme.colorScheme.background,
                 ) {
+                    SheetBarIcons()
                     ReplayShareSheet(
                         summary = summary,
                         holder = account?.name.orEmpty(),
@@ -5764,6 +5769,7 @@ private fun SomiMusicApp(
                     onDismissRequest = { browseActions = null },
                     containerColor = MaterialTheme.colorScheme.background,
                 ) {
+                    SheetBarIcons()
                     browseMenuBody(target)
                 }
             }
@@ -6592,7 +6598,8 @@ private fun FrostedMenuPanel(
                     } else {
                         Modifier.optimizedHazeEffect(
                             state = hazeState,
-                            style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                            style = HazeMaterials.thin(MaterialTheme.colorScheme.surface)
+                                .solidWithoutBlur(MaterialTheme.colorScheme.surface),
                         )
                     },
                 )

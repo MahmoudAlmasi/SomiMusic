@@ -116,6 +116,8 @@ fun <T : Any> HeldContextMenu(
     }
     val reduceMotion = appReduceAnimation || systemAnimationsOff
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    // The setting turns it off, and before Android 12 there is none.
+    val withoutBlur = reduceDynamicBlur || !isGlassSupported()
 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(open) {
@@ -149,15 +151,15 @@ fun <T : Any> HeldContextMenu(
     val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     // Plain white or black at half strength, so the blur shows through as
     // frost rather than the surface greys reading as a flat slab over it. With
-    // no blur behind there is nothing for that to frost, so the plate firms up
-    // to stay legible over the bare scrim.
-    val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 0.85f else 0.5f)
+    // no blur behind there is nothing for that to frost, only text to be read
+    // through it, so there it is the solid slab of every other menu.
+    val plate = if (withoutBlur) iosMenuColors().fill else (if (dark) Color.Black else Color.White).copy(alpha = 0.5f)
     val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
     // The scrim does less work when the blur is there to push the page back,
     // and more when it is the only thing doing it.
     val scrimColor = when {
-        reduceDynamicBlur && dark -> Color.Black.copy(alpha = 0.62f)
-        reduceDynamicBlur -> Color.Black.copy(alpha = 0.36f)
+        withoutBlur && dark -> Color.Black.copy(alpha = 0.62f)
+        withoutBlur -> Color.Black.copy(alpha = 0.36f)
         dark -> Color.Black.copy(alpha = 0.30f)
         else -> Color.Black.copy(alpha = 0.10f)
     }
@@ -187,7 +189,7 @@ fun <T : Any> HeldContextMenu(
                 Modifier
                     .fillMaxSize()
                     .then(
-                        if (reduceDynamicBlur) {
+                        if (withoutBlur) {
                             Modifier
                         } else {
                             Modifier.optimizedHazeEffect(

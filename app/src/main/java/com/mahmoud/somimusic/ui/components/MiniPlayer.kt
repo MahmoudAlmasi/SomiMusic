@@ -409,7 +409,8 @@ fun MiniPlayer(
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface)
+                            .solidWithoutBlur(MaterialTheme.colorScheme.surface),
                     )
                 },
             )

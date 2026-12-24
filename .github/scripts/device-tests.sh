@@ -41,12 +41,13 @@ done
 adb exec-out screencap -p > "$results/r8-build.png"
 adb uninstall "$package"
 
-adb install -g app/build/outputs/apk/dev/debug/*arm64-v8a*.apk
+adb install -g app/build/outputs/apk/dev/debug/*.apk
 adb install -g app/build/outputs/apk/androidTest/dev/debug/*.apk
 adb shell am instrument -w \
-  -e class com.mahmoud.somimusic.AccessGateDeviceTest \
+  -e class com.mahmoud.somimusic.AccessGateDeviceTest,com.mahmoud.somimusic.NativeLibrariesTest \
   com.mahmoud.somimusic.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "$results/tests.txt"
-adb pull /sdcard/Android/data/com.mahmoud.somimusic.dev/files/device-tests/. "$results/" || true
+# As the app itself: since Android 11 nobody else gets to see its files.
+adb exec-out run-as com.mahmoud.somimusic.dev tar -c -C files/device-tests . | tar -x -C "$results" || true
 
 # `am instrument` exits with 0 whatever happened.
 grep -q '^OK (' "$results/tests.txt"

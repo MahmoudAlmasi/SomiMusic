@@ -70,6 +70,7 @@ import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.artworkAt
 import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
+import com.mahmoud.somimusic.ui.theme.SheetBarIcons
 import kotlinx.coroutines.launch
 
 /**
@@ -149,6 +150,7 @@ fun PlaylistPickerSheet(
         // sheet from either panel, and takes the ticks with it.
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
     ) {
+        SheetBarIcons()
         BackHandler {
             if (creating && !startCreating) creating = false else closeAfter {}
         }

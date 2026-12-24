@@ -90,6 +90,7 @@ import com.mahmoud.somimusic.ui.components.SomiSwitch
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.ui.components.PlayLensButton
 import com.mahmoud.somimusic.ui.components.PillSegmentedControl
+import com.mahmoud.somimusic.ui.theme.SheetBarIcons
 import com.mahmoud.somimusic.data.model.artworkAt
 import coil3.compose.AsyncImage
 import androidx.compose.ui.unit.LayoutDirection
@@ -240,6 +241,7 @@ fun SomiAiStudioSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
+        SheetBarIcons()
         Column(
             modifier = Modifier
                 .fillMaxWidth()

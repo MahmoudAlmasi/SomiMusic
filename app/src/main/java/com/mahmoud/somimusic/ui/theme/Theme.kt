@@ -1,5 +1,6 @@
 package com.mahmoud.somimusic.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -156,9 +158,13 @@ fun SomiMusicTheme(
  * have to follow the content the app is actually painting. The player supplies
  * its own stable light-icon value and paints contrast behind it; every other
  * surface follows the theme. Hence a parameter rather than reading it here.
+ *
+ * Behind a navigation bar with buttons Android lays a scrim, light or dark to go
+ * with them. [seeThrough] is for a page that would rather have its own background
+ * there, all the way down.
  */
 @Composable
-fun SystemBarIcons(dark: Boolean) {
+fun SystemBarIcons(dark: Boolean, seeThrough: Boolean = false) {
     val view = LocalView.current
     if (view.isInEditMode) return
     val window = findWindow(view) ?: return
@@ -167,6 +173,15 @@ fun SystemBarIcons(dark: Boolean) {
             isAppearanceLightStatusBars = dark
             isAppearanceLightNavigationBars = dark
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = !seeThrough
     }
 }
+
+/**
+ * [SystemBarIcons] for a sheet in the app's theme. A sheet is a window of its own,
+ * and M3 has its bars follow the phone's theme: on a phone in light mode there was
+ * a white bar under every dark sheet.
+ */
+@Composable
+fun SheetBarIcons() = SystemBarIcons(dark = MaterialTheme.colorScheme.background.luminance() > 0.5f)
 
