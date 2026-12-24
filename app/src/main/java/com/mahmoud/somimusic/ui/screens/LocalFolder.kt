@@ -58,6 +58,7 @@ import com.mahmoud.somimusic.data.model.CARD_ART_PX
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.data.model.playingRowMatcher
 import com.mahmoud.somimusic.data.settings.LibraryViewType
 import com.mahmoud.somimusic.data.settings.LocalMusicSort
@@ -700,7 +701,7 @@ private fun AlbumGridCard(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = group.albumSubtitle(),
+            text = group.albumSubtitle().inReadingOrder(),
             style = MaterialTheme.typography.bodySmall,
             color = palette.onBackgroundVariant,
             maxLines = 1,
@@ -746,7 +747,7 @@ private fun AlbumRow(
         Spacer(Modifier.width(16.dp))
         GroupLabels(
             title = group.title,
-            subtitle = group.albumSubtitle(),
+            subtitle = group.albumSubtitle().inReadingOrder(),
             palette = palette,
             modifier = Modifier.weight(1f),
         )

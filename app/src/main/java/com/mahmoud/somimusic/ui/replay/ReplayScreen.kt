@@ -55,6 +55,7 @@ import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.data.stats.ArtistFacts
 import com.mahmoud.somimusic.data.stats.ReplayPeriod
 import com.mahmoud.somimusic.data.stats.ReplaySummary
@@ -508,7 +509,7 @@ private fun ReplayChartRow(row: ReplayRow, circular: Boolean, dark: Boolean, onC
             )
             Text(
                 text = listOfNotNull(row.subtitle, formatListening(LocalContext.current, row.ms))
-                    .joinToString(" · "),
+                    .joinToString(" · ").inReadingOrder(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = textVariant,
                 maxLines = 1,

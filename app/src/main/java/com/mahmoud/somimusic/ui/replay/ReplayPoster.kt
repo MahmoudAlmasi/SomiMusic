@@ -22,6 +22,7 @@ import coil3.toBitmap
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.CARD_ART_PX
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.data.stats.ReplaySummary
 import com.mahmoud.somimusic.ui.theme.SomiType
 import kotlinx.coroutines.Dispatchers
@@ -523,7 +524,7 @@ private fun drawRow(
     val title = type.body(30f, Color.WHITE, bold = true)
     canvas.drawText(ellipsised(row.title, title, textWidth), textX, y + 36f, title)
     val sub = type.body(25f, 0x99FFFFFF.toInt())
-    val detail = listOfNotNull(row.subtitle, formatListening(context, row.ms)).joinToString(" · ")
+    val detail = listOfNotNull(row.subtitle, formatListening(context, row.ms)).joinToString(" · ").inReadingOrder()
     canvas.drawText(ellipsised(detail, sub, textWidth), textX, y + 72f, sub)
 }
 

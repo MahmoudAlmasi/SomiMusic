@@ -14,6 +14,7 @@ import com.mahmoud.somimusic.data.stats.ListeningStats
 import com.mahmoud.somimusic.data.stats.ReplayPeriod
 import com.mahmoud.somimusic.data.stats.ReplaySummary
 import com.mahmoud.somimusic.R
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -399,7 +400,7 @@ fun ReplaySummary.cards(context: Context): List<ReplayHeroCard> = buildList {
             ReplayHeroCard(
                 label = context.getString(R.string.top_song),
                 value = it.song.title,
-                detail = "${it.song.artist} · ${context.replayCount(it.plays, R.plurals.replay_play_count)}",
+                detail = "${it.song.artist} · ${context.replayCount(it.plays, R.plurals.replay_play_count)}".inReadingOrder(),
                 artworkUrl = it.song.thumbnailUrl,
                 page = ReplayStoryPage.SONGS,
             ),
@@ -422,7 +423,7 @@ fun ReplaySummary.cards(context: Context): List<ReplayHeroCard> = buildList {
             ReplayHeroCard(
                 label = context.getString(R.string.top_album),
                 value = it.title,
-                detail = listOfNotNull(it.subtitle, formatListening(context, it.ms)).joinToString(" · "),
+                detail = listOfNotNull(it.subtitle, formatListening(context, it.ms)).joinToString(" · ").inReadingOrder(),
                 artworkUrl = it.artworkUrl,
                 page = ReplayStoryPage.ALBUMS,
             ),

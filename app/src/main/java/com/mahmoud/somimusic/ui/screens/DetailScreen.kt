@@ -169,6 +169,7 @@ import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 import com.mahmoud.somimusic.ui.components.PageTitle
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import com.mahmoud.somimusic.data.model.inReadingOrder
 
 private const val MAX_ARTIST_SONGS = 20
 private const val SONGS_PER_COLUMN = 4
@@ -2144,7 +2145,7 @@ private fun TopReleaseCard(
             // transparent.
             val secondary = palette.onBackground.copy(alpha = TOP_RELEASE_SECONDARY_ALPHA)
             Text(
-                text = item.subtitle,
+                text = item.subtitle.inReadingOrder(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = secondary,
                 maxLines = 1,
@@ -2259,7 +2260,7 @@ private fun SectionCard(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = item.subtitle,
+            text = item.subtitle.inReadingOrder(),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onBackgroundVariant,
             maxLines = 1,

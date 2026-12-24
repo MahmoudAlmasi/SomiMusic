@@ -12,6 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.Song
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -217,7 +218,7 @@ class DownloadService : Service() {
             runningStates.size > 1 && waiting > 0 -> queued
             runningStates.size > 1 -> song?.title.orEmpty()
             song == null -> getString(R.string.starting)
-            waiting > 0 -> "${song.artist} · $queued"
+            waiting > 0 -> "${song.artist} · $queued".inReadingOrder()
             else -> song.artist
         }
 

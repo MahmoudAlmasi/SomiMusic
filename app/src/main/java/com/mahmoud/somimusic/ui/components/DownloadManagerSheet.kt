@@ -53,6 +53,7 @@ import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.download.DownloadProgress
 import com.mahmoud.somimusic.download.DownloadSession
 import com.mahmoud.somimusic.download.DownloadStore
@@ -358,7 +359,7 @@ private fun DownloadManagerRow(
                 text = listOfNotNull(
                     item.song.artist.takeIf { it.isNotBlank() },
                     item.from?.takeIf { it.isNotBlank() && it != item.song.artist },
-                ).joinToString(" · ").ifBlank { stringResource(R.string.unknown_artist) },
+                ).joinToString(" · ").inReadingOrder().ifBlank { stringResource(R.string.unknown_artist) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

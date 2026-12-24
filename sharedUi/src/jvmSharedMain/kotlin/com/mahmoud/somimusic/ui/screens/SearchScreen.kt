@@ -68,6 +68,7 @@ import com.mahmoud.somimusic.data.model.playingRowMatcher
 import com.mahmoud.somimusic.data.model.UiState
 import com.mahmoud.somimusic.data.model.SearchHistoryEntity
 import com.mahmoud.somimusic.data.model.EntityType
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.ui.components.MessageState
 import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
 import com.mahmoud.somimusic.ui.components.RowMoreButton
@@ -979,7 +980,7 @@ private fun RecentSearchEntityRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = entity.subtitle.ifBlank { entity.entityType.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
+                    text = entity.subtitle.inReadingOrder().ifBlank { entity.entityType.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1047,7 +1048,7 @@ private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() ->
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = item.subtitle.ifBlank { item.type.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
+                text = item.subtitle.inReadingOrder().ifBlank { item.type.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

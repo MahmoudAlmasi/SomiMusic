@@ -68,6 +68,7 @@ import com.mahmoud.somimusic.data.model.ROW_ART_PX
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import kotlinx.coroutines.launch
 
@@ -379,7 +380,7 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
             )
             if (playlist.subtitle.isNotBlank()) {
                 Text(
-                    text = playlist.subtitle,
+                    text = playlist.subtitle.inReadingOrder(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

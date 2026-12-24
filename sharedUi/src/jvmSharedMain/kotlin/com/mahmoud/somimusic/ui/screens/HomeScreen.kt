@@ -79,6 +79,7 @@ import com.mahmoud.somimusic.data.model.TopPickMood
 import com.mahmoud.somimusic.data.model.UiState
 import java.util.Locale
 import com.mahmoud.somimusic.data.model.artworkAt
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.ui.components.MessageState
 import com.mahmoud.somimusic.ui.components.PAGE_GUTTER
 import com.mahmoud.somimusic.ui.components.RowMoreButton
@@ -905,7 +906,7 @@ internal fun localizeCardSubtitle(subtitle: String): String {
             else -> part
         }
     }
-    return localizedParts.joinToString(delimiter)
+    return localizedParts.joinToString(delimiter).inReadingOrder()
 }
 
 /**

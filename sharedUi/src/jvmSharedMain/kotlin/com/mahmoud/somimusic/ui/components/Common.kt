@@ -96,6 +96,7 @@ import androidx.compose.foundation.border
 import com.mahmoud.somimusic.ui.theme.LensShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.offset
+import com.mahmoud.somimusic.data.model.inReadingOrder
 
 /**
  * The left and right inset every page's content sits at — the artist page's
@@ -568,7 +569,7 @@ private fun SongRowContent(
             val subtitle = listOfNotNull(
                 song.artist.takeIf { it.isNotBlank() },
                 song.downloadFormat,
-            ).joinToString(" · ")
+            ).joinToString(" · ").inReadingOrder()
             val quality = if (showSourceQuality) song.sourceQualityBadge() else null
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (quality != null) {

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.PlaylistPrivacy
 import com.mahmoud.somimusic.data.model.Song
+import com.mahmoud.somimusic.data.model.inReadingOrder
 import com.mahmoud.somimusic.data.spotify.SpotifyImportTrack
 import com.mahmoud.somimusic.data.spotify.SpotifyImporter
 import dev.chrisbanes.haze.HazeState
@@ -157,7 +158,7 @@ fun SpotifyImportAlert(
                 ) {
                     missed.forEach { track ->
                         Text(
-                            text = if (track.artist.isBlank()) track.title else "${track.title} · ${track.artist}",
+                            text = if (track.artist.isBlank()) track.title else "${track.title} · ${track.artist}".inReadingOrder(),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
