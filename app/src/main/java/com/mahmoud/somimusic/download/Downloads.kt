@@ -326,7 +326,7 @@ object Downloads {
             val inFlight = _active.value[id]
             if (inFlight !is DownloadState.Queued && inFlight !is DownloadState.Running) {
                 DownloadSession.queued(song, from)
-                fail(id, WIFI_ONLY_REFUSAL)
+                fail(id, words(R.string.download_wifi_only_refusal, "Downloads are set to Wi-Fi only"))
             }
             return
         }
@@ -360,7 +360,7 @@ object Downloads {
                 pendingJobs.remove(id)
                 persistPendingLocked()
             }
-            fail(id, "Downloads can't start right now")
+            fail(id, words(R.string.download_failed_to_start, "Downloads can't start right now"))
         }
     }
 
@@ -1148,7 +1148,7 @@ object Downloads {
             scheduleRecovery(context.applicationContext)
             Log.d(TAG, "kept ${recoverable.size} interrupted download(s) for recovery")
         }
-        abandoned.forEach { fail(it, "Download stopped — tap to retry") }
+        abandoned.forEach { fail(it, words(R.string.download_stopped, "Download stopped. Tap to retry")) }
     }
 
     /**
@@ -1775,6 +1775,9 @@ object Downloads {
         _active.update { it - videoId }
     }
 
+    /** [plain] stands in before there is a context to ask, which only a test has to do without. */
+    private fun words(id: Int, plain: String): String = appContext?.getString(id) ?: plain
+
     private fun fail(videoId: String, reason: String) {
         synchronized(lock) {
             pendingJobs.remove(videoId)
@@ -1860,16 +1863,6 @@ object Downloads {
      * with a transcode and never fetch the real thing.
      */
     private val LOSSLESS_EXTENSIONS = listOf("flac", "wav")
-
-    /**
-     * Why a download didn't start, when the reason is a setting rather than a
-     * fault.
-     *
-     * Names the switch, because a refusal that only says no leaves the user
-     * looking for a network problem that isn't there. Shared with the callers
-     * that show it as a toast so the two cannot drift apart.
-     */
-    internal const val WIFI_ONLY_REFUSAL = "Downloads are set to Wi-Fi only"
 
     /** As `DownloadService.WORKERS`, whose reasoning is the same here. */
     private const val BATCH_WORKERS = 4

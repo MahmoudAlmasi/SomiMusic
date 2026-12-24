@@ -3162,11 +3162,17 @@ fun SettingsChoicePage(
                     options = AudioQuality.entries.reversed(),
                     selected = if (wifi) wifiQuality else cellularQuality,
                     label = { it.localizedLabel() },
-                    detail = { stringResource(R.string.quality_hourly, it.detail, it.hourly) },
-                    footer = stringResource(
-                        R.string.audio_quality_connection,
-                        stringResource(if (wifi) R.string.wifi else R.string.mobile_data).lowercase(Locale.getDefault()),
-                    ),
+                    detail = {
+                        stringResource(
+                            when (it) {
+                                AudioQuality.LOW -> R.string.quality_low_detail
+                                AudioQuality.MEDIUM -> R.string.quality_medium_detail
+                                AudioQuality.HIGH -> R.string.quality_high_detail
+                                AudioQuality.LOSSLESS -> R.string.quality_lossless_detail
+                            },
+                        )
+                    },
+                    footer = null,
                 ) { quality ->
                     // Writes the one ceiling being edited and nothing else —
                     // which sources a rung consults is read per stream off the
@@ -3185,7 +3191,14 @@ fun SettingsChoicePage(
                     options = DownloadQuality.entries.reversed(),
                     selected = selected,
                     label = { it.localizedLabel() },
-                    detail = { stringResource(R.string.quality_per_track, it.detail, it.perTrack) },
+                    detail = {
+                        val what = when (it) {
+                            DownloadQuality.STANDARD -> R.string.download_quality_standard_detail
+                            DownloadQuality.HIGH -> R.string.download_quality_high_detail
+                            DownloadQuality.LOSSLESS -> R.string.download_quality_lossless_detail
+                        }
+                        stringResource(R.string.quality_per_track, stringResource(what), it.perTrack)
+                    },
                     footer = stringResource(R.string.download_quality_dialog_subtitle),
                 ) { quality ->
                     AppSettings.setDownloadQuality(quality)
