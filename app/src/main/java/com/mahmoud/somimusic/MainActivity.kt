@@ -275,6 +275,7 @@ import com.mahmoud.somimusic.ui.components.backdrop.backdrops.rememberLayerBackd
 import com.mahmoud.somimusic.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
 import com.mahmoud.somimusic.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.mahmoud.somimusic.ui.components.isGlassSupported
+import com.mahmoud.somimusic.ui.components.solidWithoutBlur
 import com.mahmoud.somimusic.data.sources.SourceConfig
 import com.mahmoud.somimusic.data.sources.SourceKind
 import com.mahmoud.somimusic.data.sources.SourceRegistry
@@ -6597,7 +6598,8 @@ private fun FrostedMenuPanel(
                     } else {
                         Modifier.optimizedHazeEffect(
                             state = hazeState,
-                            style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                            style = HazeMaterials.thin(MaterialTheme.colorScheme.surface)
+                                .solidWithoutBlur(MaterialTheme.colorScheme.surface),
                         )
                     },
                 )

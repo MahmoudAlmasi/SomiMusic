@@ -35,6 +35,19 @@ fun Modifier.optimizedHazeEffect(
 }
 
 /**
+ * This material, and plain [fill] where the blur can't be drawn: before Android 12.
+ * Haze only makes a thin material a little denser there, so that a page's text could
+ * still be read through whatever stood on it.
+ */
+fun HazeStyle.solidWithoutBlur(fill: Color): HazeStyle = HazeStyle(
+    backgroundColor = backgroundColor,
+    tints = tints,
+    blurRadius = blurRadius,
+    noiseFactor = noiseFactor,
+    fallbackTint = HazeTint(fill),
+)
+
+/**
  * The frost of the iOS menu panel: what is behind blurred well past legibility,
  * under [fill] at the alpha the panel's slab takes — so a page or the player
  * shows through as colour, not as a page seen through tinted glass. One style

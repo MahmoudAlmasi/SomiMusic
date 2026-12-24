@@ -73,7 +73,7 @@ fun AccountProfileSelector(
     // mode gets a black wash over it; light mode a white one, which keeps the
     // dark text readable over a busy cover instead of muddying it.
     val material = HazeMaterials.thin(surface)
-    val style = remember(material, dark) {
+    val style = remember(material, surface, dark) {
         HazeStyle(
             backgroundColor = material.backgroundColor,
             tints = material.tints + HazeTint(
@@ -81,8 +81,7 @@ fun AccountProfileSelector(
             ),
             blurRadius = material.blurRadius,
             noiseFactor = material.noiseFactor,
-            fallbackTint = material.fallbackTint,
-        )
+        ).solidWithoutBlur(surface)
     }
     Column(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = .48f))
