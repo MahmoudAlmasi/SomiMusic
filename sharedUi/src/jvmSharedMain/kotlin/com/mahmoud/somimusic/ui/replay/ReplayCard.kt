@@ -239,7 +239,7 @@ private fun Embossed(text: String, size: TextUnit) {
 @Composable
 fun RankBadge(rank: Int, accent: Color, modifier: Modifier = Modifier) {
     Text(
-        text = rank.toString(),
+        text = String.format(Locale.getDefault(), "%d", rank),
         style = if (rank == 1) {
             MaterialTheme.typography.titleLarge
         } else {

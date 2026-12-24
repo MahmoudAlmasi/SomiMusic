@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -35,7 +36,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,6 +51,8 @@ import kotlin.math.min
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.MotionDurationScale
 
 /**
  * What Home needs to offer the Replay year story: which year, the artwork its
@@ -87,7 +89,9 @@ class ReplayYearBadge(
  */
 @Composable
 fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Modifier) {
-    val reduceMotion by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    // Turned off here, or for the whole phone.
+    val reduceMotion = PlayerSettings.reduceAnimation.collectAsStateWithLifecycle().value ||
+        rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor == 0f
     val glyphs = remember(badge.year) { "REPLAY'" + (badge.year % 100).toString().padStart(2, '0') }
     val fill = pillColor(rememberArtworkColors(badge.artworkUrl).colors)
 
@@ -118,7 +122,8 @@ fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Mo
     val press by animateFloatAsState(if (pressed) 0.96f else 1f, tween(120), label = "replay-year-press")
     val haptics = LocalHapticFeedback.current
     val fontSize = with(LocalDensity.current) { (height * 0.5f).toSp() }
-    val style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.W900, color = Color.White, lineHeight = fontSize)
+    val style = MaterialTheme.typography.titleLarge
+        .copy(fontSize = fontSize, fontWeight = FontWeight.W900, color = Color.White, lineHeight = fontSize)
 
     // A word of single letters, which would be spelled from right to left in Persian.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

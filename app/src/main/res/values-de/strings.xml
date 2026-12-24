@@ -70,6 +70,14 @@
     </plurals>
     <string name="cancel">Abbrechen</string>
     <string name="save">Speichern</string>
+    <string name="account_channel_title">Hören als</string>
+    <string name="account_channel_loading">Deine Kanäle werden gesucht…</string>
+    <string name="account_channel_none">Die Kanäle dieses Kontos ließen sich nicht abrufen. Du kannst trotzdem in YouTube Music selbst einen auswählen.</string>
+    <string name="account_channel_explanation">Bibliothek, Likes und Verlauf kommen von dem Kanal, den du hier auswählst.</string>
+    <string name="account_channel_in_youtube">In YouTube Music auswählen</string>
+    <string name="account_channel_brand">Brand-Kanal</string>
+    <string name="account_channel_own">Dein Kanal</string>
+    <string name="account_channel_default">%1$s · Standard</string>
     <string name="close">Schließen</string>
     <string name="back">Zurück</string>
     <string name="settings">Einstellungen</string>
@@ -83,6 +91,15 @@
     <string name="greeting_morning">Guten Morgen</string>
     <string name="greeting_day">Guten Tag</string>
     <string name="greeting_evening">Guten Abend</string>
+    <string name="download_more_queued">%1$d weitere in der Warteschlange</string>
+    <string name="download_channel_description">Songs, die in deinem Musikordner gespeichert werden</string>
+    <string name="download_recovery_title">Downloads werden fortgesetzt</string>
+    <string name="download_recovery_text">Offene Downloads werden geprüft</string>
+    <string name="download_recovery_channel_description">Downloads, die ein Neustart unterbrochen hat</string>
+    <string name="download_failed_connection">Download fehlgeschlagen. Prüfe deine Verbindung.</string>
+    <string name="download_failed_storage">Nicht genug freier Speicher für diesen Download.</string>
+    <string name="download_failed_source">Dieser Song ließ sich nicht von %1$s laden. Prüfe, ob die Quelle noch verbunden ist.</string>
+    <string name="no_downloaded_songs">Noch keine heruntergeladenen Songs</string>
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Heruntergeladene Songs</string>
     <string name="local_music">Lokale Musik</string>
@@ -515,6 +532,10 @@
     <string name="verb_listening">Hört</string>
     <string name="verb_playing">Spielt</string>
     <string name="verb_watching">Sieht zu</string>
+    <plurals name="hour_count">
+        <item quantity="one">%1$s Stunde</item>
+        <item quantity="other">%1$s Stunden</item>
+    </plurals>
     <plurals name="minute_count">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
@@ -549,34 +570,10 @@
     <string name="minutes_short">%1$d Min.</string>
     <string name="not_enough_listening">Noch nicht genug gehört</string>
     <string name="not_enough_this_month">Höre diesen Monat noch ein paar Songs mehr, um dein Replay freizuschalten.</string>
-    <string name="replay_across"> über </string>
-    <string name="replay_album_end"> deine Aufmerksamkeit gefesselt.</string>
-    <string name="replay_album_focus">Ein Album</string>
-    <string name="replay_album_start">Diesmal hat </string>
-    <string name="replay_artist_end"> zurück.</string>
-    <string name="replay_artist_focus">Ein Künstler</string>
-    <string name="replay_artist_start">Den ganzen Monat kehrtest du immer wieder zu </string>
     <string name="replay_empty_description">Höre etwas mehr, und SomiMusic verwandelt deinen Verlauf in ein Replay.</string>
-    <string name="replay_genre_end"> deinen Sound.</string>
-    <string name="replay_genre_focus">Deine Genres</string>
-    <string name="replay_genre_start">Zusammen prägten </string>
-    <string name="replay_habits_middle"> aus </string>
-    <string name="replay_habits_start">Du hast </string>
-    <string name="replay_hours_across">%1$s Stunden</string>
-    <string name="replay_intro_end"> ist bereit.</string>
-    <string name="replay_intro_start">Dein </string>
-    <string name="replay_minutes_end"> mit Musik verbracht.</string>
-    <string name="replay_minutes_start">Du hast </string>
-    <plurals name="replay_minutes_unit">
-        <item quantity="one">%1$s Minute</item>
-        <item quantity="other">%1$s Minuten</item>
-    </plurals>
     <string name="replay_private_counting">Privat aus deinem Hörverlauf auf diesem Gerät erstellt</string>
     <string name="replay_share_card_description">Eine übersichtliche Karte mit deinen wichtigsten Höhepunkten.</string>
     <string name="replay_share_summary_description">Ein vollständiges Bild mit Songs, Künstlern, Alben, Genres und Gewohnheiten.</string>
-    <string name="replay_songs_end"> deinen Monat.</string>
-    <string name="replay_songs_start">Insgesamt füllten </string>
-    <string name="replay_summary_start">Dein Hörverhalten hatte </string>
     <string name="saved">Gespeichert</string>
     <string name="saved_bang">Gespeichert!</string>
     <string name="share_my_replay">Mein Replay teilen</string>
@@ -585,6 +582,21 @@
     <string name="tap_share_for_picture">Tippe auf Teilen, um ein Bild zu erstellen</string>
     <string name="top_album">Top-Album</string>
     <string name="top_artist">Top-Künstler</string>
+    <string name="replay_headline_intro">Dein *Replay* ist da.</string>
+    <plurals name="replay_headline_minutes">
+        <item quantity="one">Du hast *%1$s Minute* mit Musik verbracht.</item>
+        <item quantity="other">Du hast *%1$s Minuten* mit Musik verbracht.</item>
+    </plurals>
+    <plurals name="replay_headline_songs">
+        <item quantity="one">*%1$s Song* hat dich begleitet.</item>
+        <item quantity="other">*%1$s Songs* haben dich begleitet.</item>
+    </plurals>
+    <string name="replay_headline_artist">*Ein Name* kam immer wieder.</string>
+    <string name="replay_headline_album">*Ein Album* hat dich nicht losgelassen.</string>
+    <string name="replay_headline_genres">*Deine Genres* haben deinen Sound geprägt.</string>
+    <string name="replay_headline_habits">Gehört hast du *%1$s* und *%2$s*.</string>
+    <string name="replay_headline_summary">Deine Musik: *%1$s*</string>
+    <string name="replay_mostly_around">meist gegen %1$s</string>
     <string name="top_genre">Top-Genre</string>
     <string name="top_song">Top-Song</string>
     <string name="when_you_listen_the_most">Wann du am meisten hörst</string>
@@ -1290,9 +1302,6 @@
     <string name="show_queue_history">Wiedergabeverlauf anzeigen</string>
     <string name="show_queue_history_subtitle">Bis zu 25 zuletzt gespielte Songs über „Aktuelle Wiedergabe“ in der Warteschlange anzeigen</string>
     <string name="not_enough_this_week">Höre diese Woche noch ein paar Songs mehr, um dein Replay freizuschalten.</string>
-    <string name="replay_artist_start_week">Diese Woche kehrtest du immer wieder zu </string>
-    <string name="replay_songs_end_week"> deine Woche.</string>
-    <string name="replay_summary_end_week">Woche</string>
     <string name="replay_this_week">Diese Woche</string>
     <string name="replay_period_weekly">Wöchentlich</string>
     <string name="replay_period_monthly">Monatlich</string>
@@ -1537,7 +1546,6 @@
     </plurals>
     <string name="replay_year_minutes_days_start">Das sind</string>
     <string name="replay_year_minutes_days_value">%1$s Tage</string>
-    <string name="replay_year_minutes_hours_value">%1$s Stunden</string>
     <string name="replay_year_minutes_days_end">Musik.</string>
     <string name="replay_year_busiest_start">Dein größter Tag war</string>
     <string name="replay_year_busiest_minutes">%1$s Minuten Musik an einem Tag</string>

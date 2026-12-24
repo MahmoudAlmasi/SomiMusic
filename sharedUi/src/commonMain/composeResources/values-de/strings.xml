@@ -200,6 +200,7 @@
     <string name="import_spotify_subtitle">Über einen Playlist-Link</string>
     <string name="search_library_empty">Durchsuche die Songs in deinem Ordner für lokale Musik.</string>
     <string name="search_library_hint">Songs, Künstler und Alben</string>
+    <string name="top_result">Top-Treffer</string>
     <string name="search_library_no_results">Nichts in der lokalen Musik passt zu „%1$s“.</string>
     <string name="add_to_queue">Zur Warteschlange hinzufügen</string>
     <string name="queue_selected_count">%1$d ausgewählt</string>

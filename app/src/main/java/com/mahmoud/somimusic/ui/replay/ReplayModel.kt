@@ -1,6 +1,7 @@
 package com.mahmoud.somimusic.ui.replay
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.util.Locale
 
 /**
@@ -127,74 +129,33 @@ private const val SETTLE_MILLIS = 1_200L
  */
 data class HeadlineRun(val text: String, val bold: Boolean)
 
-private fun runs(vararg parts: Pair<String, Boolean>): List<HeadlineRun> =
-    parts.map { HeadlineRun(it.first, it.second) }
+/**
+ * A sentence whose loud part stands between asterisks: "Your *Replay* is ready."
+ *
+ * One string with the mark inside it, rather than a string for each piece, because
+ * which word that is and where it falls in the sentence differ by language.
+ */
+internal fun sentence(text: String): List<HeadlineRun> = text.split('*')
+    .mapIndexed { index, part -> HeadlineRun(part, bold = index % 2 == 1) }
+    .filter { it.text.isNotEmpty() }
 
 /** The sentence at the top of [page]. */
-fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<HeadlineRun> = when (page) {
-    ReplayStoryPage.INTRO -> runs(
-        context.getString(R.string.replay_intro_start) to false,
-        " " to false,
-        "Replay" to true,
-        " " to false,
-        context.getString(R.string.replay_intro_end) to false,
-    )
-    ReplayStoryPage.MINUTES -> runs(
-        context.getString(R.string.replay_minutes_start) to false,
-        " " to false,
-        context.resources.getQuantityString(
-            R.plurals.replay_minutes_unit,
-            formatMinutes(totalMs).replace(",", "").toIntOrNull() ?: 0,
-            formatMinutes(totalMs),
-        ) to true,
-        " " to false,
-        context.getString(R.string.replay_minutes_end) to false,
-    )
-    ReplayStoryPage.SONGS -> runs(
-        context.getString(R.string.replay_songs_start) to false,
-        " " to false,
-        context.replayCount(totalPlays, R.plurals.replay_song_count) to true,
-        " " to false,
-        (if (period == ReplayPeriod.THIS_WEEK) context.getString(R.string.replay_songs_end_week) else context.getString(R.string.replay_songs_end)) to false,
-    )
-    ReplayStoryPage.ARTISTS -> runs(
-        (if (period == ReplayPeriod.THIS_WEEK) context.getString(R.string.replay_artist_start_week) else context.getString(R.string.replay_artist_start)) to false,
-        " " to false,
-        context.getString(R.string.replay_artist_focus) to true,
-        " " to false,
-        context.getString(R.string.replay_artist_end) to false,
-    )
-    ReplayStoryPage.ALBUMS -> runs(
-        context.getString(R.string.replay_album_start) to false,
-        " " to false,
-        context.getString(R.string.replay_album_focus) to true,
-        " " to false,
-        context.getString(R.string.replay_album_end) to false,
-    )
-    ReplayStoryPage.GENRES -> runs(
-        context.getString(R.string.replay_genre_start) to false,
-        " " to false,
-        context.getString(R.string.replay_genre_focus) to true,
-        " " to false,
-        context.getString(R.string.replay_genre_end) to false,
-    )
-    ReplayStoryPage.HABITS -> runs(
-        context.getString(R.string.replay_habits_start) to false,
-        " " to false,
-        context.replayCount(distinctSongs, R.plurals.replay_song_count) to true,
-        " " to false,
-        context.getString(R.string.replay_habits_middle) to false,
-        " " to false,
-        context.replayCount(distinctArtists, R.plurals.replay_artist_count) to true,
-        "." to false,
-    )
-    ReplayStoryPage.SUMMARY -> runs(
-        context.getString(R.string.replay_summary_start) to false,
-        " " to false,
-        if (period == ReplayPeriod.THIS_WEEK) context.getString(R.string.replay_summary_end_week) to true else label to true,
-        if (period == ReplayPeriod.THIS_WEEK) " in music." to false else " in music." to false,
-    )
-}
+fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<HeadlineRun> = sentence(
+    when (page) {
+        ReplayStoryPage.INTRO -> context.getString(R.string.replay_headline_intro)
+        ReplayStoryPage.MINUTES -> context.replayCount((totalMs / 60_000).toInt(), R.plurals.replay_headline_minutes)
+        ReplayStoryPage.SONGS -> context.replayCount(totalPlays, R.plurals.replay_headline_songs)
+        ReplayStoryPage.ARTISTS -> context.getString(R.string.replay_headline_artist)
+        ReplayStoryPage.ALBUMS -> context.getString(R.string.replay_headline_album)
+        ReplayStoryPage.GENRES -> context.getString(R.string.replay_headline_genres)
+        ReplayStoryPage.HABITS -> context.getString(
+            R.string.replay_headline_habits,
+            context.replayCount(distinctSongs, R.plurals.replay_song_count),
+            context.replayCount(distinctArtists, R.plurals.replay_artist_count),
+        )
+        ReplayStoryPage.SUMMARY -> context.getString(R.string.replay_headline_summary, localizedLabel(context))
+    },
+)
 
 fun ReplayPeriod.localizedChip(context: Context): String = when (this) {
     ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
@@ -212,7 +173,7 @@ fun ReplayPeriod.localizedTab(context: Context): String = when (this) {
 }
 
 fun ReplaySummary.localizedLabel(context: Context): String = when (period) {
-    ReplayPeriod.THIS_WEEK -> "This week"
+    ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
     ReplayPeriod.THIS_MONTH -> DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
         .format(LocalDate.now())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }
@@ -299,21 +260,25 @@ fun formatListening(context: Context, ms: Long): String {
 /** The headline figure on the minutes card: always minutes, always grouped. */
 fun formatMinutes(ms: Long): String = grouped(ms / 60_000)
 
-fun grouped(value: Long): String = String.format(Locale.US, "%,d", value)
+/** In the digits of the app's language, and grouped its way: 12,345, 12.345 or ۱۲٬۳۴۵. */
+fun grouped(value: Long): String = String.format(Locale.getDefault(), "%,d", value)
 
-/** "3 pm", "midnight" — an hour of the day said the way anyone would say it. */
-fun formatHour(context: Context, hour: Int): String = when (hour) {
-    0 -> context.getString(R.string.midnight)
-    12 -> context.getString(R.string.midday)
-    in 1..11 -> context.getString(R.string.hour_am, hour)
+/** As [grouped], for what is a rank or a year rather than an amount. */
+fun counted(value: Int): String = String.format(Locale.getDefault(), "%d", value)
+
+/** "3 PM" or "15:00", as the phone's own clock would have it, and "midnight" on either. */
+fun formatHour(context: Context, hour: Int): String = when {
+    hour == 0 -> context.getString(R.string.midnight)
+    hour == 12 -> context.getString(R.string.midday)
+    DateFormat.is24HourFormat(context) -> String.format(Locale.getDefault(), "%d:%02d", hour, 0)
+    hour < 12 -> context.getString(R.string.hour_am, hour)
     else -> context.getString(R.string.hour_pm, hour - 12)
 }
 
 /** `2026-08-14` as "14 August". */
 fun formatDay(context: Context, iso: String): String = runCatching {
-    LocalDate.parse(iso).format(
-        DateTimeFormatter.ofPattern("d MMMM", context.resources.configuration.locales[0]),
-    )
+    val locale = context.resources.configuration.locales[0]
+    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMMM", locale).withDecimalStyle(DecimalStyle.of(locale)))
 }.getOrDefault(iso)
 
 fun Context.replayCount(count: Int, plural: Int): String =

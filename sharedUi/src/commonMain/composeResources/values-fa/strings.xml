@@ -168,6 +168,7 @@
     <string name="search_addons_hint">جست‌وجو در افزونه‌ها</string>
     <string name="search_addons_empty">همهٔ افزونه‌های فعال را هم‌زمان جست‌وجو کنید. قطعات مستقیماً از افزونه پخش می‌شوند.</string>
     <string name="search_addons_no_results">هیچ افزونه‌ای «%1$s» را ندارد.</string>
+    <string name="top_result">بهترین نتیجه</string>
     <string name="search_library_no_results">چیزی در موسیقی محلی با «%1$s» مطابقت ندارد.</string>
     <string name="selected">انتخاب‌شده</string>
     <string name="share">اشتراک‌گذاری</string>

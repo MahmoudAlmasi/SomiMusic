@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.DebugLog as Log
 import androidx.core.content.ContextCompat
 import androidx.work.BackoffPolicy
@@ -1510,8 +1511,8 @@ object Downloads {
             sourceRoute(context, track, kept)?.let { return it }
         }
         if (row != null) {
-            val name = SourceRegistry.config(row.first)?.displayName ?: "its source"
-            error("Couldn't download this song from $name — check that it's still connected")
+            val name = SourceRegistry.config(row.first)?.displayName
+            error(context.getString(if (name != null) R.string.download_failed_source else R.string.download_failed_connection, name))
         }
         // MediaStore.Audio refuses audio/webm on affected Android versions.
         // Keep Opus for app-private downloads, but pin exported downloads to
@@ -1795,10 +1796,12 @@ object Downloads {
      * `Unsupported MIME type audio/webm` at least sends someone looking in the
      * right direction.
      */
-    private fun Exception.friendly(): String = storageFailureMessage(this) ?: when {
+    private fun Exception.friendly(): String = when {
+        storageFailureMessage(this) != null ->
+            appContext?.getString(R.string.download_failed_storage) ?: storageFailureMessage(this)!!
         (this is IllegalStateException || this is IllegalArgumentException) &&
             !message.isNullOrBlank() -> message!!
-        else -> "Download failed — check your connection"
+        else -> appContext?.getString(R.string.download_failed_connection) ?: "Download failed. Check your connection."
     }
 
     /**

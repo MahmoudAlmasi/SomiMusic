@@ -150,7 +150,7 @@ fun SourcesScreen(
             val source = SourceRegistry.instance(config.id) ?: return@forEach
             health[config.id] = withContext(Dispatchers.IO) {
                 runCatching { source.health() }
-                    .getOrElse { SourceHealth.Unreachable(it.message ?: "Failed") }
+                    .getOrElse { SourceHealth.Unreachable(it.message ?: context.getString(R.string.failed)) }
             }
             // An addon names itself, so the row takes that name rather than a
             // hostname — and rather than a field asking the user to make one up.
@@ -1127,6 +1127,7 @@ internal fun SourceEditorAlert(
     val connected = stringResource(R.string.connected)
     val unreadable = stringResource(R.string.source_unrecognised)
     val alreadyAdded = stringResource(R.string.source_already_added)
+    val failed = stringResource(R.string.failed)
 
     /**
      * Identify what is at the URL, then say so.
@@ -1172,7 +1173,7 @@ internal fun SourceEditorAlert(
             // its server still be refusing every search.
             val health = withContext(Dispatchers.IO) {
                 runCatching { SourceRegistry.probeCandidate(found) }
-                    .getOrElse { SourceHealth.Unreachable(it.message ?: "Failed") }
+                    .getOrElse { SourceHealth.Unreachable(it.message ?: failed) }
             }
             statusIsGood = health.isOk
             status = when (health) {

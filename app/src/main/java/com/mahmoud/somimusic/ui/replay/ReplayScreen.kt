@@ -517,7 +517,7 @@ private fun ReplayChartRow(row: ReplayRow, circular: Boolean, dark: Boolean, onC
         }
         if (row.plays > 0) {
             Text(
-                text = row.plays.toString(),
+                text = grouped(row.plays.toLong()),
                 style = MaterialTheme.typography.labelMedium,
                 color = textColor.copy(alpha = 0.45f),
             )
@@ -534,9 +534,9 @@ private fun Habits(summary: ReplaySummary, dark: Boolean) {
         SectionTitleInline(stringResource(R.string.listening_shape), dark)
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(stringResource(R.string.songs), summary.distinctSongs.toString(), dark, Modifier.weight(1f))
-            StatTile(stringResource(R.string.artists), summary.distinctArtists.toString(), dark, Modifier.weight(1f))
-            StatTile(stringResource(R.string.albums), summary.distinctAlbums.toString(), dark, Modifier.weight(1f))
+            StatTile(stringResource(R.string.songs), grouped(summary.distinctSongs.toLong()), dark, Modifier.weight(1f))
+            StatTile(stringResource(R.string.artists), grouped(summary.distinctArtists.toLong()), dark, Modifier.weight(1f))
+            StatTile(stringResource(R.string.albums), grouped(summary.distinctAlbums.toLong()), dark, Modifier.weight(1f))
         }
         summary.peakHour?.let {
             Spacer(Modifier.height(10.dp))

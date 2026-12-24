@@ -37,12 +37,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -61,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
@@ -77,6 +81,7 @@ import com.mahmoud.somimusic.ui.player.MeshPalette
 import com.mahmoud.somimusic.ui.player.rememberArtworkColors
 import com.mahmoud.somimusic.ui.theme.Amber
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The Replay as a run of full-screen cards you tap through.
@@ -182,19 +187,26 @@ fun ReplayStories(
         goTo(currentPage + if (forward) 1 else -1, animate = false)
     }
 
-    LaunchedEffect(current) { progress.snapTo(0f) }
+    // The card whose time is running.
+    val timed = remember { mutableIntStateOf(-1) }
     LaunchedEffect(current, held, paused) {
-        if (held || paused) return@LaunchedEffect
-        // On the final slide: animate progress to 1f then close the replay.
-        if (current == pages.lastIndex) {
-            progress.animateTo(1f, tween(PAGE_MILLIS.toInt(), easing = LinearEasing))
-            scope.launch { onClose() }
-            return@LaunchedEffect
+        // A new card starts from nothing however it was reached: a swipe doesn't
+        // come through [goTo]. Done here rather than beside this effect, where
+        // the two would be racing for the same value.
+        if (timed.intValue != current) {
+            progress.snapTo(0f)
+            timed.intValue = current
         }
+        if (held || paused) return@LaunchedEffect
         // Resumed from where the hold left it rather than restarted, so letting
         // go doesn't hand back a card that was nearly finished.
         val remaining = ((1f - progress.value) * PAGE_MILLIS).toInt().coerceAtLeast(0)
-        progress.animateTo(1f, tween(remaining, easing = LinearEasing))
+        withContext(StoryTime) { progress.animateTo(1f, tween(remaining, easing = LinearEasing)) }
+        // The last card waits out its time and then closes the story.
+        if (current == pages.lastIndex) {
+            scope.launch { onClose() }
+            return@LaunchedEffect
+        }
         // Handed to [goTo] rather than scrolled from here, and that is the whole
         // fix for a card that stopped three-quarters of the way across on its
         // own but slid cleanly when tapped. This effect is keyed on the current
@@ -289,11 +301,12 @@ private fun Stage(
     artwork: String?,
     page: ReplayStoryPage,
 ) {
+    val direction = LocalLayoutDirection.current
     Box(
         Modifier
             .fillMaxSize()
             .background(Color(0xFF141920))
-            .pointerInput(Unit) {
+            .pointerInput(direction) {
                 detectTapGestures(
                     onPress = {
                         onHold(true)
@@ -310,7 +323,7 @@ private fun Stage(
                     onLongPress = {},
                     // Every tap is a step; where it lands is worked out in
                     // [ReplayStories.step], which owns the pager.
-                    onTap = { offset -> onStep(offset.x >= size.width * BACK_ZONE) },
+                    onTap = { offset -> onStep(goesOn(offset.x, size.width, direction)) },
                 )
             },
     ) {
@@ -559,31 +572,11 @@ private fun ColumnScope.Minutes(summary: ReplaySummary, headline: List<HeadlineR
         // first afternoon of listening, and it reads as the page failing to
         // count rather than as a small number. Under an hour, the plays are the
         // only figure worth restating.
-        text = buildString {
-            if (summary.hours >= 1) {
-                append(context.getString(R.string.replay_hours_across, grouped(summary.hours)))
-            } else {
-                append(context.getString(R.string.replay_across))
-                append(" ")
-            }
-            // Add a comma+space separator between the hours and the track count
-            if (summary.hours >= 1) {
-                append(", ")
-            }
-            append(context.resources.getQuantityString(
-                R.plurals.replay_play_count,
-                summary.totalPlays,
-                grouped(summary.totalPlays.toLong()),
-            ))
-            // Replace period+comma with just a comma
-            if (summary.peakHour != null) {
-                append(", mostly around ")
-                append(formatHour(context, summary.peakHour!!))
-                append(".")
-            } else {
-                append(".")
-            }
-        },
+        text = listOfNotNull(
+            context.replayCount(summary.hours.toInt(), R.plurals.hour_count).takeIf { summary.hours >= 1 },
+            context.replayCount(summary.totalPlays, R.plurals.replay_play_count),
+            summary.peakHour?.let { context.getString(R.string.replay_mostly_around, formatHour(context, it)) },
+        ).joinToString(" · "),
         style = MaterialTheme.typography.bodyLarge,
         color = Color.White.copy(alpha = 0.62f),
     )
@@ -925,5 +918,20 @@ private const val STORY_ASPECT = 9f / 16f
 /** How long a card holds before moving on, unless a finger is on the screen. */
 private const val PAGE_MILLIS = 14_000f
 
-/** The share of the width that means "back" — the left edge, as everywhere else. */
-internal const val BACK_ZONE = 0.32f
+/** The share of the width that means "back": the side reading starts from, as everywhere else. */
+private const val BACK_ZONE = 0.32f
+
+/** Whether a tap at [x], on a card [width] wide, goes on to the next one rather than back. */
+internal fun goesOn(x: Float, width: Int, direction: LayoutDirection): Boolean =
+    if (direction == LayoutDirection.Ltr) x >= width * BACK_ZONE else x <= width * (1f - BACK_ZONE)
+
+/**
+ * What a story's cards are timed by.
+ *
+ * With the phone's animations turned off an ordinary animation is over within a
+ * frame, and a story that is timed by one is gone before it can be read. How
+ * long a card stays is reading time, not decoration, so it runs on regardless.
+ */
+internal object StoryTime : MotionDurationScale {
+    override val scaleFactor = 1f
+}

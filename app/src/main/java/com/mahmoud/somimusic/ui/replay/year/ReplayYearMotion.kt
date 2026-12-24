@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -18,11 +19,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.mahmoud.somimusic.ui.haptics.Haptic
+import com.mahmoud.somimusic.ui.player.isRtl
 import com.mahmoud.somimusic.ui.replay.HeadlineRun
 import kotlin.math.PI
 import kotlin.math.cos
@@ -211,6 +215,10 @@ fun Modifier.breathe(clock: SlideClock, start: Long, amount: Float = 0.025f, per
  * place a beat after the one before it. The emphasised runs are set heavy and
  * the rest light, as on the ordinary Replay story, so the number is still the
  * loud part of an ordinary sentence.
+ *
+ * The words stand in the order they are read in, which is the sentence's own
+ * and not always the app's: an English name in the Persian app starts at its
+ * left, and a Persian one in the English app at its right.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -232,23 +240,36 @@ fun KineticText(
     // Each word is its own text, carrying its side bearings into the gap, so the
     // gap is set well under a typed space to read as one.
     val gap = style.fontSize.value.dp * 0.16f
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = if (center) Arrangement.spacedBy(gap, Alignment.CenterHorizontally) else Arrangement.spacedBy(gap),
-    ) {
-        words.forEachIndexed { index, (word, bold) ->
-            Text(
-                text = word,
-                style = style,
-                fontWeight = if (bold) FontWeight.W900 else FontWeight.W500,
-                color = if (bold) color else color.copy(alpha = 0.82f),
-                modifier = Modifier.enter(
-                    clock,
-                    start = start + index * stagger,
-                    fromY = 30.dp,
-                    fromRotation = if (index % 2 == 0) 7f else -5f,
-                ),
-            )
+    val around = LocalLayoutDirection.current
+    val own = remember(runs, around) {
+        val sentence = runs.joinToString("") { it.text }
+        when {
+            sentence.none(Char::isLetter) -> around
+            isRtl(sentence) -> LayoutDirection.Rtl
+            else -> LayoutDirection.Ltr
+        }
+    }
+    val edge = when {
+        center -> Alignment.CenterHorizontally
+        own == around -> Alignment.Start
+        else -> Alignment.End
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides own) {
+        FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(gap, edge)) {
+            words.forEachIndexed { index, (word, bold) ->
+                Text(
+                    text = word,
+                    style = style,
+                    fontWeight = if (bold) FontWeight.W900 else FontWeight.W500,
+                    color = if (bold) color else color.copy(alpha = 0.82f),
+                    modifier = Modifier.enter(
+                        clock,
+                        start = start + index * stagger,
+                        fromY = 30.dp,
+                        fromRotation = if (index % 2 == 0) 7f else -5f,
+                    ),
+                )
+            }
         }
     }
 }

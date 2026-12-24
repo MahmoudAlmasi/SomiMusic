@@ -177,7 +177,7 @@ private fun drawLeaderboard(
     var rowY = top + hero + 90f
     rows.drop(1).forEach { row ->
         canvas.drawText(
-            row.rank.toString(),
+            counted(row.rank),
             MARGIN,
             rowY + 72f,
             type.heading(44f, 0x73FFFFFF),
@@ -209,7 +209,7 @@ private fun drawBigList(canvas: Canvas, context: Context, type: Fonts, rows: Lis
 
     var y = top + 300f
     rows.drop(1).forEach { row ->
-        canvas.drawText(row.rank.toString(), MARGIN, y, type.heading(48f, 0x73FFFFFF))
+        canvas.drawText(counted(row.rank), MARGIN, y, type.heading(48f, 0x73FFFFFF))
         val name = type.body(52f, Color.WHITE, bold = true)
         canvas.drawText(row.title, MARGIN + 80f, y, name)
         val stat = type.body(38f, 0x80FFFFFF.toInt()).apply { textAlign = Paint.Align.RIGHT }
@@ -509,7 +509,7 @@ private fun drawRow(
     circular: Boolean,
 ) {
     canvas.drawText(
-        row.rank.toString(),
+        counted(row.rank),
         x,
         y + ART * 0.68f,
         type.heading(34f, if (row.rank == 1) ACCENT else 0x73FFFFFF),

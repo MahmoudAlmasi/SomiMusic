@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.mahmoud.somimusic.R
 import com.mahmoud.somimusic.data.model.AccountChannel
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.ui.icons.AppIcons
@@ -110,7 +112,7 @@ fun AccountChannelDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "Listen as",
+                    text = stringResource(R.string.account_channel_title),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.W600,
@@ -120,13 +122,9 @@ fun AccountChannelDialog(
                 )
                 Text(
                     text = when {
-                        loading && channels.isEmpty() -> "Looking up your channels…"
-                        channels.isEmpty() ->
-                            "Couldn't list this account's channels. You can still pick " +
-                                "one in YouTube Music itself."
-                        else ->
-                            "Your library, likes and history come from the channel " +
-                                "you pick here."
+                        loading && channels.isEmpty() -> stringResource(R.string.account_channel_loading)
+                        channels.isEmpty() -> stringResource(R.string.account_channel_none)
+                        else -> stringResource(R.string.account_channel_explanation)
                     },
                     modifier = Modifier.padding(top = 4.dp),
                     style = MaterialTheme.typography.bodyMedium.copy(
@@ -164,12 +162,12 @@ fun AccountChannelDialog(
             // and picking there means the session is read from a page already
             // showing the chosen channel rather than assembled from ids.
             AlertAction(
-                label = "Choose in YouTube Music",
+                label = stringResource(R.string.account_channel_in_youtube),
                 emphasised = channels.isEmpty(),
                 onClick = onChooseInYouTube,
             )
             AlertRule()
-            AlertAction(label = "Close", emphasised = false, onClick = onDismiss)
+            AlertAction(label = stringResource(R.string.close), emphasised = false, onClick = onDismiss)
         }
     }
 }
@@ -231,10 +229,10 @@ private fun ChannelRow(channel: AccountChannel, selected: Boolean, onClick: () -
             // The handle when there is one; otherwise what kind of channel it
             // is, which is the part a listener with two of them is choosing by.
             val subtitle = channel.subtitle.ifBlank {
-                if (channel.pageId != null) "Brand channel" else "Your channel"
+                stringResource(if (channel.pageId != null) R.string.account_channel_brand else R.string.account_channel_own)
             }
             Text(
-                text = if (channel.activeOnWeb) "$subtitle · default" else subtitle,
+                text = if (channel.activeOnWeb) stringResource(R.string.account_channel_default, subtitle) else subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
