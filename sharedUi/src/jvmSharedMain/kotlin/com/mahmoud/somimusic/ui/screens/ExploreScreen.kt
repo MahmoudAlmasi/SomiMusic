@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -207,18 +208,35 @@ fun MoodGenreSleeve(
                 )
             }
         }
-        Text(
+        WholeWords(
             text = item.title,
-            style = titleStyle.copy(shadow = Shadow(Ink.copy(alpha = .45f), offset = Offset(0f, 1f), blurRadius = 8f)),
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
+            style = titleStyle.copy(
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                shadow = Shadow(Ink.copy(alpha = .45f), offset = Offset(0f, 1f), blurRadius = 8f),
+            ),
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .fillMaxWidth(.62f)
                 .padding(start = 14.dp, top = 12.dp),
         )
+    }
+}
+
+/**
+ * [text] in up to three lines, set smaller where its longest word is wider than there
+ * is room: "Konzentration" would be cut in two otherwise.
+ */
+@Composable
+private fun WholeWords(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth - 1
+        val fitting = remember(text, style, room, measurer) {
+            val longest = text.split(' ').maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+            if (longest <= room) style else style.copy(fontSize = style.fontSize * (room / longest.toFloat()).coerceAtLeast(.6f))
+        }
+        Text(text = text, style = fitting, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

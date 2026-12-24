@@ -832,7 +832,6 @@ fun SettingsScreen(
                             checked = artwork.miniPlayerTransition,
                             onCheckedChange = AppSettings::setAutoMixMiniPlayerTransition,
                             enabled = !bitPerfectReady,
-                            titleMaxLines = 2,
                             subtitleEndPadding = 12.dp,
                         )
                     }
@@ -2890,7 +2889,6 @@ internal fun SettingsSubRow(
     subtitle: String? = null,
     enabled: Boolean = true,
     indent: Dp = 0.dp,
-    titleMaxLines: Int = 1,
     subtitleEndPadding: Dp = 0.dp,
 ) {
     Row(
@@ -2912,8 +2910,9 @@ internal fun SettingsSubRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = titleMaxLines,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (badge != null) {
                     Spacer(Modifier.width(8.dp))
