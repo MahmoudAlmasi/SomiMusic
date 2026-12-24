@@ -210,8 +210,6 @@
     <string name="language">Sprache</string>
     <string name="app_language">App-Sprache</string>
     <string name="app_language_description">Wähle die von SomiMusic verwendete Sprache.</string>
-    <string name="english">Englisch</string>
-    <string name="german">Deutsch</string>
     <string name="system_default">Systemstandard</string>
     <string name="show_all">Alle anzeigen</string>
     <string name="switch_to_grid_view">Zur Rasteransicht wechseln</string>
@@ -401,6 +399,7 @@
     <string name="privacy_unlisted">Nicht gelistet</string>
     <string name="privacy_public">Öffentlich</string>
     <string name="about_artist">Über den Künstler</string>
+    <string name="about_channel">Über den Kanal</string>
     <string name="about_album">Über das Album</string>
     <string name="nothing_matches">Hier passt nichts zu „%1$s“</string>
     <string name="close_search">Suche schließen</string>
@@ -444,6 +443,7 @@
     <string name="one_hour">1 Stunde</string>
     <string name="open_album">Album öffnen</string>
     <string name="open_artist">Künstler öffnen</string>
+    <string name="open_channel">Kanal öffnen</string>
     <string name="pause_after_a_while">Wiedergabe nach einer Weile pausieren</string>
     <string name="pause_after_song">Pausiert, wenn dieser Song endet</string>
     <string name="pause_countdown">%1$s bis die Wiedergabe pausiert</string>

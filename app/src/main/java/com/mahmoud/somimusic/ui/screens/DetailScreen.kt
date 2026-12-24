@@ -678,7 +678,11 @@ fun DetailScreen(
                     Box(Modifier.padding(top = if (isArtist) 28.dp else 0.dp)) {
                     AboutSection(
                         title = stringResource(
-                            if (isArtist) R.string.about_artist else R.string.about_album,
+                            when {
+                                videos.isNotEmpty() -> R.string.about_channel
+                                isArtist -> R.string.about_artist
+                                else -> R.string.about_album
+                            },
                         ),
                         text = description?.takeIf { it.isNotBlank() },
                         palette = palette,

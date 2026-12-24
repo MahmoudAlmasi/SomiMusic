@@ -59,6 +59,7 @@ import coil3.compose.AsyncImage
 import com.mahmoud.somimusic.data.model.ArtistRef
 import com.mahmoud.somimusic.data.model.LikeStatus
 import com.mahmoud.somimusic.data.model.ROW_ART_PX
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.usesDeviceLikes
 import com.mahmoud.somimusic.data.model.artworkAt
@@ -385,7 +386,9 @@ fun SongActionsMenu(
         } else {
             ActionRow(
                 AppIcons.Artist,
-                stringResource(R.string.open_artist),
+                stringResource(
+                    if (song.playbackSourceType == PlaybackSourceType.YOUTUBE) R.string.open_channel else R.string.open_artist,
+                ),
                 accent = palette.accent,
                 description = song.artist.takeIf { it.isNotBlank() },
             ) { onOpenArtist(creditedArtists) }

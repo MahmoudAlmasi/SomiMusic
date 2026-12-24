@@ -266,8 +266,9 @@
     <string name="app_language">App language</string>
     <string name="app_language_description">Choose the language used by SomiMusic.</string>
     <!-- Hidden tester-code field: tap the App language title 10 times. Not translated: testers only. -->
-    <string name="english">English</string>
-    <string name="german">German</string>
+    <!-- A language is listed by the name its own speakers look for. -->
+    <string name="english" translatable="false">English</string>
+    <string name="german" translatable="false">Deutsch</string>
     <string name="system_default">System default</string>
     <string name="show_all">Show all</string>
     <string name="switch_to_grid_view">Switch to grid view</string>
@@ -618,6 +619,7 @@
     <string name="privacy_unlisted">Unlisted</string>
     <string name="privacy_public">Public</string>
     <string name="about_artist">About the artist</string>
+    <string name="about_channel">About the channel</string>
     <string name="recent_album">Recent album</string>
     <string name="recent_single">Recent single</string>
     <string name="recent_ep">Recent EP</string>
@@ -684,6 +686,7 @@
     <string name="one_hour">1 hour</string>
     <string name="open_album">Open album</string>
     <string name="open_artist">Open artist</string>
+    <string name="open_channel">Open channel</string>
     <string name="pause_after_a_while">Pause playback after a while</string>
     <string name="pause_after_song">Pausing when this song ends</string>
     <string name="pause_countdown">%1$s until playback pauses</string>
