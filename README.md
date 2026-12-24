@@ -25,7 +25,7 @@ English and German.
 <img src="docs/screenshots/player.jpg" alt="The player, with the play button in the shape of a lens" width="19%" />
 <img src="docs/screenshots/lyrics.jpg" alt="Lyrics, lit up word by word" width="19%" />
 <img src="docs/screenshots/studio.jpg" alt="Somi Studio, with the equalizer" width="19%" />
-<img src="docs/screenshots/studio-fa.jpg" alt="Somi Studio in Persian" width="19%" />
+<img src="docs/screenshots/studio-de.jpg" alt="The DJ of Somi Studio, in German" width="19%" />
 </p>
 
 ## Install
