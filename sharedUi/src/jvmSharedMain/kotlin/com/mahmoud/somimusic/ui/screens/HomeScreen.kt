@@ -1025,9 +1025,9 @@ val VIDEO_ASPECT: Float get() = if (VideoThumbnails.square) 1f else 16f / 9f
 val VIDEO_CARD_WIDTH: Dp get() = if (VideoThumbnails.square) SHELF_CARD_WIDTH else 248.dp
 
 /**
- * A card that isn't a thing yet — the dashed "New playlist" tile at the head
- * of the Library's playlist row, sized to sit in line with the covers beside
- * it rather than as a button bolted above them.
+ * A card that isn't a thing yet: the "New playlist" tile at the head of the
+ * Library's playlist row, sized to sit in line with the covers beside it rather
+ * than as a button bolted above them.
  */
 @Composable
 internal fun NewShelfCard(
@@ -1050,6 +1050,12 @@ internal fun NewShelfCard(
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
+            Box(
+                Modifier
+                    .fillMaxSize(0.78f)
+                    .clip(LensShape)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+            )
             if (logo != null) {
                 // The mark is a disc with the bars cut out, so tinting it
                 // leaves the bars clear: white on dark, black on light.

@@ -119,6 +119,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.mahmoud.somimusic.ui.components.coverGround
 
 /**
  * Swallows whatever scroll the queue list itself didn't use. The player is a
@@ -1554,7 +1555,7 @@ private fun InlineQueueRow(
                 .trackArtSize(44.dp, song.isVideo)
                 .clip(RoundedCornerShape(6.dp))
                 .thumbnailBorder(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.08f)),
+                .coverGround(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.3f)),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

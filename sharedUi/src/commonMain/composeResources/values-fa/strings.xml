@@ -11,10 +11,10 @@
     <string name="best_part">بهترین بخش</string>
     <string name="best_part_description">پرش به بهترین بخش آهنگ</string>
     <string name="automix_stopped_in_party">اتومیکس: در حالت گوش دادن هم‌زمان متوقف شد</string>
-    <string name="autoplay">دی‌جی هوشمند خودکار</string>
+    <string name="autoplay">دی‌جی خودکار</string>
     <string name="autoplay_empty_description">پخش با پیشنهادهای رادیوی متناسب با سلیقهٔ شما ادامه می‌یابد</string>
-    <string name="autoplay_off">دی‌جی هوشمند خودکار خاموش</string>
-    <string name="autoplay_on">دی‌جی هوشمند خودکار روشن</string>
+    <string name="autoplay_off">دی‌جی خودکار خاموش</string>
+    <string name="autoplay_on">دی‌جی خودکار روشن</string>
     <string name="autoplay_queue_description">آهنگ‌هایی متناسب با سلیقهٔ شما برای ادامهٔ پخش</string>
     <string name="bit_depth">%1$d بیتی</string>
     <string name="cancel">لغو</string>
@@ -300,9 +300,9 @@
     <string name="queue_continue_playing">ادامهٔ پخش</string>
     <string name="queue_from_source">از %1$s</string>
     <string name="queue_from_queue">از صف پخش</string>
-    <string name="queue_from_autoplay">از پخش خودکار</string>
-    <string name="queue_from_autoplay_repeat_all">از پخش خودکار (صف پخش تکرار می‌شود، پخش خودکار متوقف است)</string>
-    <string name="queue_from_autoplay_repeat_one">از پخش خودکار (آهنگ تکرار می‌شود، برای موسیقی مشابه رد کنید)</string>
+    <string name="queue_from_autoplay">از دی‌جی خودکار</string>
+    <string name="queue_from_autoplay_repeat_all">از دی‌جی خودکار؛ تا وقتی صف تکرار می‌شود منتظر می‌ماند</string>
+    <string name="queue_from_autoplay_repeat_one">از دی‌جی خودکار؛ این آهنگ تکرار می‌شود، برای موسیقی مشابه از آن رد شوید</string>
     <string name="queue_is_empty">صف پخش خالی است</string>
     <string name="karaoke_stem_vocals">صدای خواننده</string>
     <string name="karaoke_stem_drums">درام</string>

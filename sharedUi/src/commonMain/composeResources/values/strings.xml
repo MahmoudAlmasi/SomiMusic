@@ -11,10 +11,10 @@
     <string name="best_part">Best part</string>
     <string name="best_part_description">Skip to the best part</string>
     <string name="automix_stopped_in_party">Automix: stopped in listen together</string>
-    <string name="autoplay">Auto AI DJ</string>
+    <string name="autoplay">Auto DJ</string>
     <string name="autoplay_empty_description">Personalized radio recommendations will continue playback</string>
-    <string name="autoplay_off">Auto AI DJ off</string>
-    <string name="autoplay_on">Auto AI DJ on</string>
+    <string name="autoplay_off">Auto DJ off</string>
+    <string name="autoplay_on">Auto DJ on</string>
     <string name="autoplay_queue_description">Personalized tracks selected to play next</string>
     <string name="automix_stopped_karaoke">Automix: paused while Karaoke is on</string>
     <string name="automix_waiting_cool">Automix: waiting for the phone to cool down</string>
@@ -119,9 +119,9 @@
     <string name="queue_continue_playing">Continue playing</string>
     <string name="queue_from_source">From %1$s</string>
     <string name="queue_from_queue">From the queue</string>
-    <string name="queue_from_autoplay">From the AI DJ</string>
-    <string name="queue_from_autoplay_repeat_all">From the AI DJ (queue is repeating, AI DJ paused)</string>
-    <string name="queue_from_autoplay_repeat_one">From the AI DJ (track is repeating, skip for similar music)</string>
+    <string name="queue_from_autoplay">From Auto DJ</string>
+    <string name="queue_from_autoplay_repeat_all">From Auto DJ, which waits while the queue repeats</string>
+    <string name="queue_from_autoplay_repeat_one">From Auto DJ. This song repeats; skip it for similar music</string>
     <string name="queue_is_empty">The queue is empty</string>
     <string name="remove_from_liked">Remove from Liked Music</string>
     <string name="add_to_queue">Add to queue</string>

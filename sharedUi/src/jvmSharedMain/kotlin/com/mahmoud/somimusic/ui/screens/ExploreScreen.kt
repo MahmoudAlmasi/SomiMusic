@@ -57,7 +57,6 @@ import com.mahmoud.somimusic.ui.components.PageTitle
 import com.mahmoud.somimusic.ui.theme.LensShape
 import com.mahmoud.somimusic.ui.theme.Ink
 import com.mahmoud.somimusic.ui.graphics.ColorUtils
-import com.mahmoud.somimusic.data.model.TopPickMood
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.graphicsLayer
@@ -228,7 +227,7 @@ fun MoodGenreSleeve(
  * are deepened until white can be read on them, and a grey gives way to a colour.
  */
 private fun MoodGenre.color(): Color {
-    TopPickMood.ofCategory(params)?.let { return it.style().light }
+    mood?.let { return it.style().light }
     val hsl = FloatArray(3)
     stripeColor?.let { ColorUtils.colorToHSL(it.toInt(), hsl) }
     if (hsl[1] < .08f) {

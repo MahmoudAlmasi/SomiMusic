@@ -9,10 +9,10 @@
     <string name="automix_analysis_status">Automix · dieser Song: %1$s · nächster: %2$s</string>
     <string name="automix_not_supported_video">Automix wird bei Video-Titeln nicht unterstützt</string>
     <string name="automix_stopped_in_party">Automix: bei „Gemeinsam hören“ gestoppt</string>
-    <string name="autoplay">Auto-AI-DJ</string>
+    <string name="autoplay">Auto-DJ</string>
     <string name="autoplay_empty_description">Personalisierte Radioempfehlungen setzen die Wiedergabe fort</string>
-    <string name="autoplay_off">Auto-AI-DJ aus</string>
-    <string name="autoplay_on">Auto-AI-DJ an</string>
+    <string name="autoplay_off">Auto-DJ aus</string>
+    <string name="autoplay_on">Auto-DJ an</string>
     <string name="autoplay_queue_description">Personalisierte Titel für die Wiedergabe als Nächstes</string>
     <string name="automix_stopped_karaoke">Automix: pausiert, solange Karaoke an ist</string>
     <string name="automix_waiting_cool">Automix: wartet, bis das Handy abgekühlt ist</string>
@@ -306,8 +306,8 @@
     <string name="queue_continue_playing">Weiterhören</string>
     <string name="queue_from_source">Aus %1$s</string>
     <string name="queue_from_queue">Aus der Warteschlange</string>
-    <string name="queue_from_autoplay">Vom AI-DJ</string>
-    <string name="queue_from_autoplay_repeat_all">Vom AI-DJ (Warteschlange wird wiederholt, AI-DJ pausiert)</string>
-    <string name="queue_from_autoplay_repeat_one">Vom AI-DJ (Titel wird wiederholt, überspringen für ähnliche Musik)</string>
+    <string name="queue_from_autoplay">Vom Auto-DJ</string>
+    <string name="queue_from_autoplay_repeat_all">Vom Auto-DJ. Er wartet, solange die Warteschlange wiederholt wird</string>
+    <string name="queue_from_autoplay_repeat_one">Vom Auto-DJ. Dieser Titel wird wiederholt; überspring ihn für ähnliche Musik</string>
     <string name="queue_is_empty">Warteschlange ist leer</string>
 </resources>

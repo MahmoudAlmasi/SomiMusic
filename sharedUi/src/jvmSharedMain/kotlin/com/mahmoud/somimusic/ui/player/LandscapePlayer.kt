@@ -2,7 +2,6 @@ package com.mahmoud.somimusic.ui.player
 
 import com.mahmoud.somimusic.sharedui.resources.*
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +63,7 @@ import com.mahmoud.somimusic.data.canvas.CanvasSource
 import com.mahmoud.somimusic.data.model.LikeStatus
 import com.mahmoud.somimusic.data.model.Song
 import com.mahmoud.somimusic.data.model.usesDeviceLikes
+import com.mahmoud.somimusic.ui.icons.SomiMark
 
 /**
  * The widest the two columns are allowed to get between them, centred in
@@ -332,10 +331,10 @@ internal fun LandscapeArtwork(
         ) {
             if (!artLoaded && !canvasRendered) {
                 Icon(
-                    imageVector = AppIcons.MusicNote,
+                    imageVector = SomiMark,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.35f),
-                    modifier = Modifier.fillMaxSize(0.36f),
+                    tint = Color.White.copy(alpha = 0.3f),
+                    modifier = Modifier.fillMaxSize(0.4f),
                 )
             }
             AutoMixPlayerCover(

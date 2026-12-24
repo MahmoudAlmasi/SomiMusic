@@ -49,9 +49,9 @@ enum class TopPickKind {
  * rest are the activities in its Moods and Activities room. Each is played
  * from one of YouTube Music's eleven mood categories.
  *
- * [params] is the category's id on YouTube Music's Moods & moments page,
- * which is the same in every interface language — the label beside it is
- * not — so a mood is found by this alone, without fetching the category list.
+ * [params] is the category's id on YouTube Music's Moods & moments page. It
+ * is the same in every interface language, which the label beside it is not,
+ * but not in every country: see [withMoods] for how a category is found then.
  * Many of Apple's moods share a YouTube category; [shelfWords] steer each to
  * the shelves inside it that fit (Heartbreak to "Breakups & heartbreak",
  * Wellbeing to "Mindfulness & meditation" and "Yoga", …).
@@ -91,25 +91,11 @@ enum class TopPickMood(val params: String, val shelfWords: List<String> = emptyL
     WORK(FOCUS_CATEGORY, listOf("flow", "instrumental", "reading")),
     ;
 
-    /** The id that some countries, the United States among them, have for the same category. */
-    val paramsElsewhere: String? get() = when (params) {
-        PARTY_CATEGORY -> "ggMPOg1uX2w1aW1CRDFTSUNo"
-        ROMANCE -> "ggMPOg1uX1JCQnB2QXVYVEIz"
-        SAD -> "ggMPOg1uX3NISTh4UmtWcFgz"
-        WORKOUT -> "ggMPOg1uXzIxYkNac21YZ2Z0"
-        else -> null
-    }
-
     /** One of Apple's seven "Find Your Mood" stations, rather than an activity. */
     val isCoreMood: Boolean get() = ordinal <= LOVE.ordinal
 
     companion object {
         const val CATEGORY_BROWSE_ID = "FEmusic_moods_and_genres_category"
-
-        /** Which mood a whole category of YouTube Music's is; null for a genre. */
-        fun ofCategory(params: String?): TopPickMood? =
-            listOf(CHILL, COMMUTING, ENERGY, FEEL_GOOD, FOCUS, GAMING, PARTY, LOVE, FEELING_BLUE, SLEEP, FITNESS)
-                .firstOrNull { it.params == params || it.paramsElsewhere == params }
     }
 }
 
@@ -125,6 +111,41 @@ private const val ROMANCE = "ggMPOg1uX0FzQ2FhZWtUY211"
 private const val SAD = "ggMPOg1uX0JLQ0gySWZKZVY1"
 private const val SLEEP_CATEGORY = "ggMPOg1uX1MxaFQ3Z0JMZkN4"
 private const val WORKOUT = "ggMPOg1uX09LWkhnTjRGRUJh"
+
+/**
+ * The colour YouTube Music gives a mood's category, and the mood that stands for
+ * the category as a whole. Party, Romance, Sad and Workout have other ids in some
+ * countries, the United States among them; their colours they keep.
+ */
+private val CATEGORIES: Map<Long, TopPickMood> = mapOf(
+    0xFFA4C5FF to TopPickMood.CHILL,
+    0xFFFFC200 to TopPickMood.COMMUTING,
+    0xFFFFE780 to TopPickMood.ENERGY,
+    0xFFA4FFA4 to TopPickMood.FEEL_GOOD,
+    0xFFCCCCCC to TopPickMood.FOCUS,
+    0xFF606060 to TopPickMood.GAMING,
+    0xFFB47BFF to TopPickMood.PARTY,
+    0xFFCC0000 to TopPickMood.LOVE,
+    0xFF8C8C8C to TopPickMood.FEELING_BLUE,
+    0xFF7B3EDB to TopPickMood.SLEEP,
+    0xFFFF8D40 to TopPickMood.FITNESS,
+)
+
+/**
+ * Says of each category which mood it is, if it is one. Genres share the moods'
+ * colours, so the colours count only in the section that has most of the ids.
+ */
+fun List<MoodGenreSection>.withMoods(): List<MoodGenreSection> {
+    fun known(item: MoodGenre) = CATEGORIES.values.firstOrNull { it.params == item.params }
+    val moods = maxByOrNull { section -> section.items.count { known(it) != null } }
+    return map { section ->
+        section.copy(
+            items = section.items.map { item ->
+                item.copy(mood = known(item) ?: item.stripeColor?.takeIf { section === moods }?.let { CATEGORIES[it] })
+            },
+        )
+    }
+}
 
 /**
  * One card of the Top Picks row.

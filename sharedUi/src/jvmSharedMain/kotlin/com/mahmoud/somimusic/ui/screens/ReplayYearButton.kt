@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +48,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * What Home needs to offer the Replay year story: which year, the artwork its
@@ -118,59 +120,61 @@ fun ReplayYearButton(badge: ReplayYearBadge, height: Dp, modifier: Modifier = Mo
     val fontSize = with(LocalDensity.current) { (height * 0.5f).toSp() }
     val style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.W900, color = Color.White, lineHeight = fontSize)
 
-    Row(
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = press
-                scaleY = press
-            }
-            .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(fill)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
-                if (HapticsSettings.enabled) {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    // A word of single letters, which would be spelled from right to left in Persian.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier
+                .graphicsLayer {
+                    scaleX = press
+                    scaleY = press
                 }
-                badge.onOpen()
-            }
-            .semantics { contentDescription = badge.contentDescription }
-            .clipToBounds()
-            .padding(start = height * 0.42f, end = height * 0.3f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        glyphs.forEachIndexed { index, char ->
-            // Odd glyphs (counting from one) come from above, even from below.
-            val from = if (index % 2 == 0) -1f else 1f
-            Text(
-                text = char.toString(),
-                style = style,
-                maxLines = 1,
-                modifier = Modifier.graphicsLayer {
-                    val span = size.height + 4.dp.toPx()
-                    val p = window(rollIn.value, index * GLYPH_STAGGER, GLYPH_MS)
-                    val q = window(rollOut.value, index * OUT_STAGGER, OUT_MS)
-                    translationY = from * span * (1f - backOut(p)) - from * span * q * q
-                },
-            )
-        }
-        Spacer(Modifier.width(height * 0.16f))
-        Box(
-            Modifier.graphicsLayer {
-                val p = window(rollIn.value, glyphs.length * GLYPH_STAGGER + GLYPH_MS / 2, PLAY_MS)
-                val q = window(rollOut.value, 0f, OUT_MS)
-                val s = (0.6f + 0.4f * backOut(p)) * (1f - q)
-                scaleX = s
-                scaleY = s
-                alpha = min(1f, p * 2f) * (1f - q)
-            },
+                .height(height)
+                .clip(RoundedCornerShape(height / 2))
+                .background(fill)
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
+                    if (HapticsSettings.enabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    badge.onOpen()
+                }
+                .semantics { contentDescription = badge.contentDescription }
+                .clipToBounds()
+                .padding(start = height * 0.42f, end = height * 0.3f),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = AppIcons.Play,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(height * 0.62f),
-            )
+            glyphs.forEachIndexed { index, char ->
+                // Odd glyphs (counting from one) come from above, even from below.
+                val from = if (index % 2 == 0) -1f else 1f
+                Text(
+                    text = char.toString(),
+                    style = style,
+                    maxLines = 1,
+                    modifier = Modifier.graphicsLayer {
+                        val span = size.height + 4.dp.toPx()
+                        val p = window(rollIn.value, index * GLYPH_STAGGER, GLYPH_MS)
+                        val q = window(rollOut.value, index * OUT_STAGGER, OUT_MS)
+                        translationY = from * span * (1f - backOut(p)) - from * span * q * q
+                    },
+                )
+            }
+            Spacer(Modifier.width(height * 0.16f))
+            Box(
+                Modifier.graphicsLayer {
+                    val p = window(rollIn.value, glyphs.length * GLYPH_STAGGER + GLYPH_MS / 2, PLAY_MS)
+                    val q = window(rollOut.value, 0f, OUT_MS)
+                    val s = (0.6f + 0.4f * backOut(p)) * (1f - q)
+                    scaleX = s
+                    scaleY = s
+                    alpha = min(1f, p * 2f) * (1f - q)
+                },
+            ) {
+                Icon(
+                    imageVector = AppIcons.Play,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(height * 0.62f),
+                )
+            }
         }
     }
 }

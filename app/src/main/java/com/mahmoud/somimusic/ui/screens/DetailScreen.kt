@@ -2326,8 +2326,7 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
     val year = parts.lastOrNull { it.length == 4 && it.all(Char::isDigit) }
     val kind = parts.firstOrNull { it.lowercase(Locale.ROOT) in KIND_WORDS }
     val credit = parts.filter { it != year && it != kind }.joinToString(", ")
-    // Title case, "Playlist · 2022 · 10 Tracks · 38 min" — except the
-    // playtime, whose "min" and "1h 25m" are units, not words.
+    // "Playlist · 2022 · 10 tracks · 38 min".
     // An artist grouped out of a device folder is a plain track list, not an
     // artist page, but it is still billed as the artist it is.
     // A device directory plays like a playlist, but it is billed as a folder.
@@ -2337,10 +2336,10 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
         else -> null
     }
     val meta = listOfNotNull(
-        (kind ?: localKind ?: type.localizedLabel())?.capitalizeWords(),
+        (kind ?: localKind ?: type.localizedLabel())?.replaceFirstChar { it.titlecase(Locale.getDefault()) },
         year,
         trackCount.takeIf { it > 0 }?.let {
-            pluralStringResource(R.plurals.track_count_plural, it, it).capitalizeWords()
+            pluralStringResource(R.plurals.track_count_plural, it, it)
         },
         playtime,
     ).joinToString(" · ")
@@ -2356,12 +2355,6 @@ private fun DetailPage.placeholderIcon(): ImageVector = deviceFolderIcon(browseI
     type == BrowseType.PLAYLIST -> AppIcons.Queue
     else -> AppIcons.MusicNote
 }
-
-/** "10 tracks" → "10 Tracks", "playlist" → "Playlist". */
-private fun String.capitalizeWords(): String =
-    split(' ').joinToString(" ") { word ->
-        word.replaceFirstChar { it.titlecase(Locale.getDefault()) }
-    }
 
 /** Subtitle words that name what a page *is* rather than who made it. */
 private val KIND_WORDS = setOf(

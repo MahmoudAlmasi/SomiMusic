@@ -181,6 +181,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextStyle
+import com.mahmoud.somimusic.ui.icons.SomiMark
 
 
 /** Collapsed-header geometry, shared by the layout and its animation. */
@@ -3897,11 +3898,11 @@ fun NowPlayingScreen(
                             ) {
                                 if (!coverLoaded() && (!canvasRendered || gesturePair != null)) {
                                     Icon(
-                                        imageVector = AppIcons.MusicNote,
+                                        imageVector = SomiMark,
                                         contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.35f),
+                                        tint = Color.White.copy(alpha = 0.3f),
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(132.dp)
                                             .graphicsLayer {
                                                 val scale = 1f - 0.5f * p()
                                                 scaleX = scale

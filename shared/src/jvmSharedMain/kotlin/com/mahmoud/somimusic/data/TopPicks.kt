@@ -671,7 +671,9 @@ object TopPicks {
                 .map { shelves -> shelves.filter { playlists(it).isNotEmpty() } }
         var found = shelvesOf(mood.params)
         if (found.getOrNull().isNullOrEmpty()) {
-            mood.paramsElsewhere?.let { params -> shelvesOf(params).onSuccess { found = Result.success(it) } }
+            // Another country, another id: this one's own list says which.
+            val here = YtMusicRepository.moodAndGenres().getOrNull()?.flatMap { it.items }?.firstOrNull { it.mood?.params == mood.params }
+            here?.params?.let { params -> shelvesOf(params).onSuccess { found = Result.success(it) } }
         }
         val candidates = found.getOrElse { return@coroutineScope Result.failure(it) }
         val score = { shelf: HomeShelf ->

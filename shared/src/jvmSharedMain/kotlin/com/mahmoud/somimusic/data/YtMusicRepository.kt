@@ -16,6 +16,7 @@ import com.mahmoud.somimusic.data.model.LibraryPage
 import com.mahmoud.somimusic.data.model.LibraryState
 import com.mahmoud.somimusic.data.model.LikeStatus
 import com.mahmoud.somimusic.data.model.MoodGenreSection
+import com.mahmoud.somimusic.data.model.withMoods
 import com.mahmoud.somimusic.data.model.playlistMoves
 import com.mahmoud.somimusic.data.model.PlaylistPrivacy
 import com.mahmoud.somimusic.data.model.SearchFilter
@@ -341,7 +342,7 @@ object YtMusicRepository {
 
     /** The server-defined mood and genre categories used by Explore. */
     suspend fun moodAndGenres(): Result<List<MoodGenreSection>> = call("moods-and-genres") {
-        InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres"))
+        InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres")).withMoods()
     }
 
     /**
