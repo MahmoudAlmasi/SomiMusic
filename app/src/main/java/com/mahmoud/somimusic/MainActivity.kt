@@ -3160,6 +3160,7 @@ private fun SomiMusicApp(
                             if (pageRoute == AppRoute.History) {
                                 HistoryScreen(
                                     state = historyState,
+                                    signedIn = signedIn,
                                     listState = historyListState,
                                     currentSong = player.song,
                                     isPlaying = player.isPlaying,
@@ -3172,6 +3173,7 @@ private fun SomiMusicApp(
                                     },
                                     onSongSwipe = onSongSwipe,
                                     onRetry = viewModel::loadHistory,
+                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                     contentPadding = listPadding,
                                 )
                             } else if (pageRoute is AppRoute.LibraryShowAll) {
@@ -3945,6 +3947,7 @@ private fun SomiMusicApp(
                                     },
                                     onItemLongPress = onShelfLongPress,
                                     onRetry = viewModel::loadMixes,
+                                    onMoodClick = playMood,
                                     onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                     refreshing = MainViewModel.Feed.MIXES in refreshing,
                                     onRefresh = { viewModel.refresh(MainViewModel.Feed.MIXES) },

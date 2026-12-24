@@ -62,6 +62,8 @@ import com.mahmoud.somimusic.ui.components.PageTitle
 import com.mahmoud.somimusic.ui.icons.SomiMark
 import androidx.compose.material3.Icon
 import com.mahmoud.somimusic.ui.components.coverGround
+import com.mahmoud.somimusic.ui.components.libraryGrid
+import com.mahmoud.somimusic.data.model.TopPickMood
 
 /**
  * YouTube Music's "Mixed for you" cards, laid out the way Apple Music lays out
@@ -82,6 +84,7 @@ fun MixesScreen(
     signedIn: Boolean,
     listState: LazyListState,
     onItemClick: (ShelfItem) -> Unit,
+    onMoodClick: (TopPickMood, String) -> Unit,
     onRetry: () -> Unit,
     onSignIn: () -> Unit,
     refreshing: Boolean,
@@ -99,57 +102,62 @@ fun MixesScreen(
         state = pullState,
         modifier = modifier,
     ) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = contentPadding,
-        ) {
-            if (title != null) {
-                item(key = "title") { PageTitle(title, end = TITLE_BESIDE_ACTIONS) }
-            }
-            // Every mix here is made from an account's listening; signed out
-            // there is nothing to show but the way in.
-            if (!signedIn) {
-                item(key = "sign-in") { SignInBanner(onSignIn = onSignIn) }
-                return@LazyColumn
-            }
-            when (state) {
-                is UiState.Loading -> feedSkeleton()
-                is UiState.Error -> item(key = "error") {
-                    MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+        BoxWithConstraints {
+            val columns = libraryGrid(maxWidth - PAGE_GUTTER * 2).columns
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = contentPadding,
+            ) {
+                if (title != null) {
+                    item(key = "title") { PageTitle(title, end = TITLE_BESIDE_ACTIONS) }
                 }
-                is UiState.Success -> {
-                    if (sections == null || sections.isEmpty) {
-                        item(key = "empty") { MessageState(stringResource(Res.string.mixes_none)) }
-                    } else {
-                        if (sections.stations.isNotEmpty()) {
-                            item(key = "stations") {
-                                StationGrid(sections.stations, onItemClick, onItemLongPress)
+                // Every mix is made from an account's listening. The moods are
+                // there for everybody.
+                if (!signedIn) {
+                    item(key = "sign-in") { SignInBanner(onSignIn = onSignIn, modifier = Modifier.padding(bottom = 18.dp)) }
+                    moodStations(columns, onMoodClick)
+                    return@LazyColumn
+                }
+                when (state) {
+                    is UiState.Loading -> feedSkeleton()
+                    is UiState.Error -> item(key = "error") {
+                        MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+                    }
+                    is UiState.Success -> {
+                        if (sections == null || sections.isEmpty) {
+                            item(key = "empty") { MessageState(stringResource(Res.string.mixes_none)) }
+                        } else {
+                            if (sections.stations.isNotEmpty()) {
+                                item(key = "stations") {
+                                    StationGrid(sections.stations, onItemClick, onItemLongPress)
+                                }
                             }
-                        }
-                        if (sections.yours.isNotEmpty()) {
-                            item(key = "yours") {
-                                FeatureCarousel(
-                                    title = stringResource(Res.string.mixes_yours),
-                                    items = sections.yours,
-                                    onItemClick = onItemClick,
-                                    onItemLongPress = onItemLongPress,
-                                )
+                            if (sections.yours.isNotEmpty()) {
+                                item(key = "yours") {
+                                    FeatureCarousel(
+                                        title = stringResource(Res.string.mixes_yours),
+                                        items = sections.yours,
+                                        onItemClick = onItemClick,
+                                        onItemLongPress = onItemLongPress,
+                                    )
+                                }
                             }
-                        }
-                        // A shelf per mood, its Supermix first — Home's own shelf,
-                        // so these rows read exactly like the feed's.
-                        sections.moods.forEach { mood ->
-                            item(key = "mood:${mood.key}") {
-                                Shelf(
-                                    shelf = HomeShelf(title = mood.name, items = mood.items),
-                                    onItemClick = onItemClick,
-                                    onItemLongPress = onItemLongPress,
-                                )
+                            // A shelf per mood, its Supermix first — Home's own shelf,
+                            // so these rows read exactly like the feed's.
+                            sections.moods.forEach { mood ->
+                                item(key = "mood:${mood.key}") {
+                                    Shelf(
+                                        shelf = HomeShelf(title = mood.name, items = mood.items),
+                                        onItemClick = onItemClick,
+                                        onItemLongPress = onItemLongPress,
+                                    )
+                                }
                             }
                         }
                     }
                 }
+                if (state !is UiState.Loading) moodStations(columns, onMoodClick)
             }
         }
     }

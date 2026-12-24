@@ -23,6 +23,9 @@ import com.mahmoud.somimusic.ui.components.songListSkeleton
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_BACK
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 import com.mahmoud.somimusic.ui.components.PageTitle
+import com.mahmoud.somimusic.ui.components.SignInBanner
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 
 /**
  * What the account has been listening to, most recent first.
@@ -38,16 +41,21 @@ import com.mahmoud.somimusic.ui.components.PageTitle
 @Composable
 fun HistoryScreen(
     state: UiState<List<Song>>,
+    signedIn: Boolean,
     listState: LazyListState,
     onSongClick: (List<Song>, Int) -> Unit,
     onSongLongPress: (Song) -> Unit,
     onSongSwipe: (Song) -> Unit,
     onRetry: () -> Unit,
+    onSignIn: () -> Unit,
     contentPadding: PaddingValues,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    // Opened with nobody signed in, and now somebody is.
+    val openedSignedOut = remember { !signedIn }
+    LaunchedEffect(signedIn) { if (signedIn && openedSignedOut) onRetry() }
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
@@ -55,6 +63,11 @@ fun HistoryScreen(
     ) {
         item(key = "title") {
             PageTitle(stringResource(R.string.history), start = TITLE_BESIDE_BACK, end = TITLE_BESIDE_ACTIONS)
+        }
+        if (!signedIn) {
+            item(key = "sign-in") { SignInBanner(onSignIn = onSignIn) }
+            item(key = "history:signed-out") { MessageState(stringResource(R.string.history_sign_in_required)) }
+            return@LazyColumn
         }
         when (state) {
             is UiState.Loading -> songListSkeleton(count = 10, keyPrefix = "skeleton:history")

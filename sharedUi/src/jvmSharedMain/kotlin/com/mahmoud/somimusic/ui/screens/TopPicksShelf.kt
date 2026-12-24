@@ -108,6 +108,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import com.mahmoud.somimusic.ui.theme.Ink
 import com.mahmoud.somimusic.ui.icons.SomiMark
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Row
 
 /*
  * Home's "Top Picks for You": Apple Music's lead row of tall cards, each one
@@ -834,6 +835,21 @@ fun MoodGridPage(
             gridItems(TopPickMood.entries, key = { it.name }) { mood ->
                 MoodTile(mood, onClick, Modifier.fillMaxWidth())
             }
+        }
+    }
+}
+
+/** The same tiles as rows of a list, for a page that has other things on it too. */
+internal fun LazyListScope.moodStations(columns: Int, onClick: (TopPickMood, String) -> Unit) {
+    item(key = "moods") { SectionHeader(stringResource(Res.string.find_your_mood), large = true) }
+    items(TopPickMood.entries.chunked(columns), key = { "moods:${it.first().name}" }) { row ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+            modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 20.dp),
+        ) {
+            row.forEach { MoodTile(it, onClick, Modifier.weight(1f)) }
+            // Keeps a short last row's tiles the same size as the rest.
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
