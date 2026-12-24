@@ -5,7 +5,7 @@
     <string name="analysis_refining">analysiert, wird verfeinert…</string>
     <string name="audio_output">Audioausgabe</string>
     <string name="audio_output_playing">Wiedergabe hier</string>
-    <string name="audio_pipeline">Audio Pipeline</string>
+    <string name="audio_pipeline">Signalweg</string>
     <string name="automix_analysis_status">Automix · dieser Song: %1$s · nächster: %2$s</string>
     <string name="automix_not_supported_video">Automix wird bei Video-Titeln nicht unterstützt</string>
     <string name="automix_stopped_in_party">Automix: bei „Gemeinsam hören“ gestoppt</string>
@@ -29,7 +29,7 @@
     <string name="decrease_lyrics_offset">Songtext früher zeigen</string>
     <string name="drag_to_reorder">Ziehen, um die Reihenfolge zu ändern</string>
     <string name="failed">Fehlgeschlagen</string>
-    <string name="hi_res_lossless">Hi-Res Lossless</string>
+    <string name="hi_res_lossless">Hi-Res verlustfrei</string>
     <string name="high_quality">Hohe Qualität</string>
     <string name="increase_lyrics_offset">Songtext später zeigen</string>
     <string name="instrumental">Instrumental</string>
@@ -137,7 +137,7 @@
     <string name="wired_headphones">Kabelkopfhörer</string>
     <string name="usb_audio">USB-Audio</string>
     <string name="hdmi_output">HDMI</string>
-    <string name="personal_phone">%1$s’s Phone</string>
+    <string name="personal_phone">Telefon von %1$s</string>
     <string name="this_phone">Dieses Telefon</string>
     <string name="albums">Alben</string>
     <string name="artists">Künstler</string>
