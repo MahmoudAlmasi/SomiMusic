@@ -205,7 +205,7 @@ class AccessGateDeviceTest {
     private fun screenshot(name: String) {
         // Long enough for a sheet to finish sliding in.
         Thread.sleep(1_000)
-        val folder = File(context.getExternalFilesDir(null), "device-tests").apply { mkdirs() }
+        val folder = File(context.filesDir, "device-tests").apply { mkdirs() }
         device.takeScreenshot(File(folder, "$name.png"))
     }
 
