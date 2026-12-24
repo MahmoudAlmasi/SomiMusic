@@ -111,11 +111,19 @@ suspend fun loadAutoplayTracks(
     // A music video plays on with music videos, as YouTube Music does — unless
     // they would only be converted again, when the station's songs are the answer.
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
-    val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
+    val related = YtMusicRepository.radio(seed, preferVideo = videos).getOrElse {
+        if (videos) emptyList() else return Result.failure(it)
+    }
     // Twice what is asked for when there is a taste to choose by, or ranking
     // could only reorder the first few tracks and never pass one over.
     val pool = if (tasteStore == null) limit else limit * 2
     val extra = QueueBuilder.extend(existing, related, pool, preferVideos = videos)
+    // YouTube Music has no radio for a talk or a documentary. YouTube itself knows
+    // what goes on from one, in an order that isn't a matter of taste in music.
+    if (extra.isEmpty() && videos) {
+        return YtMusicRepository.relatedVideos(seed)
+            .map { QueueBuilder.extend(existing, it, limit, preferVideos = true).playingOnFrom(seedSong) }
+    }
     if (extra.isEmpty()) return Result.success(emptyList())
     val ranked = tasteStore?.rankCandidates(
         candidates = extra,
@@ -127,12 +135,15 @@ suspend fun loadAutoplayTracks(
         limit = limit,
     ) ?: extra
 
-    return Result.success(ranked.map {
-        it.copy(
-            radioName = seedSong.radioName,
-            playbackSource = seedSong.playbackSource,
-            playbackSourceType = seedSong.playbackSourceType,
-            playbackSourceId = seedSong.playbackSourceId,
-        ).asQueueEntry(QueueTier.AUTOPLAY)
-    })
+    return Result.success(ranked.playingOnFrom(seedSong))
+}
+
+/** These as AutoPlay queues them: under the name of whatever [seed] was played from. */
+private fun List<Song>.playingOnFrom(seed: Song): List<Song> = map {
+    it.copy(
+        radioName = seed.radioName,
+        playbackSource = seed.playbackSource,
+        playbackSourceType = seed.playbackSourceType,
+        playbackSourceId = seed.playbackSourceId,
+    ).asQueueEntry(QueueTier.AUTOPLAY)
 }

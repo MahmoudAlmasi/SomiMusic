@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * An entity the user tapped in search results — a track, album, artist, or playlist.
+ * An entity the user tapped in search results — a track, video, album, artist, or playlist.
  *
  * Unlike raw query strings, these carry the exact identity (id, artwork, type) of what was
  * clicked, so recents render instantly with real cover art and tapping one navigates directly
@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class SearchHistoryEntity(
-    /** Unique id: videoId for tracks, browseId for albums/artists/playlists. */
+    /** Unique id: videoId for tracks and videos, browseId for albums/artists/playlists. */
     val id: String,
     /** Display title — song name, album name, artist name, etc. */
     val title: String,
@@ -28,12 +28,17 @@ data class SearchHistoryEntity(
 
 enum class EntityType {
     @SerialName("TRACK") TRACK,
+    /** Found on youtube.com, and played as the video it is. */
+    @SerialName("VIDEO") VIDEO,
     @SerialName("ALBUM") ALBUM,
     @SerialName("ARTIST") ARTIST,
     @SerialName("PLAYLIST") PLAYLIST,
     /** Any other page that opens rather than plays — a podcast show, for one. */
     @SerialName("OTHER") OTHER,
 }
+
+/** Whether it was found among YouTube's videos, which the search page lists apart. */
+val SearchHistoryEntity.isVideo: Boolean get() = entityType == EntityType.VIDEO
 
 /**
  * This entry with its type put right, if an older build got it wrong.
@@ -50,11 +55,7 @@ fun SearchHistoryEntity.withCorrectedType(): SearchHistoryEntity =
  * also stored as a TRACK (id "q:<term>") for backwards compatibility, and has
  * no video behind it.
  */
-fun SearchHistoryEntity.toSong(): Song? = if (entityType == EntityType.TRACK && !id.startsWith("q:")) {
-    Song(
-        videoId = id,
-        title = title,
-        artist = subtitle,
-        thumbnailUrl = artworkUrl,
-    )
-} else null
+fun SearchHistoryEntity.toSong(): Song? {
+    if (!isVideo && (entityType != EntityType.TRACK || id.startsWith("q:"))) return null
+    return Song(videoId = id, title = title, artist = subtitle, thumbnailUrl = artworkUrl, isVideo = isVideo)
+}

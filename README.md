@@ -14,7 +14,7 @@ word by word, and Karaoke for any song.
 </div>
 
 SomiMusic is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/). It speaks
-English, German and Persian, right to left where that is due.
+English and German.
 
 > [!IMPORTANT]
 > SomiMusic is not affiliated with, endorsed by or connected to YouTube, Google
@@ -54,7 +54,9 @@ works on one device at a time; ask for it to be unlocked when you change phones.
 
 **Playback**
 
-- Everything on YouTube Music, plus lossless audio from sources you configure.
+- Everything on YouTube Music, every other video on YouTube, and lossless audio
+  from sources you configure.
+- YouTube links open in it, from a browser or shared from any app.
 - Your own music: on the phone, on a NAS or Windows share, or on a WebDAV server
   such as Nextcloud.
 - Gapless playback, crossfade up to 12 seconds, and Automix, which matches beats
@@ -81,8 +83,8 @@ works on one device at a time; ask for it to be unlocked when you change phones.
 
 **Looks**
 
-- SomiMusic's own: ink and amber, Mona Sans and Vazirmatn, and Somi's glasses as
-  the button that plays. Six launcher icons to choose from.
+- SomiMusic's own: ink and amber, Mona Sans, and Somi's glasses as the button that
+  plays. Six launcher icons to choose from.
 - Animated album art, colours taken from the cover, widgets, and Replay: your
   week, month and year in music, worked out on the phone.
 

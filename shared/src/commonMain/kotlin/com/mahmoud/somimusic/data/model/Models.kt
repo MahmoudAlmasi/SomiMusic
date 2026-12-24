@@ -455,23 +455,23 @@ data class BrowseItem(
 sealed interface SearchResult {
     /** The promoted card returned only at the head of an unfiltered search. */
     data class TopTrack(val song: Song) : SearchResult
-    data class Track(val song: Song) : SearchResult
+    /** @property note what the source says about it besides, such as "2.5M views · 6 years ago". */
+    data class Track(val song: Song, val note: String? = null) : SearchResult
     data class Browse(val item: BrowseItem) : SearchResult
 }
 
 enum class SearchFilter(
-    val label: String,
     val params: String?,
     val requiresAuth: Boolean = false,
 ) {
     /** YouTube Music's mixed search page: songs, artists, albums and playlists. */
-    ALL("All", null),
-    SONGS("Songs", "EgWKAQIIAWoKEAkQChAFEAMQBA=="),
-    VIDEOS("Videos", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
-    ALBUMS("Albums", "EgWKAQIYAWoKEAkQChAFEAMQBA=="),
-    ARTISTS("Artists", "EgWKAQIgAWoKEAkQChAFEAMQBA=="),
-    PLAYLISTS("Playlists", "EgWKAQIoAWoKEAkQChAFEAMQBA=="),
-    LIBRARY("Library", "agIYBA==", requiresAuth = true);
+    ALL(null),
+    SONGS("EgWKAQIIAWoKEAkQChAFEAMQBA=="),
+    VIDEOS("EgWKAQIQAWoKEAkQChAFEAMQBA=="),
+    ALBUMS("EgWKAQIYAWoKEAkQChAFEAMQBA=="),
+    ARTISTS("EgWKAQIgAWoKEAkQChAFEAMQBA=="),
+    PLAYLISTS("EgWKAQIoAWoKEAkQChAFEAMQBA=="),
+    LIBRARY("agIYBA==", requiresAuth = true);
 }
 
 /** A card in a home-feed carousel: either a track (videoId) or an album/playlist (browseId). */
@@ -765,10 +765,10 @@ data class ArtistPage(
 enum class LikeStatus { LIKE, DISLIKE, INDIFFERENT }
 
 /** Who can see a playlist. YouTube's own three values, sent verbatim. */
-enum class PlaylistPrivacy(val label: String, val apiValue: String) {
-    PRIVATE("Private", "PRIVATE"),
-    UNLISTED("Unlisted", "UNLISTED"),
-    PUBLIC("Public", "PUBLIC"),
+enum class PlaylistPrivacy(val apiValue: String) {
+    PRIVATE("PRIVATE"),
+    UNLISTED("UNLISTED"),
+    PUBLIC("PUBLIC"),
 }
 
 /**

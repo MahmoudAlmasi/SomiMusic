@@ -22,9 +22,9 @@ sealed interface LinkRequest {
      * [play] separates the two. A spoken request is an instruction — it should
      * start the best match, not leave a list on screen for someone whose phone
      * is in their pocket — while a search *link* is a page somebody meant to
-     * show you.
+     * show you. [videos] is for one from youtube.com, whose results are videos.
      */
-    data class Search(val query: String, val play: Boolean) : LinkRequest
+    data class Search(val query: String, val play: Boolean, val videos: Boolean = false) : LinkRequest
 
     /** "Play music", with nothing said about what. */
     data object Resume : LinkRequest
@@ -133,14 +133,16 @@ object MusicLink {
             // Music writes "play this album" links.
             "watch" -> uri.getQueryParameter("v")?.let(::track) ?: playlist(list)
             "playlist" -> playlist(list)
-            // A Short and an embed are both a bare id in the path.
-            "shorts", "embed", "v" -> segments.getOrNull(1)?.let(::track)
+            // A Short, a past broadcast and an embed are all a bare id in the path.
+            "shorts", "live", "embed", "v" -> segments.getOrNull(1)?.let(::track)
             // `channel/UC…` is an artist; `browse/MPREb…` is a release. Both
             // are browse ids already, so neither needs rewriting.
             "channel", "browse" -> segments.getOrNull(1)?.takeIf { it.isNotBlank() }
                 ?.let(LinkRequest::Page)
             "search" -> uri.getQueryParameter("q")?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { LinkRequest.Search(it, play = false) }
+            "results" -> uri.getQueryParameter("search_query")?.trim()?.takeIf { it.isNotEmpty() }
+                ?.let { LinkRequest.Search(it, play = false, videos = true) }
             // A link to nothing in particular — music.youtube.com itself, an
             // account page. Opening the app on its own tab is the right answer,
             // and that has already happened by the time this is read.

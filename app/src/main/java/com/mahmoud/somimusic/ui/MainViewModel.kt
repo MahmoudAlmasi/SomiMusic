@@ -69,6 +69,7 @@ import com.mahmoud.somimusic.data.model.SubscriptionState
 import com.mahmoud.somimusic.data.model.UiState
 import com.mahmoud.somimusic.data.model.UserPlaylist
 import com.mahmoud.somimusic.data.model.SearchHistoryEntity
+import com.mahmoud.somimusic.data.model.isVideo
 import com.mahmoud.somimusic.data.model.EntityType
 import com.mahmoud.somimusic.data.settings.SearchHistory
 import com.mahmoud.somimusic.download.Downloads
@@ -118,8 +119,23 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-/** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
-enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
+/** What the Search tab searches, in the order the tab offers them. */
+enum class SearchSource {
+    /** YouTube Music's catalogue: songs, albums, artists, playlists and music videos. */
+    YOUTUBE_MUSIC,
+
+    /** youtube.com: every video there is, music or not. */
+    YOUTUBE,
+
+    /** The Local Music folder on this device. */
+    LIBRARY,
+
+    /** Every enabled addon at once. */
+    ADDONS;
+
+    /** Whether it answers with [MainViewModel.results], completions while typing included. */
+    val online: Boolean get() = this == YOUTUBE_MUSIC || this == YOUTUBE
+}
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -260,7 +276,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val typeaheadResults: StateFlow<List<SearchResult>> = _typeaheadResults.asStateFlow()
 
     /** Where the Search tab looks — see [setSearchSource]. */
-    private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE)
+    private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE_MUSIC)
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
     /**
@@ -347,6 +363,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private data class SearchSession(
         val key: String,
         val requestId: Long,
+        val source: SearchSource,
         val filter: SearchFilter,
         val continuation: String?,
     )
@@ -2317,8 +2334,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Recent searches, kept on device as rich entity records. */
-    val searchHistory: StateFlow<List<SearchHistoryEntity>> = SearchHistory.recent
+    /** Recent searches, kept on device as rich entity records: YouTube's videos while that is searched, else the rest. */
+    val searchHistory: StateFlow<List<SearchHistoryEntity>> =
+        combine(SearchHistory.recent, _searchSource) { recent, source ->
+            recent.filter { it.isVideo == (source == SearchSource.YOUTUBE) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchHistory.recent.value.filterNot { it.isVideo })
 
     /**
      * Records a full entity payload in the history — used when the user taps
@@ -2417,7 +2437,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun removeSearch(id: String) = SearchHistory.remove(id)
 
-    fun clearSearchHistory() = SearchHistory.clear()
+    /** Forgets the recent searches that [searchHistory] shows. */
+    fun clearSearchHistory() = SearchHistory.clear(videos = _searchSource.value == SearchSource.YOUTUBE)
 
     fun onQueryChange(newValue: String) {
         _query.value = newValue
@@ -2425,7 +2446,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             searchSubmitted = false
             _suggestions.value = emptyList()
             _typeaheadResults.value = emptyList()
-            _results.value = null
+            dropResults()
             addonSearchJob?.cancel()
             _addonResults.value = null
             // The list is about to switch from search results to recent
@@ -2439,7 +2460,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         searchSubmitted = false
         // The Library source answers from the device on every keystroke (see
         // [libraryResults]); YouTube's completions have nothing to add to it.
-        if (_searchSource.value != SearchSource.YOUTUBE) return
+        if (!_searchSource.value.online) return
         // While typing, surface text completions — the pipeline already feeds
         // them through [suggestRequests] and publishes results via typeahead.
         suggestRequests.tryEmit(newValue)
@@ -2499,7 +2520,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Points the Search tab at YouTube Music or at the Local Music folder.
+     * Points the Search tab at another [SearchSource].
      *
      * The query carries over: whatever is in the field is answered again by
      * the source just picked, so flipping is a way to compare the two rather
@@ -2513,9 +2534,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _searchScrollReset.value += 1
         when (source) {
             SearchSource.LIBRARY -> loadLibrarySongs()
-            SearchSource.YOUTUBE -> submitSearch()
+            // The other one's results are still in [results], and aren't an answer from this one.
+            SearchSource.YOUTUBE_MUSIC, SearchSource.YOUTUBE -> {
+                dropResults()
+                submitSearch()
+            }
             SearchSource.ADDONS -> if (_query.value.isNotBlank()) submitSearch()
         }
+    }
+
+    /** Takes the results away, and with them whatever is still on its way to join them. */
+    private fun dropResults() {
+        newestRequestId.incrementAndGet()
+        searchSession = null
+        _searchLoadingMore.value = false
+        _results.value = null
+    }
+
+    /** Looks for [term] on [source], for a link that names both. */
+    fun searchOn(source: SearchSource, term: String) {
+        _searchSource.value = source
+        dropResults()
+        searchFor(term)
     }
 
     /**
@@ -2563,42 +2603,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private data class SearchRequest(
         val query: String,
+        val source: SearchSource,
         val filter: SearchFilter,
         val requestId: Long,
         val refresh: Boolean = false,
     )
 
-    private fun cacheKey(query: String, filter: SearchFilter) = "${filter.name}:$query"
+    private fun cachePrefix(source: SearchSource, filter: SearchFilter) =
+        if (source == SearchSource.YOUTUBE) "${source.name}:" else "${filter.name}:"
 
     /**
      * The results of the longest earlier query this one starts with — near
      * enough to leave up while the narrower search runs.
      */
-    private fun prefixMatch(query: String, filter: SearchFilter): List<SearchResult>? {
-        val prefix = "${filter.name}:"
-        return searchCache.snapshot()
+    private fun prefixMatch(query: String, prefix: String): List<SearchResult>? =
+        searchCache.snapshot()
             .filterKeys { it.startsWith(prefix) && query.startsWith(it.removePrefix(prefix), true) }
             .maxByOrNull { it.key.length }
             ?.value
             ?.rows
-    }
 
     private fun runSearch(refresh: Boolean = false) {
         val query = _query.value
         if (query.isBlank()) {
-            // Nothing in flight can still be waiting to overwrite this: the
-            // id it would be checked against has already moved past it.
-            newestRequestId.incrementAndGet()
-            searchSession = null
-            _searchLoadingMore.value = false
-            _results.value = null
+            dropResults()
             return
         }
         val id = newestRequestId.incrementAndGet()
         _searchScrollReset.value += 1
         searchSession = null
         _searchLoadingMore.value = false
-        searchRequests.tryEmit(SearchRequest(query, _filter.value, id, refresh))
+        searchRequests.tryEmit(SearchRequest(query, _searchSource.value, _filter.value, id, refresh))
     }
 
     /**
@@ -2623,22 +2658,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun startSearchPipeline() = viewModelScope.launch {
         searchRequests
             .collectLatest { request ->
-                val key = cacheKey(request.query, request.filter)
+                val videos = request.source == SearchSource.YOUTUBE
+                val prefix = cachePrefix(request.source, request.filter)
+                val key = prefix + request.query
                 // Something to look at immediately: the exact answer if this
                 // query has been run before, otherwise the closest earlier
                 // one. Only fall back to a spinner with neither.
                 val exact = searchCache.get(key)
-                val cached = exact?.rows ?: prefixMatch(request.query, request.filter)
+                val cached = exact?.rows ?: prefixMatch(request.query, prefix)
                 _results.value = cached?.let { UiState.Success(it) } ?: UiState.Loading
                 // An explicit submit still has to reach the server even when
                 // the same query is cached: that call is what records it in
                 // the account's history.
                 if (exact != null && !request.refresh) {
-                    searchSession = SearchSession(key, request.requestId, request.filter, exact.continuation)
+                    searchSession = SearchSession(key, request.requestId, request.source, request.filter, exact.continuation)
                     return@collectLatest
                 }
 
-                if (request.filter.requiresAuth && !_signedIn.value) {
+                if (!videos && request.filter.requiresAuth && !_signedIn.value) {
                     _results.value = UiState.Error(text(R.string.library_sign_in_description))
                     return@collectLatest
                 }
@@ -2655,13 +2692,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // Signed in whenever there is an account: YouTube ranks a
                 // search by the listener's history, and an anonymous one is
                 // what filled results with songs the user never plays.
-                val result = YtMusicRepository.searchPage(request.query, request.filter, anonymous = false)
+                val result = if (videos) {
+                    YtMusicRepository.videoPage(request.query)
+                } else {
+                    YtMusicRepository.searchPage(request.query, request.filter, anonymous = false)
+                }
                 // A search that has been superseded shouldn't land on screen,
                 // whether it succeeded or failed.
                 if (request.requestId != newestRequestId.get()) return@collectLatest
                 _results.value = result.fold(
-                    onSuccess = { page -> published(page, key, request.requestId) },
-                    onFailure = { failure -> UiState.Error(failure.friendly()) },
+                    onSuccess = { page -> published(page, key, request) },
+                    // Signing in, which is what [friendly] advises on a refusal, is nothing to a video search.
+                    onFailure = { failure ->
+                        val refused = videos && Regex("403|429").containsMatchIn(failure.message.orEmpty())
+                        UiState.Error(if (refused) text(R.string.youtube_refused) else failure.friendly())
+                    },
                 )
             }
     }
@@ -2677,7 +2722,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_searchLoadingMore.value) return
         _searchLoadingMore.value = true
         viewModelScope.launch {
-            val next = YtMusicRepository.searchContinuation(token, session.filter)
+            val next = if (session.source == SearchSource.YOUTUBE) {
+                YtMusicRepository.videoContinuation(token)
+            } else {
+                YtMusicRepository.searchContinuation(token, session.filter)
+            }
             val stillCurrent = searchSession == session && session.requestId == newestRequestId.get()
             if (stillCurrent) {
                 next.onSuccess { page ->
@@ -2722,8 +2771,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .debounce(SUGGEST_DEBOUNCE_MS)
             .collectLatest { input ->
                 if (!stillWanted(input)) return@collectLatest
-                val fetched = YtMusicRepository.searchSuggestions(input).getOrNull()
-                    ?: return@collectLatest
+                val suggested = if (_searchSource.value == SearchSource.YOUTUBE) {
+                    YtMusicRepository.videoSuggestions(input)
+                } else {
+                    YtMusicRepository.searchSuggestions(input)
+                }
+                val fetched = suggested.getOrNull() ?: return@collectLatest
                 // Asked again on the way back; the field is live throughout.
                 if (!stillWanted(input)) return@collectLatest
                 _suggestions.value = listOf(input) +
@@ -2741,7 +2794,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         suggestRequests
             .debounce(TYPEAHEAD_MEDIA_DEBOUNCE_MS)
             .collectLatest { input ->
-                if (input.isBlank()) {
+                // The cards are YouTube Music's own. A video search has completions alone.
+                if (input.isBlank() || _searchSource.value != SearchSource.YOUTUBE_MUSIC) {
                     _typeaheadResults.value = emptyList()
                     return@collectLatest
                 }
@@ -2769,12 +2823,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun published(
         page: YtMusicRepository.SearchPage,
         key: String,
-        requestId: Long,
+        request: SearchRequest,
     ): UiState<List<SearchResult>> {
         val rows = page.rows
         if (rows.isEmpty()) return UiState.Error(text(R.string.no_results))
         searchCache.put(key, SearchCacheEntry(rows, page.continuation))
-        searchSession = SearchSession(key, requestId, _filter.value, page.continuation)
+        searchSession = SearchSession(key, request.requestId, request.source, request.filter, page.continuation)
         prefetchTopResult(rows)
         return UiState.Success(rows)
     }

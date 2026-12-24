@@ -1697,19 +1697,24 @@ private fun ArtistStatsRow(
         subscriberCountText?.let {
             StatChip(
                 icon = AppIcons.Person,
-                text = stringResource(R.string.subscribers, it.substringBefore(' ')),
+                text = stringResource(R.string.subscribers, leadingCount(it)),
                 palette = palette,
             )
         }
         monthlyListenerCount?.let {
             StatChip(
                 icon = AppIcons.GraphicEq,
-                text = stringResource(R.string.monthly_listeners, it.substringBefore(' ')),
+                text = stringResource(R.string.monthly_listeners, leadingCount(it)),
                 palette = palette,
             )
         }
     }
 }
+
+/** The number that a count of YouTube's opens with, short form and all: "1.2M" and "1,2 Mio.". */
+internal fun leadingCount(text: String): String = LEADING_COUNT.find(text)?.value ?: text.substringBefore(' ')
+
+private val LEADING_COUNT = Regex("""^[\d.,]+([KMB]\b|[\s\u00A0]?(Tsd|Mio|Mrd)\.)?""")
 
 @Composable
 private fun StatChip(icon: ImageVector, text: String, palette: ArtworkPalette) {

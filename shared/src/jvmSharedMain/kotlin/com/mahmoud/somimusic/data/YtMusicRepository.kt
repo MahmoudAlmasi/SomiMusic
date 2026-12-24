@@ -450,6 +450,30 @@ object YtMusicRepository {
         }
 
     /**
+     * One page of youtube.com's own results for [query]: any video there is,
+     * whether or not YouTube Music knows it.
+     */
+    suspend fun videoPage(query: String): Result<SearchPage> = call("videos", anonymous = true) {
+        InnertubeParser.parseVideoSearch(Innertube.webSearch(query)).let { SearchPage(it.rows, it.continuation) }
+    }
+
+    /** The next page of a [videoPage]. */
+    suspend fun videoContinuation(token: String): Result<SearchPage> = call("videos:continuation", anonymous = true) {
+        InnertubeParser.parseVideoSearch(Innertube.webSearchContinuation(token))
+            .let { SearchPage(it.rows, it.continuation) }
+    }
+
+    /** What youtube.com would complete [input] to, for typing in a video search. */
+    suspend fun videoSuggestions(input: String): Result<List<String>> = call("videos:suggest", anonymous = true) {
+        InnertubeParser.parseVideoSuggestions(Innertube.webSuggestions(input))
+    }
+
+    /** What youtube.com would go on to after a video: for one that YouTube Music has no radio for. */
+    suspend fun relatedVideos(videoId: String): Result<List<Song>> = call("videos:related:$videoId", anonymous = true) {
+        InnertubeParser.parseRelatedVideos(Innertube.webNext(videoId)).filterNot { it.videoId == videoId }
+    }
+
+    /**
      * The catalogue (audio-only) release of a music-video upload: YouTube
      * Music's own pairing when it has one (see [officialVersion]), otherwise
      * a search on the title and artist, taking the closest song match.
@@ -735,6 +759,15 @@ object YtMusicRepository {
         InnertubeParser.parseWatchQueue(Innertube.next(videoId))
             .firstOrNull { it.videoId == videoId }
             ?: error("no watch entry for $videoId")
+    }
+
+    /** The track a link points at: YouTube Music's own entry, or else the plain video. */
+    suspend fun linkedTrack(videoId: String): Result<Song> {
+        val known = trackLinks(videoId)
+        if (known.isSuccess) return known
+        return call("video:$videoId", anonymous = true) {
+            InnertubeParser.parseOEmbed(videoId, Innertube.oEmbed(videoId)) ?: error("no video $videoId")
+        }
     }
 
     /**
@@ -1318,7 +1351,8 @@ object YtMusicRepository {
 
     private const val HISTORY_MEMO_MS = 120_000L
 
-    private suspend fun <T> call(label: String, block: suspend () -> T): Result<T> =
+    /** @param anonymous asked without the account, so a refusal says nothing about the session. */
+    private suspend fun <T> call(label: String, anonymous: Boolean = false, block: suspend () -> T): Result<T> =
         withContext(Dispatchers.IO) {
             runCatching { block() }.recoverCatching { failure ->
                 // Context cookies can rotate while a process is alive. Refresh
@@ -1326,7 +1360,7 @@ object YtMusicRepository {
                 val rejected = failure.message?.contains("401") == true ||
                     failure.message?.contains("403") == true ||
                     failure.message?.contains("rejected", true) == true
-                if (!rejected || Innertube.cookie == null) throw failure
+                if (anonymous || !rejected || Innertube.cookie == null) throw failure
                 Log.w(TAG, "$label rejected; refreshing active session context once")
                 Innertube.refreshSessionScope()
                 block()

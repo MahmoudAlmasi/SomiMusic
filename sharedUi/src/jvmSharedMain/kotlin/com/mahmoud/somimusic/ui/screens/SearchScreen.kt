@@ -7,6 +7,7 @@ import com.mahmoud.somimusic.ui.components.SwipeToQueueBox
 import com.mahmoud.somimusic.ui.components.contextClick
 import androidx.compose.ui.unit.Dp
 import com.mahmoud.somimusic.sharedui.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -78,8 +79,9 @@ import com.mahmoud.somimusic.ui.components.SongRow
 import com.mahmoud.somimusic.ui.components.SearchPlayingBars
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.components.songListSkeleton
+import com.mahmoud.somimusic.ui.components.VideoRow
+import com.mahmoud.somimusic.ui.components.videoListSkeleton
 import com.mahmoud.somimusic.ui.icons.AppIcons
-import java.util.Locale
 import com.mahmoud.somimusic.ui.components.coverGround
 
 @Composable
@@ -136,6 +138,8 @@ fun SearchScreen(
      * YouTube. The phone's top bar flips this; the desktop never does.
      */
     searchingLibrary: Boolean = false,
+    /** Whether [results] are youtube.com's videos, which come without YouTube Music's categories. */
+    searchingVideos: Boolean = false,
     /** Whether the page is showing the enabled addons' combined results; see [addonResults]. */
     searchingAddons: Boolean = false,
     /** The Addons source's tracks for the submitted query; null until one is submitted. */
@@ -157,9 +161,10 @@ fun SearchScreen(
     /** Files on the device are a running order to play through, not a station seed. */
     onLibrarySongClick: (List<Song>, Int) -> Unit = onSongClick,
     /**
-     * The YouTube / Library switcher, full width at the head of the page. Up
-     * only while the field is empty: once something is typed the page is
-     * about the results, and the switcher would just push them down.
+     * What picks between the places to search, full width at the head of the
+     * page. It stays up over the results, since the same words asked of another
+     * one is what somebody who hasn't found it here wants next. Only while
+     * completions are listed does it make room for them.
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
 ) {
@@ -218,6 +223,8 @@ fun SearchScreen(
                         stringResource(Res.string.search_library_hint)
                     } else if (searchingAddons) {
                         stringResource(Res.string.search_addons_hint)
+                    } else if (searchingVideos) {
+                        stringResource(Res.string.search_videos_hint)
                     } else {
                         stringResource(Res.string.search_hint)
                     },
@@ -226,7 +233,8 @@ fun SearchScreen(
             }
             if (sourceSwitcher != null) {
                 AnimatedVisibility(
-                    visible = query.isEmpty(),
+                    visible = query.isEmpty() ||
+                        (!suggesting && (results != null || searchingLibrary || searchingAddons)),
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
@@ -238,12 +246,12 @@ fun SearchScreen(
             // The filters only mean something once there is a result set to narrow;
             // they stay up for an empty or failed search too, or picking a filter
             // that finds nothing would take away the control needed to leave it.
-            // They are YouTube's categories, so the Library source has none.
+            // They are YouTube Music's categories, so the other sources have none.
             // The same selector as the sources above it and a folder's tabs, so
             // the app has one look for "pick one of these".
-            if (results != null && !suggesting && !searchingLibrary && !searchingAddons) {
+            if (results != null && !suggesting && !searchingLibrary && !searchingAddons && !searchingVideos) {
                 PillSegmentedControl(
-                    options = SearchFilter.entries.map { it.label },
+                    options = SearchFilter.entries.map { it.localizedLabel() },
                     selectedIndex = filter.ordinal,
                     onSelect = { onFilterChange(SearchFilter.entries[it]) },
                     modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
@@ -275,7 +283,8 @@ fun SearchScreen(
                 )
                 suggesting -> {
                     searchSuggestions(
-                        suggestions = suggestions,
+                        // Three above YouTube Music's playable cards, and as many as there are where none follow.
+                        suggestions = if (searchingVideos) suggestions else suggestions.take(1 + 3),
                         // Picking one is done typing, so the keyboard comes down
                         // with it and the results get the whole screen.
                         onClick = { term ->
@@ -299,7 +308,11 @@ fun SearchScreen(
                     }
                 }
                 results == null -> if (history.isEmpty()) {
-                    item { MessageState(stringResource(Res.string.search_empty)) }
+                    item {
+                        MessageState(
+                            stringResource(if (searchingVideos) Res.string.search_videos_empty else Res.string.search_empty),
+                        )
+                    }
                 } else {
                     recentSearches(
                         history = history,
@@ -312,8 +325,30 @@ fun SearchScreen(
                         onSongSwipe = onSongSwipe,
                     )
                 }
-                results is UiState.Loading -> songListSkeleton(circular = filter == SearchFilter.ARTISTS)
+                results is UiState.Loading -> if (searchingVideos) {
+                    videoListSkeleton()
+                } else {
+                    songListSkeleton(circular = filter == SearchFilter.ARTISTS)
+                }
                 results is UiState.Error -> item { MessageState(results.message) }
+                results is UiState.Success && searchingVideos -> {
+                    val rows = results.data.filterIsInstance<SearchResult.Track>()
+                    val videos = rows.map { it.song }
+                    val isCurrentRow = playingRowMatcher(videos, currentSong)
+                    itemsIndexed(rows, key = { _, row -> "video_${row.song.videoId}" }) { index, row ->
+                        val current = isCurrentRow(row.song)
+                        VideoRow(
+                            song = row.song,
+                            note = row.note,
+                            onClick = { onSongClick(videos, index) },
+                            onLongPress = { onSongLongPress(row.song) },
+                            onSwipeToQueue = { onSongSwipe(row.song) },
+                            isCurrent = current,
+                            isPlaying = isPlaying && current,
+                        )
+                    }
+                    if (loadingMore) videoListSkeleton(count = 2, keyPrefix = "skeleton:video:more")
+                }
                 results is UiState.Success -> {
                     val tracks = results.data
                         .mapNotNull { row -> when (row) {
@@ -341,9 +376,9 @@ fun SearchScreen(
                     }
                     searchSections(results.data, filter).forEach { section ->
                         section.title?.let { title ->
-                            item(key = "search-section:$title") {
+                            item(key = "search-section:${title.key}") {
                                 Text(
-                                    text = title,
+                                    text = stringResource(title),
                                     modifier = Modifier.padding(
                                         start = PAGE_GUTTER,
                                         end = PAGE_GUTTER,
@@ -406,17 +441,50 @@ fun SearchScreen(
     }
 }
 
-private data class SearchSection(val title: String?, val rows: List<SearchResult>)
+private data class SearchSection(val title: StringResource?, val rows: List<SearchResult>)
+
+/** What a category of YouTube Music's is called in the app's language. */
+@Composable
+fun SearchFilter.localizedLabel(): String = stringResource(
+    when (this) {
+        SearchFilter.ALL -> Res.string.filter_all
+        SearchFilter.SONGS -> Res.string.songs
+        SearchFilter.VIDEOS -> Res.string.videos
+        SearchFilter.ALBUMS -> Res.string.albums
+        SearchFilter.ARTISTS -> Res.string.artists
+        SearchFilter.PLAYLISTS -> Res.string.playlists
+        SearchFilter.LIBRARY -> Res.string.library
+    },
+)
+
+/** What one hit is, for a row that has nothing else to say under its title. */
+private val EntityType.kind: StringResource
+    get() = when (this) {
+        EntityType.TRACK -> Res.string.kind_song
+        EntityType.VIDEO -> Res.string.kind_video
+        EntityType.ALBUM -> Res.string.kind_album
+        EntityType.ARTIST -> Res.string.kind_artist
+        EntityType.PLAYLIST -> Res.string.kind_playlist
+        EntityType.OTHER -> Res.string.kind_page
+    }
+
+private val BrowseType.kind: StringResource
+    get() = when (this) {
+        BrowseType.ALBUM -> Res.string.kind_album
+        BrowseType.ARTIST -> Res.string.kind_artist
+        BrowseType.PLAYLIST -> Res.string.kind_playlist
+        BrowseType.OTHER -> Res.string.kind_page
+    }
 
 /** The unfiltered page is useful only when its mixed result types are readable at a glance. */
 private fun searchSections(rows: List<SearchResult>, filter: SearchFilter): List<SearchSection> {
     if (filter != SearchFilter.ALL) return listOf(SearchSection(null, rows))
     return listOf(
-        SearchSection("Songs", rows.filterIsInstance<SearchResult.Track>()),
-        SearchSection("Artists", rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.ARTIST }),
-        SearchSection("Albums", rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.ALBUM }),
-        SearchSection("Playlists", rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.PLAYLIST }),
-        SearchSection("More", rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.OTHER }),
+        SearchSection(Res.string.songs, rows.filterIsInstance<SearchResult.Track>()),
+        SearchSection(Res.string.artists, rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.ARTIST }),
+        SearchSection(Res.string.albums, rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.ALBUM }),
+        SearchSection(Res.string.playlists, rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.PLAYLIST }),
+        SearchSection(Res.string.more, rows.filterIsInstance<SearchResult.Browse>().filter { it.item.type == BrowseType.OTHER }),
     ).filter { it.rows.isNotEmpty() }
 }
 
@@ -596,9 +664,8 @@ private fun LazyListScope.searchSuggestions(
     // its text or icon treatment.
     item(key = "suggestions:top-inset") { Spacer(Modifier.height(8.dp)) }
     // Skip the echo of the typed text (element 0) — it's already visible in
-    // the search field itself — and cap at N so the list stays compact above
-    // the playable-media cards.
-    itemsIndexed(suggestions.drop(1).take(3), key = { _, term -> "suggest:$term" }) { _, term ->
+    // the search field itself.
+    itemsIndexed(suggestions.drop(1), key = { _, term -> "suggest:$term" }) { _, term ->
         SuggestionRow(
             term = term,
             isQueryAction = false,
@@ -840,7 +907,7 @@ private fun LazyListScope.recentSearches(
         val song = entity.toSong()
         RecentSearchEntityRow(
             entity = entity,
-            isCurrent = entity.entityType == EntityType.TRACK && entity.id == currentSong?.videoId,
+            isCurrent = song != null && entity.id == currentSong?.videoId,
             isPlaying = isPlaying,
             onClick = { onClick(entity) },
             onLongPress = song?.let { { onSongLongPress(it) } },
@@ -923,7 +990,7 @@ private fun LazyListScope.recentAddonSearches(
 }
 
 /**
- * Spotify-style entity row: square thumbnail, bold title, subtitle with type,
+ * Spotify-style entity row: thumbnail, bold title, subtitle with type,
  * and a removal button. Tapping navigates to the entity or plays it directly;
  * holding a track opens its menu.
  */
@@ -955,12 +1022,13 @@ private fun RecentSearchEntityRow(
                 .padding(start = PAGE_GUTTER, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(52.dp)) {
+            Box(Modifier.trackArtSize(52.dp, entity.entityType == EntityType.VIDEO)) {
                 AsyncImage(
-                    model = entity.artworkUrl,
+                    model = entity.artworkUrl.artworkAt(ROW_ART_PX),
                     contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(52.dp)
+                        .matchParentSize()
                         .clip(RoundedCornerShape(8.dp))
                         .thumbnailBorder(RoundedCornerShape(8.dp))
                         .coverGround(),
@@ -980,7 +1048,7 @@ private fun RecentSearchEntityRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = entity.subtitle.inReadingOrder().ifBlank { entity.entityType.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
+                    text = entity.subtitle.inReadingOrder().ifBlank { stringResource(entity.entityType.kind) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1048,7 +1116,7 @@ private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() ->
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = item.subtitle.inReadingOrder().ifBlank { item.type.name.lowercase(Locale.ROOT).replaceFirstChar { it.uppercase(Locale.ROOT) } },
+                text = item.subtitle.inReadingOrder().ifBlank { stringResource(item.type.kind) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
