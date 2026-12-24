@@ -15,6 +15,7 @@ import com.mahmoud.somimusic.data.model.LibraryState
 import com.mahmoud.somimusic.data.model.LikeStatus
 import com.mahmoud.somimusic.data.model.MoodGenre
 import com.mahmoud.somimusic.data.model.MoodGenreSection
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.SearchResult
 import com.mahmoud.somimusic.data.model.ShelfItem
 import com.mahmoud.somimusic.data.model.shelfLayoutFor
@@ -166,9 +167,8 @@ object InnertubeParser {
      * that hasn't begun, have none, and nothing to play to its end.
      */
     fun parseVideoSearch(response: JsonObject): SearchPage {
-        val seen = HashSet<String>()
-        val rows = collectRenderers(response, "videoRenderer").mapNotNull(::webVideo).filter { seen.add(it.song.videoId) }
-        return SearchPage(rows, continuationToken(response))
+        val rows = collectRenderers(response, "videoRenderer").mapNotNull { webVideo(it) }
+        return SearchPage(rows.distinctBy { it.song.videoId }, continuationToken(response))
     }
 
     /**
@@ -178,9 +178,42 @@ object InnertubeParser {
      */
     fun parseRelatedVideos(response: JsonObject): List<Song> {
         val beside = response.o("contents").o("twoColumnWatchNextResults").o("secondaryResults") ?: return emptyList()
-        val rows = collectRenderers(beside, "lockupViewModel").mapNotNull(::lockupVideo) +
-            collectRenderers(beside, "compactVideoRenderer").mapNotNull { webVideo(it)?.song }
-        return rows.distinctBy { it.videoId }
+        val rows = collectRenderers(beside, "lockupViewModel").mapNotNull { lockupVideo(it) } +
+            collectRenderers(beside, "compactVideoRenderer").mapNotNull { webVideo(it) }
+        return rows.map { it.song }.distinctBy { it.videoId }
+    }
+
+    /**
+     * The "Videos" tab of a channel's page on youtube.com, as the page of an artist
+     * whose videos stand where the songs would be.
+     */
+    fun parseChannel(channelId: String, response: JsonObject): ArtistPage {
+        val about = response.o("metadata").o("channelMetadataRenderer")
+        val name = about.s("title")?.withoutTopic()?.takeIf { it.isNotBlank() }
+        val videos = parseChannelVideos(ArtistRef(name.orEmpty(), channelId), response)
+        return ArtistPage(
+            songs = emptyList(),
+            moreSongsBrowseId = null,
+            sections = emptyList(),
+            thumbnailUrl = about.o("avatar").a("thumbnails").best(),
+            name = name,
+            description = about.s("description")?.takeIf { it.isNotBlank() },
+            videos = videos.rows.filterIsInstance<SearchResult.Track>(),
+            moreVideos = videos.continuation,
+        )
+    }
+
+    /**
+     * One page of a channel's videos, the first or one that followed it. The rows
+     * don't say whose they are, as the page they are on is [channel]'s.
+     */
+    fun parseChannelVideos(channel: ArtistRef, response: JsonObject): SearchPage {
+        val rows = collectRenderers(response, "richItemRenderer").mapNotNull { item ->
+            val content = item.o("content")
+            content.o("videoRenderer")?.let { webVideo(it, channel) }
+                ?: content.o("lockupViewModel")?.let { lockupVideo(it, channel) }
+        }
+        return SearchPage(rows.distinctBy { it.song.videoId }, continuationToken(response))
     }
 
     /**
@@ -207,24 +240,31 @@ object InnertubeParser {
             artist = response.s("author_name").orEmpty().withoutTopic(),
             thumbnailUrl = response.s("thumbnail_url"),
             isVideo = true,
+            playbackSourceType = PlaybackSourceType.YOUTUBE,
         )
     }
 
-    private fun webVideo(renderer: JsonObject): SearchResult.Track? {
+    private fun webVideo(renderer: JsonObject, channel: ArtistRef? = null): SearchResult.Track? {
+        if (isForMembers(renderer)) return null
         val videoId = renderer.s("videoId") ?: return null
         val title = renderer.o("title").words().takeIf { it.isNotBlank() } ?: return null
         val length = renderer.o("lengthText").words().takeIf { it.matches(VIDEO_LENGTH) } ?: return null
         val owner = renderer.o("ownerText") ?: renderer.o("longBylineText") ?: renderer.o("shortBylineText")
-        val note = listOf(renderer.o("shortViewCountText") ?: renderer.o("viewCountText"), renderer.o("publishedTimeText"))
-            .map { it.words() }.filter { it.isNotBlank() }
         return SearchResult.Track(
-            song = videoSong(videoId, title, owner.words(), owner.findString("browseId"), length, renderer.o("thumbnail").a("thumbnails").best()),
-            note = note.joinToString(" · ").ifEmpty { null },
+            song = videoSong(
+                videoId, title,
+                channel = channel ?: ArtistRef(owner.words(), owner.findString("browseId")),
+                length = length,
+                thumbnailUrl = renderer.o("thumbnail").a("thumbnails").best(),
+            ),
+            note = noteOf(
+                listOf((renderer.o("shortViewCountText") ?: renderer.o("viewCountText")).words(), renderer.o("publishedTimeText").words()),
+            ),
         )
     }
 
-    private fun lockupVideo(model: JsonObject): Song? {
-        if (model.s("contentType") != "LOCKUP_CONTENT_TYPE_VIDEO") return null
+    private fun lockupVideo(model: JsonObject, channel: ArtistRef? = null): SearchResult.Track? {
+        if (model.s("contentType") != "LOCKUP_CONTENT_TYPE_VIDEO" || isForMembers(model)) return null
         val videoId = model.s("contentId") ?: return null
         val card = model.o("metadata").o("lockupMetadataViewModel")
         val title = card.o("title").s("content")?.takeIf { it.isNotBlank() } ?: return null
@@ -232,26 +272,41 @@ object InnertubeParser {
         // The badge in the picture's corner says how long it is, or that it is live.
         val length = collectRenderers(picture, "thumbnailBadgeViewModel")
             .firstNotNullOfOrNull { badge -> badge.s("text")?.takeIf { it.matches(VIDEO_LENGTH) } } ?: return null
-        val channel = card.o("metadata").o("contentMetadataViewModel").a("metadataRows")?.firstOrNull()
-            .a("metadataParts")?.firstOrNull().o("text").s("content").orEmpty()
-        return videoSong(
-            videoId, title, channel,
-            channelId = card.o("image").findString("browseId"),
-            length = length,
-            thumbnailUrl = picture.o("thumbnailViewModel").o("image").a("sources").best(),
+        // Whose it is, then how often it was watched and when it came out. On the
+        // channel's own page there is only the second of the two.
+        val lines = card.o("metadata").o("contentMetadataViewModel").a("metadataRows").orEmpty().map { row ->
+            row.a("metadataParts").orEmpty().map { it.o("text").s("content").orEmpty() }
+        }.filter { it.isNotEmpty() }
+        val said = if (channel == null) lines.drop(1) else lines
+        return SearchResult.Track(
+            song = videoSong(
+                videoId, title,
+                channel = channel ?: ArtistRef(lines.firstOrNull()?.firstOrNull().orEmpty(), card.o("image").findString("browseId")),
+                length = length,
+                thumbnailUrl = picture.o("thumbnailViewModel").o("image").a("sources").best(),
+            ),
+            note = noteOf(said.lastOrNull().orEmpty()),
         )
     }
+
+    /** Whether a badge says that only the paying members of its channel can play a video. */
+    private fun isForMembers(video: JsonObject): Boolean =
+        (collectRenderers(video, "metadataBadgeRenderer").map { it.s("style") } +
+            collectRenderers(video, "badgeViewModel").map { it.s("badgeStyle") })
+            .any { "MEMBERS_ONLY" in it.orEmpty() }
+
+    private fun noteOf(parts: List<String>): String? =
+        parts.filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null }
 
     private fun videoSong(
         videoId: String,
         title: String,
-        channel: String,
-        channelId: String?,
+        channel: ArtistRef,
         length: String,
         thumbnailUrl: String?,
     ): Song {
-        val name = channel.withoutTopic()
-        val id = channelId?.takeIf { it.startsWith("UC") }
+        val name = channel.name.withoutTopic()
+        val id = channel.browseId?.takeIf { it.startsWith("UC") }
         return Song(
             videoId = videoId,
             title = title,
@@ -261,6 +316,7 @@ object InnertubeParser {
             artistId = id,
             artists = if (id != null && name.isNotBlank()) listOf(ArtistRef(name, id)) else emptyList(),
             isVideo = true,
+            playbackSourceType = PlaybackSourceType.YOUTUBE,
         )
     }
 

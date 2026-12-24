@@ -1724,12 +1724,13 @@ private fun SomiMusicApp(
     }
 
     /**
-     * Plays a video found on youtube.com. It was picked for the video that it is,
-     * so the setting that puts songs in place of music videos leaves it alone.
+     * Plays a video from youtube.com. It was picked for the video that it is, so the
+     * setting that puts songs in place of music videos leaves it alone. [title] and
+     * [id] are where on YouTube it was: a channel, a link, or its search.
      */
-    val playVideo: (Song) -> Unit = { video ->
+    fun playVideo(video: Song, title: String = youTubeLabel, id: String? = null) {
         MusicOnlyPlayback.keep(video.videoId)
-        playRadio(video, QueueSource(youTubeLabel, PlaybackSourceType.SEARCH))
+        playRadio(video, QueueSource(title, PlaybackSourceType.YOUTUBE, id))
     }
 
     /** Plays a search hit, and keeps it among the recent searches. */
@@ -1766,11 +1767,14 @@ private fun SomiMusicApp(
                 .map { originalController.getMediaItemAt(it) }
                 .filterNot { it.fromAutoplay }
                 .map { it.mediaId }
+            // One from youtube.com leads on to what YouTube puts beside it, and stays the video it is.
+            val fromYouTube = song.playbackSourceType == PlaybackSourceType.YOUTUBE
+            if (fromYouTube) MusicOnlyPlayback.keep(song.videoId)
             scope.launch {
                 val seed = song.copy(
                     radioName = song.title,
                     playbackSource = song.title,
-                    playbackSourceType = PlaybackSourceType.SHARED_LINK,
+                    playbackSourceType = if (fromYouTube) PlaybackSourceType.YOUTUBE else PlaybackSourceType.SHARED_LINK,
                     playbackSourceId = song.videoId,
                 )
                 val related = loadAutoplayTracks(
@@ -2110,6 +2114,8 @@ private fun SomiMusicApp(
                         context.getString(R.string.couldnt_open_link),
                         Toast.LENGTH_SHORT,
                     ).show()
+                } else if (request.fromYouTube && song.isVideo) {
+                    playVideo(song, sharedLinkLabel, song.videoId)
                 } else {
                     // A link is one song named on purpose, which is exactly the
                     // case [playRadio] exists for: play it and let AutoPlay
@@ -2997,6 +3003,20 @@ private fun SomiMusicApp(
                             ),
                         )
                     }
+                    PlaybackSourceType.YOUTUBE -> {
+                        viewModel.closeMoodGenre()
+                        when {
+                            sourceId == null -> {
+                                viewModel.setSearchSource(SearchSource.YOUTUBE)
+                                selectedTab = TAB_SEARCH
+                            }
+                            // Out of a channel's list, or one video that everything after it goes on from.
+                            sourceId.startsWith("UC") -> viewModel.openDetail(sourceId, sourceTitle)
+                            else -> context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$sourceId")),
+                            )
+                        }
+                    }
                     // Handled inside NowPlayingScreen by opening its queue.
                     PlaybackSourceType.QUEUE -> Unit
                 }
@@ -3512,9 +3532,13 @@ private fun SomiMusicApp(
                                         refusedByHost()
                                         return
                                     }
+                                    // A channel with no songs of its own lists its videos instead,
+                                    // and they play as the videos that they are.
+                                    val videos = page.videos.isNotEmpty()
+                                    if (videos) MusicOnlyPlayback.keep(songs.map { it.videoId })
                                     val source = QueueSource(
                                         page.title,
-                                        PlaybackSourceType.BROWSE,
+                                        if (videos) PlaybackSourceType.YOUTUBE else PlaybackSourceType.BROWSE,
                                         page.browseId,
                                     )
                                     val selected = songs.getOrNull(index)
@@ -3585,7 +3609,11 @@ private fun SomiMusicApp(
                                     },
                                     onSectionItemClick = { item ->
                                         val video = shelfSong(item)?.takeIf { item.browseId == null }
-                                        if (video != null) {
+                                        val hasSongs = !(page.songs as? UiState.Success)?.data.isNullOrEmpty()
+                                        if (video != null && page.type == BrowseType.ARTIST && !hasSongs) {
+                                            // No musician, but somebody on YouTube.
+                                            playVideo(video, page.title, page.browseId)
+                                        } else if (video != null) {
                                             // An artist's Videos shelf plays, from the page it is on.
                                             playRadio(video, QueueSource(page.title, PlaybackSourceType.BROWSE, page.browseId))
                                         } else {
@@ -3606,9 +3634,10 @@ private fun SomiMusicApp(
                                     searching = detailSearching && page.browseId == detail?.browseId,
                                     onSearchingChange = { detailSearching = it },
                                     onArtistClick = { id, name ->
-                                        viewModel.openDetail(id, name, "Artist", null, BrowseType.ARTIST)
+                                        viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
                                     },
                                     onAddSuggested = { song -> viewModel.addSuggestedSong(page.browseId, song) },
+                                    onMoreVideos = { viewModel.loadMoreChannelVideos(page.browseId) },
                                     // Saving is an account action, so it isn't offered to a
                                     // guest at all — same as the like and add-to-playlist rows
                                     // in the track menu.

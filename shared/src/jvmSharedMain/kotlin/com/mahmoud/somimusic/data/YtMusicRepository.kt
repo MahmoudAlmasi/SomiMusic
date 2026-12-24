@@ -8,6 +8,7 @@ import com.mahmoud.somimusic.data.model.AccountChannel
 import com.mahmoud.somimusic.data.model.isExactArtistMatch
 import com.mahmoud.somimusic.data.model.normalizedArtistName
 import com.mahmoud.somimusic.data.model.ArtistPage
+import com.mahmoud.somimusic.data.model.ArtistRef
 import com.mahmoud.somimusic.data.model.BrowseType
 import com.mahmoud.somimusic.data.model.HomeFeed
 import com.mahmoud.somimusic.data.model.HomeShelf
@@ -468,7 +469,7 @@ object YtMusicRepository {
         InnertubeParser.parseVideoSuggestions(Innertube.webSuggestions(input))
     }
 
-    /** What youtube.com would go on to after a video: for one that YouTube Music has no radio for. */
+    /** What youtube.com would go on to after a video, for one that was found there. */
     suspend fun relatedVideos(videoId: String): Result<List<Song>> = call("videos:related:$videoId", anonymous = true) {
         InnertubeParser.parseRelatedVideos(Innertube.webNext(videoId)).filterNot { it.videoId == videoId }
     }
@@ -1234,8 +1235,41 @@ object YtMusicRepository {
             val fullShelves = shelvesDeferred.awaitAll()
             val resolvedSongs = if (!fullSongs.isNullOrEmpty()) fullSongs else page.songs
             page.copy(songs = resolvedSongs, sections = fullShelves)
-        }
+        }.let { if (it.songs.isEmpty()) it.withVideosOf(browseId) else it }
     }
+
+    /**
+     * A channel with no songs isn't a musician's, and YouTube Music shows little of it
+     * or nothing. youtube.com lists everything it uploaded, which is then the page.
+     */
+    private suspend fun ArtistPage.withVideosOf(channelId: String): ArtistPage {
+        if (!channelId.startsWith("UC")) return this
+        val channel = try {
+            InnertubeParser.parseChannel(channelId, Innertube.webChannelVideos(channelId))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "no videos of channel $channelId: ${e.message}")
+            return this
+        }
+        if (channel.videos.isEmpty()) return this
+        return copy(
+            // YouTube Music's own row of its videos would only be the same ones again.
+            sections = sections.filterNot { shelf -> shelf.items.all { it.isVideo } },
+            thumbnailUrl = thumbnailUrl ?: channel.thumbnailUrl,
+            name = name ?: channel.name,
+            description = description ?: channel.description,
+            videos = channel.videos,
+            moreVideos = channel.moreVideos,
+        )
+    }
+
+    /** What follows the [ArtistPage.videos] of [channel] so far. */
+    suspend fun moreChannelVideos(channel: ArtistRef, token: String): Result<SearchPage> =
+        call("channel:${channel.browseId}", anonymous = true) {
+            InnertubeParser.parseChannelVideos(channel, Innertube.webBrowseContinuation(token))
+                .let { SearchPage(it.rows, it.continuation) }
+        }
 
     /**
      * The artist's landing page alone — one request. [artistPage] goes on to

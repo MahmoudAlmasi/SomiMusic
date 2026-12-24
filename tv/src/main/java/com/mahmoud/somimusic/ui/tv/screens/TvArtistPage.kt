@@ -97,7 +97,9 @@ internal fun TvArtistContent(
     onNavigateToDetail: (browseId: String, title: String, subtitle: String, thumbnailUrl: String?, type: BrowseType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val songs = (page?.songs as? UiState.Success)?.data.orEmpty()
+    val videos = remember(page?.videos) { page?.videos.orEmpty().map { it.song } }
+    // A channel with no songs of its own plays what it uploaded.
+    val songs = (page?.songs as? UiState.Success)?.data.orEmpty().ifEmpty { videos }
     val sections = page?.sections.orEmpty()
     val topRelease = remember(sections) { sections.topRelease() }
 
@@ -172,7 +174,25 @@ internal fun TvArtistContent(
                     }
                 }
 
-                if (songs.isNotEmpty()) {
+                if (videos.isNotEmpty()) {
+                    item(key = "videos", contentType = "section") {
+                        TvShelf(
+                            title = "Videos",
+                            items = page?.videos.orEmpty(),
+                            key = { it.song.videoId },
+                        ) { row ->
+                            TvLockup(
+                                title = row.song.title,
+                                subtitle = row.note,
+                                artworkUrl = row.song.thumbnailUrl,
+                                width = 200.dp,
+                                aspectRatio = 16f / 9f,
+                                onClick = { onPlay(videos, videos.indexOf(row.song)) },
+                                onLongClick = { onSongMenu(row.song) },
+                            )
+                        }
+                    }
+                } else if (songs.isNotEmpty()) {
                     item(key = "topSongs", contentType = "topSongs") {
                         val top = remember(songs) { songs.take(MaxTopSongs) }
                         val columns = remember(top) { top.chunked(SongsPerColumn) }

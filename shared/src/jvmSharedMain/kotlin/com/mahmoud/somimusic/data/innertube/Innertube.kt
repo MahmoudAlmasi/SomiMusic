@@ -108,6 +108,9 @@ object Innertube {
     /** The filter behind youtube.com's own "Videos": no channels, playlists or Shorts. */
     private const val WEB_SEARCH_VIDEOS = "EgIQAQ=="
 
+    /** The "Videos" tab of a channel's page: no Shorts, and nothing that is still on air. */
+    private const val WEB_CHANNEL_VIDEOS = "EgZ2aWRlb3PyBgQKAjoA"
+
     /**
      * The Android Music client, which is the only one YouTube serves its timed
      * lyrics to — see [browseMobile]. Everything else in the app keeps asking
@@ -699,6 +702,17 @@ object Innertube {
 
     /** The next page of a [webSearch]. */
     suspend fun webSearchContinuation(token: String): JsonObject = postWeb("search", region = searchRegion) {
+        put("continuation", token)
+    }
+
+    /** A channel's own videos, newest first, with what the channel says about itself. */
+    suspend fun webChannelVideos(channelId: String): JsonObject = postWeb("browse", attempts = 2) {
+        put("browseId", channelId)
+        put("params", WEB_CHANNEL_VIDEOS)
+    }
+
+    /** The next page of [webChannelVideos]. */
+    suspend fun webBrowseContinuation(token: String): JsonObject = postWeb("browse", attempts = 2) {
         put("continuation", token)
     }
 

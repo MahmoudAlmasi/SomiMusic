@@ -115,7 +115,10 @@ object MusicOnlyPlayback {
     fun forgetExcept(videoIds: Set<String>) = decide { settled.update { it intersect videoIds } }
 
     /** The listener switched to [videoId] by hand. */
-    fun keep(videoId: String) = decide { kept.update { it + videoId } }
+    fun keep(videoId: String) = keep(listOf(videoId))
+
+    /** The same for videos out of youtube.com, which are picked and queued for what they are. */
+    fun keep(videoIds: Collection<String>) = decide { kept.update { it + videoIds } }
 
     /** The listener switched away from [videoId] by hand. */
     fun letGo(videoId: String) = decide { kept.update { it - videoId } }

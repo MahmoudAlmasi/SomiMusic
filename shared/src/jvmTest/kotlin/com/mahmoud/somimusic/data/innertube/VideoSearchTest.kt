@@ -1,5 +1,7 @@
 package com.mahmoud.somimusic.data.innertube
 
+import com.mahmoud.somimusic.data.model.ArtistRef
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.SearchResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -21,9 +23,11 @@ class VideoSearchTest {
         length: String?,
         views: String = "8.4K views",
         age: String = "1 year ago",
+        badge: String? = null,
     ) = """
         { "videoRenderer": {
           "videoId": "$id",
+          ${badge?.let { """"badges": [ { "metadataBadgeRenderer": { "style": "$it", "label": "Members only" } } ],""" }.orEmpty()}
           "thumbnail": { "thumbnails": [
             { "url": "https://i.ytimg.com/vi/$id/hq720.jpg?sqp=small", "width": 360, "height": 202 },
             { "url": "https://i.ytimg.com/vi/$id/hq720.jpg?sqp=large", "width": 720, "height": 404 }
@@ -48,6 +52,7 @@ class VideoSearchTest {
             ${video("volcano0001", "How a volcano works", "Earth in Slow Motion", "6:40")},
             ${video("livecam0002", "The crater, live", "Earth in Slow Motion", length = null)},
             ${video("evening0003", "An evening at the opera", "Somi Opera - Topic", "2:55:46", "1.2M views", "6 years ago")},
+            ${video("members0004", "Before anybody else", "Earth in Slow Motion", "9:59", badge = "BADGE_STYLE_TYPE_MEMBERS_ONLY")},
             ${video("volcano0001", "How a volcano works", "Earth in Slow Motion", "6:40")}
           ] } },
           ${next("page-two")}
@@ -97,7 +102,13 @@ class VideoSearchTest {
         assertEquals("page-three", page.continuation)
     }
 
-    private fun related(id: String, badge: String, type: String = "LOCKUP_CONTENT_TYPE_VIDEO") = """
+    private fun related(
+        id: String,
+        badge: String,
+        type: String = "LOCKUP_CONTENT_TYPE_VIDEO",
+        channel: String? = "Earth in Slow Motion",
+        under: String = "",
+    ) = """
         { "lockupViewModel": {
           "contentId": "$id", "contentType": "$type",
           "contentImage": { "thumbnailViewModel": {
@@ -112,8 +123,9 @@ class VideoSearchTest {
               "innertubeCommand": { "browseEndpoint": { "browseId": "UCearth" } }
             } } } } },
             "metadata": { "contentMetadataViewModel": { "metadataRows": [
-              { "metadataParts": [ { "text": { "content": "Earth in Slow Motion" } } ] },
+              ${channel?.let { """{ "metadataParts": [ { "text": { "content": "$it" } } ] },""" }.orEmpty()}
               { "metadataParts": [ { "text": { "content": "1M views" } }, { "text": { "content": "2 years ago" } } ] }
+              $under
             ] } }
           } }
         } }"""
@@ -142,6 +154,60 @@ class VideoSearchTest {
         assertEquals("UCearth", lava.artistId)
         assertEquals("12:34", lava.durationText)
         assertTrue(lava.isVideo)
+        // Which is how playing on from it asks YouTube again, and not YouTube Music.
+        assertEquals(PlaybackSourceType.YOUTUBE, lava.playbackSourceType)
+    }
+
+    @Test
+    fun aChannel_isThePageOfWhatItUploaded() {
+        val page = InnertubeParser.parseChannel(
+            "UCearth",
+            json(
+                """
+                { "contents": { "twoColumnBrowseResultsRenderer": { "tabs": [
+                    { "tabRenderer": { "title": "Home" } },
+                    { "tabRenderer": { "title": "Videos", "selected": true, "content": { "richGridRenderer": { "contents": [
+                      { "richItemRenderer": { "content": ${related("newest00001", "12:34", channel = null)} } },
+                      { "richItemRenderer": { "content": ${related("onair000002", "LIVE", channel = null)} } },
+                      { "richItemRenderer": { "content": ${related("members0003", "8:15", channel = null, under = """, { "badges": [ { "badgeViewModel": { "badgeText": "Members only", "badgeStyle": "BADGE_MEMBERS_ONLY" } } ] }""")} } },
+                      { "richItemRenderer": { "content": ${video("oldstyle004", "An older row", "", "3:05").replace(OWNER, "")} } },
+                      ${next("older-ones")}
+                    ] } } } }
+                  ] } },
+                  "metadata": { "channelMetadataRenderer": {
+                    "title": "Earth in Slow Motion", "description": "Lava, mostly.",
+                    "avatar": { "thumbnails": [ { "url": "https://yt3.googleusercontent.com/earth=s900", "width": 900, "height": 900 } ] }
+                  } } }
+                """,
+            ),
+        )
+        assertEquals("Earth in Slow Motion", page.name)
+        assertEquals("Lava, mostly.", page.description)
+        assertEquals("https://yt3.googleusercontent.com/earth=s900", page.thumbnailUrl)
+        assertEquals("older-ones", page.moreVideos)
+        assertEquals(listOf("newest00001", "oldstyle004"), page.videos.map { it.song.videoId })
+        assertEquals(listOf("1M views · 2 years ago", "8.4K views · 1 year ago"), page.videos.map { it.note })
+        // No row says whose it is, since the page does.
+        assertEquals(listOf("Earth in Slow Motion"), page.videos.map { it.song.artist }.distinct())
+        assertEquals(listOf<String?>("UCearth"), page.videos.map { it.song.artistId }.distinct())
+        assertTrue(page.songs.isEmpty() && page.sections.isEmpty())
+    }
+
+    @Test
+    fun moreOfAChannel_comesWithoutThePageAroundIt() {
+        val page = InnertubeParser.parseChannelVideos(
+            ArtistRef("Earth in Slow Motion", "UCearth"),
+            json(
+                """
+                { "onResponseReceivedActions": [ { "appendContinuationItemsAction": { "continuationItems": [
+                  { "richItemRenderer": { "content": ${related("older000005", "1:02:03", channel = null)} } }
+                ] } } ] }
+                """,
+            ),
+        )
+        assertEquals("Earth in Slow Motion", tracks(page).single().song.artist)
+        assertEquals("1:02:03", tracks(page).single().song.durationText)
+        assertNull(page.continuation)
     }
 
     @Test
@@ -182,6 +248,11 @@ class VideoSearchTest {
         )
         val songs = InnertubeParser.parseSearchSongs(json("""{ "contents": [ ${rows.joinToString(",", transform = ::row)} ] }"""))
         assertEquals(listOf("Somi Orchester", "Somi Orchester"), songs.map { it.artist })
+    }
+
+    private companion object {
+        /** The part of [video] that names its channel, which a channel's own page leaves out. */
+        val OWNER = Regex(""""ownerText": \{.*?\} \} \] \},\s*(?="lengthText")""", RegexOption.DOT_MATCHES_ALL)
     }
 
     private fun column(text: String) =

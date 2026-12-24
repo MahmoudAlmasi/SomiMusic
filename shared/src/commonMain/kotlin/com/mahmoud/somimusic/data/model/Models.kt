@@ -439,6 +439,13 @@ enum class PlaybackSourceType {
     EXPLORE,
     BROWSE,
     SHARED_LINK,
+
+    /**
+     * youtube.com rather than YouTube Music: a video found, opened or listed there. What
+     * plays on after one is what YouTube puts beside it, since the station YouTube Music
+     * makes from a video that isn't music is only what is popular.
+     */
+    YOUTUBE,
     QUEUE,
 }
 
@@ -701,6 +708,12 @@ data class DetailPage(
      * fetched with a session; see [SubscriptionState].
      */
     val subscription: SubscriptionState? = null,
+    /** The channel's own videos, for an artist page that has no songs — see [ArtistPage.videos]. */
+    val videos: List<SearchResult.Track> = emptyList(),
+    /** Continuation behind [videos], while there are more. */
+    val moreVideos: String? = null,
+    /** Whether the page behind [moreVideos] is on its way. */
+    val loadingMoreVideos: Boolean = false,
 )
 
 /**
@@ -753,6 +766,13 @@ data class ArtistPage(
     val radio: WatchTarget? = null,
     /** The header's Shuffle button: the artist's own catalogue, shuffled. */
     val shuffle: WatchTarget? = null,
+    /**
+     * What a channel that has no songs has instead: everything it uploaded, newest first,
+     * as youtube.com lists it. Empty for a musician.
+     */
+    val videos: List<SearchResult.Track> = emptyList(),
+    /** Continuation behind [videos], while there are more. */
+    val moreVideos: String? = null,
 )
 
 /**

@@ -48,12 +48,19 @@ fun VideoRow(
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    /** Off on the channel's own page, where every row would only name it again. */
+    showChannel: Boolean = true,
+    // The page's own colours, where it is tinted from a picture — see [SongRow].
+    rowBackground: Color = MaterialTheme.colorScheme.background,
+    titleColor: Color = MaterialTheme.colorScheme.onBackground,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    activeTint: Color = MaterialTheme.colorScheme.primary,
 ) {
     SwipeToQueueBox(onSwipeToQueue = onSwipeToQueue, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(rowBackground)
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -95,21 +102,21 @@ fun VideoRow(
                 Text(
                     text = song.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                    color = if (isCurrent) activeTint else titleColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                listOfNotNull(song.artist.takeIf { it.isNotBlank() }, note).forEach { line ->
+                listOfNotNull(song.artist.takeIf { showChannel && it.isNotBlank() }, note).forEach { line ->
                     Text(
                         text = line.inReadingOrder(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = subtitleColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            RowMoreButton(onClick = onLongPress)
+            RowMoreButton(onClick = onLongPress, tint = subtitleColor)
         }
     }
 }

@@ -2,6 +2,7 @@ package com.mahmoud.somimusic.playback
 
 import com.mahmoud.somimusic.data.YtMusicRepository
 import com.mahmoud.somimusic.data.listentogether.ListenTogether
+import com.mahmoud.somimusic.data.model.PlaybackSourceType
 import com.mahmoud.somimusic.data.model.SearchFilter
 import com.mahmoud.somimusic.data.model.SearchResult
 import com.mahmoud.somimusic.data.model.QueueTier
@@ -108,6 +109,16 @@ suspend fun loadAutoplayTracks(
     trackFeatures: (String) -> Pair<Float?, Float?> = { null to null },
 ): Result<List<Song>> {
     val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+    // A video from youtube.com goes on with what YouTube puts beside it. YouTube Music
+    // has a station for a talk or a documentary too, but only of what is popular.
+    if (seedSong.playbackSourceType == PlaybackSourceType.YOUTUBE) {
+        val beside = YtMusicRepository.relatedVideos(seed).getOrNull().orEmpty()
+        val next = QueueBuilder.extend(existing, beside, limit, preferVideos = true)
+        if (next.isNotEmpty()) {
+            MusicOnlyPlayback.keep(next.map { it.videoId })
+            return Result.success(next.playingOnFrom(seedSong))
+        }
+    }
     // A music video plays on with music videos, as YouTube Music does — unless
     // they would only be converted again, when the station's songs are the answer.
     val videos = seedSong.isVideo && seed == seedSong.videoId && !MusicOnlyPlayback.isActive()
@@ -118,12 +129,6 @@ suspend fun loadAutoplayTracks(
     // could only reorder the first few tracks and never pass one over.
     val pool = if (tasteStore == null) limit else limit * 2
     val extra = QueueBuilder.extend(existing, related, pool, preferVideos = videos)
-    // YouTube Music has no radio for a talk or a documentary. YouTube itself knows
-    // what goes on from one, in an order that isn't a matter of taste in music.
-    if (extra.isEmpty() && videos) {
-        return YtMusicRepository.relatedVideos(seed)
-            .map { QueueBuilder.extend(existing, it, limit, preferVideos = true).playingOnFrom(seedSong) }
-    }
     if (extra.isEmpty()) return Result.success(emptyList())
     val ranked = tasteStore?.rankCandidates(
         candidates = extra,

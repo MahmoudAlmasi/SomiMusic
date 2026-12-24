@@ -21,6 +21,7 @@ import com.mahmoud.somimusic.data.model.ArtistRef
 import com.mahmoud.somimusic.data.model.TopPick
 import com.mahmoud.somimusic.data.stats.ListeningStats
 import com.mahmoud.somimusic.data.stats.ReplayPeriod
+import android.os.SystemClock
 import android.util.Log
 import java.io.File
 import java.time.LocalDate
@@ -2557,10 +2558,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _searchScrollReset.value += 1
         when (source) {
             SearchSource.LIBRARY -> loadLibrarySongs()
-            // The other one's results are still in [results], and aren't an answer from this one.
+            // The other one's results are still in [results], and aren't an answer from this
+            // one. If this one has answered the same query before, that answer is still good.
             SearchSource.YOUTUBE_MUSIC, SearchSource.YOUTUBE -> {
                 dropResults()
-                submitSearch()
+                searchSubmitted = _query.value.isNotBlank()
+                runSearch()
             }
             SearchSource.ADDONS -> if (_query.value.isNotBlank()) submitSearch()
         }
@@ -2735,6 +2738,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * When a further page of a list last failed to come. The end of the list asks for
+     * it again at once, and would go on asking for as long as it is on screen.
+     */
+    private var pageFailedAt: Long? = null
+
+    private fun pageFailedLately(): Boolean =
+        pageFailedAt?.let { SystemClock.elapsedRealtime() - it < PAGE_RETRY_MS } == true
+
+    /**
      * Continues the visible search only when the list reaches its end. This is
      * deliberately separate from the first-page request: waiting for every
      * continuation was the reason a search sat on a spinner for seconds.
@@ -2742,7 +2754,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun loadMoreSearchResults() {
         val session = searchSession ?: return
         val token = session.continuation ?: return
-        if (_searchLoadingMore.value) return
+        if (_searchLoadingMore.value || pageFailedLately()) return
         _searchLoadingMore.value = true
         viewModelScope.launch {
             val next = if (session.source == SearchSource.YOUTUBE) {
@@ -2752,6 +2764,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             val stillCurrent = searchSession == session && session.requestId == newestRequestId.get()
             if (stillCurrent) {
+                next.onFailure { pageFailedAt = SystemClock.elapsedRealtime() }
                 next.onSuccess { page ->
                     val current = (_results.value as? UiState.Success)?.data.orEmpty()
                     val merged = (current + page.rows).distinctBy(::searchResultKey)
@@ -3002,6 +3015,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         const val SEARCH_CACHE_ENTRIES = 100
 
+        /** How long the end of a list waits before it asks once more for a page that failed. */
+        const val PAGE_RETRY_MS = 5_000L
+
         /**
          * How long any one source gets to answer a search.
          *
@@ -3152,6 +3168,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             var monthlyListenerCount: String? = null
             /** Whether this artist is subscribed to — see [DetailPage.subscription]. */
             var subscription: SubscriptionState? = null
+            /** What a channel without songs uploaded — see [DetailPage.videos]. */
+            var videos: List<SearchResult.Track> = emptyList()
+            var moreVideos: String? = null
             val localPlaylist = com.mahmoud.somimusic.data.spotify.LocalPlaylistStore.getPlaylist(browseId)
             val remote = remoteLibrary(browseId)
             // A release downloaded whole and opened by its YouTube id — the
@@ -3200,7 +3219,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             subscriberCountText = page.subscriberCountText
                             monthlyListenerCount = page.monthlyListenerCount
                             subscription = page.subscription
-                            if (page.songs.isEmpty()) {
+                            videos = page.videos
+                            moreVideos = page.moreVideos
+                            // Albums, playlists or videos are something to show without a song among them.
+                            if (page.songs.isEmpty() && sections.isEmpty() && videos.isEmpty()) {
                                 UiState.Error(text(R.string.no_tracks_here))
                             } else {
                                 UiState.Success(page.songs.withArtwork(thumbnailUrl ?: artwork))
@@ -3268,6 +3290,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         subscriberCountText = subscriberCountText,
                         monthlyListenerCount = monthlyListenerCount,
                         subscription = subscription,
+                        videos = videos,
+                        moreVideos = moreVideos,
                     )
                 } else {
                     it
@@ -3515,6 +3539,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun cachedSongsState(): UiState<List<Song>> {
         val songs = AudioCache.cachedSongs().map { it.song }
         return if (songs.isEmpty()) UiState.Error(text(R.string.cached_songs_empty)) else UiState.Success(songs)
+    }
+
+    /**
+     * The next page of a channel's videos, once its list is scrolled near the end of
+     * what is there. A failure keeps the token, so scrolling on asks again.
+     */
+    fun loadMoreChannelVideos(browseId: String) {
+        val page = _detailStack.value.lastOrNull { it.browseId == browseId } ?: return
+        val token = page.moreVideos ?: return
+        if (page.loadingMoreVideos || pageFailedLately()) return
+        fun update(change: (DetailPage) -> DetailPage) {
+            _detailStack.value = _detailStack.value.map { if (it.browseId == browseId) change(it) else it }
+        }
+        update { it.copy(loadingMoreVideos = true) }
+        viewModelScope.launch {
+            val next = YtMusicRepository.moreChannelVideos(ArtistRef(page.title, browseId), token)
+                .onFailure { pageFailedAt = SystemClock.elapsedRealtime() }
+                .getOrNull()
+            update { current ->
+                if (next == null || current.moreVideos != token) return@update current.copy(loadingMoreVideos = false)
+                val videos = current.videos + next.rows.filterIsInstance<SearchResult.Track>()
+                current.copy(
+                    videos = videos.distinctBy { it.song.videoId },
+                    moreVideos = next.continuation,
+                    loadingMoreVideos = false,
+                )
+            }
+        }
     }
 
     /**
