@@ -7,7 +7,8 @@ icons from Phosphor Icons (MIT, https://phosphoricons.com).
 
 An entry names the icon as the app knows it and the glyph it is: bold unless a
 ":fill" follows. "~" marks one that points somewhere in the text's direction and
-so is turned round in Persian, "^" one that is turned upside down.
+so would be turned round in a language read from the right, "^" one that is
+turned upside down.
 """
 import pathlib
 import re

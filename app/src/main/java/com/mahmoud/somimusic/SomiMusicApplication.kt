@@ -22,7 +22,6 @@ import com.mahmoud.somimusic.data.DebugLog
 import com.mahmoud.somimusic.data.Http
 import com.mahmoud.somimusic.data.YouTubeThumbnailFallback
 import com.mahmoud.somimusic.data.lyrics.LyricsTranslation
-import androidx.appcompat.app.AppCompatDelegate
 import com.mahmoud.somimusic.ui.player.AndroidPlayerHost
 import com.mahmoud.somimusic.ui.player.PlayerPlatform
 import com.mahmoud.somimusic.data.canvas.CanvasCache
@@ -39,6 +38,7 @@ import com.mahmoud.somimusic.data.innertube.AndroidStreamHooks
 import com.mahmoud.somimusic.data.listentogether.ListenTogether
 import com.mahmoud.somimusic.data.scrobbling.LastFM
 import com.mahmoud.somimusic.data.scrobbling.ScrobbleRetry
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.SearchHistory
 import com.mahmoud.somimusic.data.sources.SourceRegistry
@@ -108,10 +108,8 @@ class SomiMusicApplication : Application(), SingletonImageLoader.Factory, Config
         SpotifyLibrary.auth = SpotifyLibrary.Auth {
             SpotifyToken.accessToken()?.let { SpotifyLibrary.Tokens(it, SpotifyToken.clientToken()) }
         }
-        // The per-app language picker, which YouTube Music's `hl` follows.
-        // App language is restricted to English and German; Innertube maps it to hl/gl.
-        Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
-        migrateUnsupportedAppLocale()
+        // YouTube names its shelves in the language the app is in, and in no third one.
+        Innertube.appLanguage = AppLanguages::current
         LyricsTranslation.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
@@ -368,22 +366,5 @@ class SomiMusicApplication : Application(), SingletonImageLoader.Factory, Config
     companion object {
         lateinit var authStore: AuthStore
             private set
-
-        private fun migrateUnsupportedAppLocale() {
-            val current = AppCompatDelegate.getApplicationLocales().get(0) ?: return
-            val replacement = when (current.language.lowercase()) {
-                "en" -> "en"
-                "de" -> "de"
-                else -> ""
-            }
-            if (current.toLanguageTag() == replacement) return
-            AppCompatDelegate.setApplicationLocales(
-                if (replacement.isEmpty()) {
-                    androidx.core.os.LocaleListCompat.getEmptyLocaleList()
-                } else {
-                    androidx.core.os.LocaleListCompat.forLanguageTags(replacement)
-                },
-            )
-        }
     }
 }

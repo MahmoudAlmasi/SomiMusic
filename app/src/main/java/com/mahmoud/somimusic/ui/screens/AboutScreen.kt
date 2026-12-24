@@ -231,7 +231,6 @@ private fun Portrait(modifier: Modifier) {
     )
 }
 
-/** In the calendar that the language keeps, so a Persian date is a Persian date. */
 @Composable
 private fun longDate(millis: Long): String {
     val locale = LocalConfiguration.current.locales[0]

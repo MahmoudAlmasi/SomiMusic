@@ -107,6 +107,7 @@ import com.mahmoud.somimusic.data.model.Account
 import com.mahmoud.somimusic.data.LocalMediaRepository
 import com.mahmoud.somimusic.data.NerdStats
 import com.mahmoud.somimusic.data.listentogether.ListenTogether
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.data.settings.OutputPcmMode
 import com.mahmoud.somimusic.data.settings.BitPerfectMode
@@ -2056,7 +2057,7 @@ fun SettingsScreen(
         if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language)) {
             val appLanguageTitle = stringResource(R.string.app_language)
             row(appLanguageTitle, "locale", "translate") {
-                val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
+                val selectedLanguage = AppLanguages.chosen(context)
                 SettingsRow(
                     icon = AppIcons.Language,
                     title = appLanguageTitle,

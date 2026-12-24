@@ -328,7 +328,7 @@ private fun HomeChipRow(
     ) {
         items(chips) { chip ->
             HomeChipItem(
-                title = localizeHomeChip(chip.title),
+                title = chip.title,
                 selected = chip == selected,
                 onClick = {
                     if (HapticsSettings.enabled) {
@@ -339,27 +339,6 @@ private fun HomeChipRow(
             )
         }
     }
-}
-
-/**
- * YouTube sends Home's chips in English to a language it has no Music in, Persian
- * among them. Those it is known to send are named in the app's own; any other, and
- * any it did translate, is shown as it came.
- */
-@Composable
-private fun localizeHomeChip(title: String): String = when (title) {
-    "Podcasts" -> stringResource(Res.string.chip_podcasts)
-    "Energize" -> stringResource(Res.string.chip_energize)
-    "Workout" -> stringResource(Res.string.chip_workout)
-    "Relax" -> stringResource(Res.string.chip_relax)
-    "Feel good" -> stringResource(Res.string.chip_feel_good)
-    "Commute" -> stringResource(Res.string.chip_commute)
-    "Focus" -> stringResource(Res.string.chip_focus)
-    "Party" -> stringResource(Res.string.chip_party)
-    "Romance" -> stringResource(Res.string.chip_romance)
-    "Sad" -> stringResource(Res.string.chip_sad)
-    "Sleep" -> stringResource(Res.string.chip_sleep)
-    else -> title
 }
 
 @Composable

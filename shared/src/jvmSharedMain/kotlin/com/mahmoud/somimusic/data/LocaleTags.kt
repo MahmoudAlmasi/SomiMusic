@@ -15,6 +15,12 @@ object LocaleTags {
     const val ZH_TW_WIRE = "zh-TW"
     const val ZH_CN_WIRE = "zh-CN"
 
+    /** The languages SomiMusic is written in. The first one stands in for any other. */
+    val WRITTEN_IN = listOf("en", "de")
+
+    /** Which of [WRITTEN_IN] somebody is addressed in whose language is [tag]. */
+    fun spoken(tag: String?): String = normalizeAppTag(tag).takeIf { it in WRITTEN_IN } ?: WRITTEN_IN.first()
+
     /**
      * Normalize any incoming tag ("zh_TW", "zh-HK", "zh", "zh-Hant-TW", ...)
      * to "zh-Hant" / "zh-Hans" / base language. Bare "zh" stays "zh-Hans"

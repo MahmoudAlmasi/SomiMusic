@@ -13,7 +13,6 @@ internal val ModelJson = Json {
 /** The language SomiAI writes its notes in, by the app's own language code. */
 internal fun aiLanguageName(languageCode: String): String = when (languageCode) {
     "de" -> "German"
-    "fa" -> "Persian"
     else -> "English"
 }
 

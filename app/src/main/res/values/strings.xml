@@ -103,6 +103,7 @@
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Downloaded songs</string>
     <string name="local_music">Local music</string>
+    <string name="search_source_youtube_music" translatable="false">YT Music</string>
     <string name="search_source_youtube" translatable="false">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
@@ -268,7 +269,6 @@
     <string name="english">English</string>
     <string name="german">German</string>
     <string name="system_default">System default</string>
-    <string name="persian">Persian</string>
     <string name="show_all">Show all</string>
     <string name="switch_to_grid_view">Switch to grid view</string>
     <string name="switch_to_list_view">Switch to list view</string>
@@ -381,7 +381,7 @@
     <string name="font">Font</string>
     <string name="font_default">SomiMusic</string>
     <string name="font_system">Your phone\'s</string>
-    <string name="font_default_subtitle">Mona Sans, with Vazirmatn for Persian and Arabic</string>
+    <string name="font_default_subtitle">Mona Sans, the letters on SomiMusic\'s own signs</string>
     <string name="font_system_subtitle">The typeface Android uses</string>
     <string name="reduce_animation">Reduce animation</string>
     <string name="reduce_animation_subtitle">Freezes the main player\'s gradient instead of drifting</string>
@@ -547,7 +547,7 @@
     <string name="pipeline_bit_depth">Bit depth</string>
     <string name="pipeline_sample_rate">Sample rate</string>
     <string name="pipeline_bitrate">Bitrate</string>
-    <string name="pipeline_pcm_data_rate" translatable="false">PCM data rate</string>
+    <string name="pipeline_pcm_data_rate">PCM data rate</string>
     <string name="pipeline_channels">Channels</string>
     <string name="pipeline_decoder_name">Decoder name</string>
     <string name="pipeline_io_rate">I/O rate</string>
@@ -589,6 +589,7 @@
     <string name="no_local_audio_found">No audio files found on this device</string>
     <string name="no_internet_connection">No internet connection</string>
     <string name="youtube_request_rejected">YouTube Music rejected the request. Try signing in again.</string>
+    <string name="youtube_refused">YouTube isn\'t answering this phone right now. Try again in a few minutes.</string>
     <string name="something_went_wrong">Something went wrong</string>
     <string name="unknown_artist">Unknown artist</string>
     <plurals name="downloads_failed_count">
@@ -613,6 +614,9 @@
     </plurals>
     <string name="your_playlists">Your playlists</string>
     <string name="who_can_see_it">Who can see it</string>
+    <string name="privacy_private">Private</string>
+    <string name="privacy_unlisted">Unlisted</string>
+    <string name="privacy_public">Public</string>
     <string name="about_artist">About the artist</string>
     <string name="recent_album">Recent album</string>
     <string name="recent_single">Recent single</string>
@@ -1182,8 +1186,8 @@
     <string name="offline_liked_empty">Songs you like on this device show up here</string>
     <string name="saved_on_this_device">Saved on this device</string>
     <string name="spotify_import_empty_playlist">No songs in this playlist</string>
-    <string name="spotify_import_language_preference" translatable="false">Language preference</string>
-    <string name="spotify_import_language_hint" translatable="false">e.g. Punjabi, Marathi, Korean…</string>
+    <string name="spotify_import_language_preference">Language preference</string>
+    <string name="spotify_import_language_hint">e.g. German, English, Korean…</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="access_gate_description">Use the username and password you were given.</string>
     <string name="access_checking">Checking your access…</string>

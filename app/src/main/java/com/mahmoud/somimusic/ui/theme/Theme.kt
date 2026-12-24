@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -99,22 +98,14 @@ private val LightColors = lightColorScheme(
     onErrorContainer = Color(0xFF410002),
 )
 
-/**
- * The type scale. [title] is what screens, shelves and songs are announced in,
- * [text] everything else.
- *
- * Arabic letters join, and stay joined only without letter spacing, so spacing
- * is left to the large sizes, and to languages that aren't written in them. They
- * also reach further above and below the line, which [leading] makes room for.
- */
-private fun typography(title: FontFamily, text: FontFamily, arabic: Boolean): Typography {
-    val leading = if (arabic) 1.5.em else 1.22.em
+/** The type scale. [title] is what screens, shelves and songs are announced in, [text] everything else. */
+private fun typography(title: FontFamily, text: FontFamily): Typography {
     fun style(family: FontFamily, size: Float, weight: FontWeight, tracking: Float = 0f) = TextStyle(
         fontFamily = family,
         fontWeight = weight,
         fontSize = size.sp,
-        letterSpacing = if (arabic) 0.sp else tracking.sp,
-        lineHeight = leading,
+        letterSpacing = tracking.sp,
+        lineHeight = 1.22.em,
         // Also for a single line, which would otherwise take the height that the font asks for.
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
@@ -143,11 +134,10 @@ fun SomiMusicTheme(
     font: AppFont = AppFont.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    val arabic = LocalConfiguration.current.locales[0]?.language == "fa"
-    val typography = remember(font, arabic) {
+    val typography = remember(font) {
         when (font) {
-            AppFont.DEFAULT -> typography(SomiType.Title, SomiType.Text, arabic)
-            AppFont.SYSTEM -> typography(FontFamily.Default, FontFamily.Default, arabic)
+            AppFont.DEFAULT -> typography(SomiType.Title, SomiType.Text)
+            AppFont.SYSTEM -> typography(FontFamily.Default, FontFamily.Default)
         }
     }
     MaterialTheme(

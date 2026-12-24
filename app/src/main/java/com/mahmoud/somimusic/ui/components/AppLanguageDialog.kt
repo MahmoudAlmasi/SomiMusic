@@ -1,6 +1,5 @@
 package com.mahmoud.somimusic.ui.components
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,14 +26,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mahmoud.somimusic.R
+import com.mahmoud.somimusic.data.settings.AppLanguages
 import com.mahmoud.somimusic.data.settings.AppSettings
 import com.mahmoud.somimusic.ui.icons.AppIcons
 import dev.chrisbanes.haze.HazeState
@@ -48,7 +48,6 @@ val SUPPORTED_LANGUAGES = listOf(
     AppLanguage("", R.string.system_default),
     AppLanguage("en", R.string.english),
     AppLanguage("de", R.string.german),
-    AppLanguage("fa", R.string.persian),
 )
 
 fun languageDisplayNameRes(languageTag: String): Int {
@@ -79,7 +78,8 @@ fun AppLanguageDialog(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
 
     val shape = RoundedCornerShape(ALERT_CORNER)
-    val currentLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
+    val context = LocalContext.current
+    val currentLanguage = AppLanguages.chosen(context)
 
     Box(
         modifier = modifier
@@ -145,12 +145,7 @@ fun AppLanguageDialog(
                 items(SUPPORTED_LANGUAGES, key = { it.tag }) { language ->
                     AlertRule()
                     LanguageRow(language, selected = language.tag == currentLanguage) {
-                        val locales = if (language.tag.isEmpty()) {
-                            LocaleListCompat.getEmptyLocaleList()
-                        } else {
-                            LocaleListCompat.forLanguageTags(language.tag)
-                        }
-                        AppCompatDelegate.setApplicationLocales(locales)
+                        AppLanguages.choose(context, language.tag)
                         onDismiss()
                     }
                 }

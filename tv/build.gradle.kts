@@ -49,7 +49,7 @@ android {
     // pattern, which setting this replaces.
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.onnx"
-        localeFilters += listOf("en", "de", "fa")
+        localeFilters += listOf("en", "de")
     }
 
     defaultConfig {
