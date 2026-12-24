@@ -828,7 +828,7 @@
     <string name="tap_share_for_picture">Tap Share to create a picture.</string>
     <string name="top_album">Top album</string>
     <string name="top_artist">Top artist</string>
-    <string name="top_genre">Top
+    <string name="top_genre">Top genre</string>
     <string name="replay_headline_intro">Your *Replay* is ready.</string>
     <plurals name="replay_headline_minutes">
         <item quantity="one">You spent *%1$s minute* with music.</item>
@@ -843,7 +843,7 @@
     <string name="replay_headline_genres">*Your genres* shaped your sound.</string>
     <string name="replay_headline_habits">You explored *%1$s* from *%2$s*.</string>
     <string name="replay_headline_summary">*%1$s* in music.</string>
-    <string name="replay_mostly_around">mostly around %1$s</string> genre</string>
+    <string name="replay_mostly_around">mostly around %1$s</string>
     <string name="top_song">Top song</string>
     <string name="when_you_listen_the_most">When you listen the most</string>
     <string name="your_biggest_day">Your biggest day: %1$s</string>
