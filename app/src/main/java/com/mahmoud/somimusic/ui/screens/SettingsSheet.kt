@@ -1120,7 +1120,7 @@ fun SettingsScreen(
             val hideTopPicksTitle = stringResource(R.string.hide_top_picks)
             row(hideTopPicksTitle, "top picks", "recommendations", "feed", "home") {
                 SettingsRow(
-                    icon = AppIcons.AutoAwesome,
+                    icon = AppIcons.VisibilityOff,
                     title = hideTopPicksTitle,
                     trailing = {
                         SomiSwitch(
@@ -1134,7 +1134,7 @@ fun SettingsScreen(
             val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
             row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
                 SettingsRow(
-                    icon = AppIcons.Star,
+                    icon = AppIcons.VisibilityOff,
                     title = hideHomeMoodsTitle,
                     trailing = {
                         SomiSwitch(
@@ -2827,8 +2827,9 @@ internal fun SettingsRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (badge != null) {
                     Spacer(Modifier.width(8.dp))

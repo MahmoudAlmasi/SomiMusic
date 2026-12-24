@@ -20,6 +20,14 @@ English, German and Persian, right to left where that is due.
 > SomiMusic is not affiliated with, endorsed by or connected to YouTube, Google
 > or any other service named here. Use it at your own discretion.
 
+<p align="center">
+<img src="docs/screenshots/home.jpg" alt="Home, with a greeting and mood stations" width="19%" />
+<img src="docs/screenshots/explore.jpg" alt="Explore, with moods and genres" width="19%" />
+<img src="docs/screenshots/player.jpg" alt="The player, with the play button in the shape of a lens" width="19%" />
+<img src="docs/screenshots/lyrics.jpg" alt="Lyrics, lit up word by word" width="19%" />
+<img src="docs/screenshots/studio-fa.jpg" alt="Somi Studio in Persian" width="19%" />
+</p>
+
 ## Install
 
 You need a 64-bit ARM phone with Android 8.0 or newer, and a SomiMusic account.

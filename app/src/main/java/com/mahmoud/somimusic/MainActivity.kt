@@ -4919,7 +4919,7 @@ private fun SomiMusicApp(
                 // drops it for a local file via `isOffline`, this catches
                 // the rest.
                 onShare = share.takeIf { song.videoId.isNotBlank() },
-                onCopyLog = if (fromPlayer && !fromQueue) {
+                onCopyLog = if (fromPlayer && !fromQueue && (BuildConfig.DEBUG || AppSettings.showNerdStats.value)) {
                     {
                         songActions = null
                         scope.launch {
