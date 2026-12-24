@@ -26,27 +26,28 @@ class LocalizationTest {
     @Test
     fun aPhoneInOneOfTheTwoLanguagesIsFollowed() {
         val byThePhone = Setting(null, standingIn = false)
-        assertEquals(byThePhone, settled(own = null, standingIn = false, phone = listOf("de", "fa")))
-        // Android takes the first of the phone's languages that the app has.
-        assertEquals(byThePhone, settled(own = null, standingIn = false, phone = listOf("fa", "en")))
-        assertEquals(byThePhone, settled(own = "fa", standingIn = false, phone = listOf("fa", "de")))
+        assertEquals(byThePhone, settled(own = null, standIn = null, phone = listOf("de", "fa")))
+        assertEquals(byThePhone, settled(own = "fa", standIn = null, phone = listOf("en", "fa")))
+        assertEquals(byThePhone, settled(own = "en", standIn = "en", phone = listOf("de")))
     }
 
     @Test
-    fun aPhoneInAThirdLanguageGetsEnglishForAsLongAsItIsInIt() {
+    fun aPhoneInAThirdLanguageGetsTheNextOneItKnowsOrEnglish() {
         val english = Setting("en", standingIn = true)
-        assertEquals(english, settled(own = null, standingIn = false, phone = listOf("fa")))
-        assertEquals(english, settled(own = "fa", standingIn = false, phone = listOf("fa", "tr")))
-        assertEquals(english, settled(own = "en", standingIn = true, phone = listOf("fa")))
-        assertEquals(Setting(null, standingIn = false), settled(own = "en", standingIn = true, phone = listOf("de")))
+        val german = Setting("de", standingIn = true)
+        assertEquals(english, settled(own = null, standIn = null, phone = listOf("fa")))
+        assertEquals(english, settled(own = "fa", standIn = null, phone = listOf("fa", "tr")))
+        assertEquals(english, settled(own = "en", standIn = "en", phone = listOf("fa")))
+        assertEquals(german, settled(own = null, standIn = null, phone = listOf("fa", "de", "en")))
+        assertEquals(german, settled(own = "en", standIn = "en", phone = listOf("fa", "de")))
     }
 
     @Test
     fun aLanguagePickedByHandStays() {
-        assertEquals(Setting("de", standingIn = false), settled(own = "de", standingIn = false, phone = listOf("fa")))
-        assertEquals(Setting("en", standingIn = false), settled(own = "en", standingIn = false, phone = listOf("de")))
+        assertEquals(Setting("de", standingIn = false), settled(own = "de", standIn = null, phone = listOf("fa")))
+        assertEquals(Setting("en", standingIn = false), settled(own = "en", standIn = null, phone = listOf("de")))
         // Picked in Android's own settings, where this app isn't asked.
-        assertEquals(Setting("de", standingIn = false), settled(own = "de", standingIn = true, phone = listOf("fa")))
+        assertEquals(Setting("de", standingIn = false), settled(own = "de", standIn = "en", phone = listOf("fa")))
     }
 
     @Test
