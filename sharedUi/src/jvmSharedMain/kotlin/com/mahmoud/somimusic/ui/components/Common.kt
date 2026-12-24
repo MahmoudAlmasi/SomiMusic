@@ -17,10 +17,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import com.mahmoud.somimusic.ui.icons.AppIcons
-import com.mahmoud.somimusic.ui.player.MESH_CYCLE_MILLIS
-import com.mahmoud.somimusic.ui.player.MeshGradientBackground
-import com.mahmoud.somimusic.ui.player.WelcomeMeshPalettes
-import com.mahmoud.somimusic.ui.player.cyclingMeshPalette
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -97,6 +93,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.CircularProgressIndicator
 import com.mahmoud.somimusic.data.model.artworkAt
 import androidx.compose.foundation.border
+import com.mahmoud.somimusic.ui.theme.LensShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.offset
 
 /**
  * The left and right inset every page's content sits at — the artist page's
@@ -829,23 +828,13 @@ fun PullToRefresh(
 }
 
 /**
- * The prompt atop Home while signed out: a card in the welcome pages' living
- * mesh, so the one thing Home asks of a signed-out listener looks like an
- * invitation from the app rather than a settings row that wandered in.
- *
- * Drawn white-on-colour in either theme, like Replay and the welcome — the
- * mesh is the card, and white type is what sits on colour.
+ * The prompt atop Home while signed out: Somi, seen through her own lens, on a
+ * card in the colour of its light. White on colour in either theme.
  */
 @Composable
 fun SignInBanner(
     onSignIn: () -> Unit,
     modifier: Modifier = Modifier,
-    /**
-     * Whether the mesh may move. Off, it finishes the fade it is in and rests:
-     * a blurred layer re-drawn every frame is not something to leave running
-     * under a scroll, or under the player where nobody sees it.
-     */
-    motion: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -859,20 +848,20 @@ fun SignInBanner(
                 scaleY = scale
             }
             .clip(RoundedCornerShape(22.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFFA9501A), Color(0xFF3A1D10))))
             .clickable(interactionSource = interaction, indication = null, onClick = onSignIn),
     ) {
-        // A card is a few hundred dp the reader is looking straight at, which
-        // is the case the mesh lets keep moving — see its `continuous` note.
-        MeshGradientBackground(
-            palette = cyclingMeshPalette(WelcomeMeshPalettes, running = motion),
-            modifier = Modifier.matchParentSize(),
-            continuous = true,
-            paused = !motion,
-            driftMillis = 6_000,
-            blurRadius = 36.dp,
-            colorFadeMillis = MESH_CYCLE_MILLIS,
+        Image(
+            painter = painterResource(Res.drawable.ic_logo),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 16.dp, y = 4.dp)
+                .size(138.dp)
+                .clip(LensShape),
         )
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 134.dp, top = 20.dp, bottom = 18.dp)) {
             Text(
                 text = stringResource(Res.string.sign_in_youtube_music),
                 style = MaterialTheme.typography.headlineMedium,
@@ -899,6 +888,8 @@ fun SignInBanner(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.W700,
                     color = Color.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

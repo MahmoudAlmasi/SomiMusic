@@ -133,7 +133,7 @@ private fun TopPickMood.stillPhase(): Float = when (this) {
 }
 
 /** A sky in [light] that has gone down to ink where the caption stands. */
-private fun sky(light: Color): Brush = Brush.verticalGradient(
+internal fun sky(light: Color): Brush = Brush.verticalGradient(
     0f to lerp(light, Color.White, 0.05f),
     0.5f to lerp(light, Ink, 0.34f),
     1f to lerp(light, Ink, 0.84f),

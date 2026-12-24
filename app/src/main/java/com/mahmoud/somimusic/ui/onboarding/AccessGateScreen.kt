@@ -62,22 +62,22 @@ import com.mahmoud.somimusic.auth.AccessGateStatus
 import com.mahmoud.somimusic.sharedui.resources.Res
 import com.mahmoud.somimusic.sharedui.resources.ic_logo
 import com.mahmoud.somimusic.ui.icons.AppIcons
-import com.mahmoud.somimusic.ui.player.MeshGradientBackground
-import com.mahmoud.somimusic.ui.player.WelcomeMeshPalettes
-import com.mahmoud.somimusic.ui.player.cyclingMeshPalette
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import com.mahmoud.somimusic.ui.theme.SomiMusicTheme
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.BoxWithConstraints
+import com.mahmoud.somimusic.ui.theme.lens
+import com.mahmoud.somimusic.ui.theme.Amber
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.State
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 
 /**
  * The sign-in SomiMusic opens with, and the only thing drawn until it is passed.
@@ -110,25 +110,23 @@ internal fun AccessGateScreen(
 
     // Night, whichever theme the app is in: this is the door, not a page.
     SomiMusicTheme(darkTheme = true) {
-        BoxWithConstraints(
+        Box(
             modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 // A tap on the backdrop puts the keyboard away.
                 .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
         ) {
-            NightLight(Modifier.fillMaxWidth().height(maxHeight * 0.62f))
             if (status is AccessGateStatus.Checking && !submitted) {
                 LaunchCheck(Modifier.align(Alignment.Center))
             } else {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .systemBarsPadding()
                         .imePadding()
                         .verticalScroll(rememberScrollState())
-                        // As tall as the screen at least, so that the form stands in its middle.
-                        .heightIn(min = maxHeight - 96.dp)
+                        // Inside what scrolls, so that the light goes on behind the clock.
+                        .systemBarsPadding()
                         .padding(horizontal = 28.dp, vertical = 24.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -148,27 +146,29 @@ internal fun AccessGateScreen(
     }
 }
 
-/** The app's own colours, moving, and gone into the dark where the form begins. */
-@Composable
-private fun NightLight(modifier: Modifier) {
-    Box(
-        modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    Brush.verticalGradient(0f to Color.Black, 0.35f to Color.Black.copy(alpha = 0.7f), 1f to Color.Transparent),
-                    blendMode = BlendMode.DstIn,
-                )
-            },
-    ) {
-        MeshGradientBackground(
-            palette = cyclingMeshPalette(WelcomeMeshPalettes),
-            trackKey = "access-gate",
-            continuous = true,
-        )
+/**
+ * One of her lenses, lit, hanging down into the page so far that only its lower
+ * end is on it. That end is behind the middle of what this is put on.
+ */
+private fun Modifier.hangingFromTheLens(lit: State<Float>): Modifier = drawWithCache {
+    val side = LensWidth.toPx()
+    val lens = Path().apply { lens(Size(side, side)) }
+    val light = Brush.verticalGradient(
+        0.45f to Color(0xFF5A2410),
+        0.72f to Color(0xFFD0651F),
+        0.91f to Amber,
+        startY = 0f,
+        endY = side,
+    )
+    onDrawBehind {
+        translate((size.width - side) / 2f, size.height / 2f - side * 0.91f) {
+            drawPath(lens, light, alpha = lit.value)
+        }
     }
 }
+
+/** Wide enough to run off both sides of a phone. */
+private val LensWidth = 620.dp
 
 /** A launch still looking up the saved account. Mostly over before the wheel would show. */
 @Composable
@@ -207,12 +207,14 @@ private fun SignInForm(
     var passwordShown by remember { mutableStateOf(false) }
     val checking = status is AccessGateStatus.Checking
     val failure = (status as? AccessGateStatus.Denied)?.failure
+    val lit = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { lit.animateTo(1f, tween(900)) }
 
     Column(
         modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BrandPortrait(128.dp)
+        BrandPortrait(136.dp, Modifier.hangingFromTheLens(lit.asState()))
         Spacer(Modifier.height(20.dp))
         Text(
             text = stringResource(failure?.titleRes() ?: R.string.app_name),
@@ -329,12 +331,12 @@ private fun GateField(
 private val FieldShape = RoundedCornerShape(16.dp)
 
 @Composable
-private fun BrandPortrait(size: Dp) {
+private fun BrandPortrait(size: Dp, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(Res.drawable.ic_logo),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(size).clip(CircleShape),
+        modifier = modifier.size(size).clip(CircleShape),
     )
 }
 

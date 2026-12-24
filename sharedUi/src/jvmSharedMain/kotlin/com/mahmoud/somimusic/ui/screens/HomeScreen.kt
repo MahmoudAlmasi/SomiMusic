@@ -93,11 +93,10 @@ import com.mahmoud.somimusic.ui.components.feedSkeleton
 import com.mahmoud.somimusic.ui.components.recentlyPlayedSkeleton
 import com.mahmoud.somimusic.ui.components.thumbnailBorder
 import com.mahmoud.somimusic.ui.components.trackColumnWidth
-import com.mahmoud.somimusic.ui.player.MeshGradientBackground
-import com.mahmoud.somimusic.ui.player.MeshPalette
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
 import com.mahmoud.somimusic.ui.components.PageTitle
 import com.mahmoud.somimusic.ui.components.coverGround
+import com.mahmoud.somimusic.ui.theme.LensShape
 
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
@@ -212,13 +211,7 @@ fun HomeScreen(
             }
             if (!signedIn && onSignIn != null) {
                 item {
-                    // Read in this item, so a scroll starting or ending
-                    // recomposes the banner alone.
-                    SignInBanner(
-                        onSignIn = onSignIn,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                        motion = LocalArtworkMotion.current && !listState.isScrollInProgress,
-                    )
+                    SignInBanner(onSignIn = onSignIn, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
             if (onChipSelect != null && chips.isNotEmpty()) {
@@ -1093,32 +1086,24 @@ internal fun NewShelfCard(
     }
 }
 
-/**
- * A device-folder card: mesh gradient in the folder's colours with its glyph
- * on top. One composable for local music, WebDAV and SMB rather than three
- * copies of the same box.
- */
+/** The card of a place that music is kept in: its glyph in the lens, on a colour of its own. */
 @Composable
-private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector) {
-    val palette = remember { MeshPalette(colors) }
+private fun PlaceCard(color: Color, icon: ImageVector) {
+    val sky = remember(color) { sky(color) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
+            .clip(RoundedCornerShape(12.dp))
+            .background(sky),
         contentAlignment = Alignment.Center,
     ) {
-        MeshGradientBackground(
-            palette = palette,
-            trackKey = trackKey,
-            continuous = true,
-            blurRadius = 24.dp,
-        )
+        Box(Modifier.fillMaxSize(0.78f).clip(LensShape).background(Color.White.copy(alpha = 0.16f)))
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(38.dp),
         )
     }
 }
@@ -1141,49 +1126,11 @@ internal fun ShelfCard(
             .contextClick(onLongPress),
     ) {
         when (item.browseId) {
-            "local:downloads" -> {
-                val palette = remember { MeshPalette(listOf(Color(0xFF1E3C72), Color(0xFF2A5298))) }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    MeshGradientBackground(
-                        palette = palette,
-                        trackKey = "local:downloads",
-                        continuous = true,
-                        blurRadius = 24.dp,
-                    )
-                    Icon(
-                        imageVector = AppIcons.Download,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-            }
-            "local:all" -> ServiceCard(
-                colors = listOf(Color(0xFF134E5E), Color(0xFF71B280)),
-                trackKey = "local:all",
-                icon = AppIcons.LibraryMusic,
-            )
-            "local:cache" -> ServiceCard(
-                colors = listOf(Color(0xFF42275A), Color(0xFF734B6D)),
-                trackKey = "local:cache",
-                icon = AppIcons.Cached,
-            )
-            "local:webdav" -> ServiceCard(
-                colors = listOf(Color(0xFF3A1C71), Color(0xFFD76D77)),
-                trackKey = "local:webdav",
-                icon = AppIcons.Folder,
-            )
-            "local:smb" -> ServiceCard(
-                colors = listOf(Color(0xFF0F2027), Color(0xFF2C5364)),
-                trackKey = "local:smb",
-                icon = AppIcons.Storage,
-            )
+            "local:downloads" -> PlaceCard(Color(0xFF2F6FB0), AppIcons.Download)
+            "local:all" -> PlaceCard(Color(0xFF1C8A78), AppIcons.LibraryMusic)
+            "local:cache" -> PlaceCard(Color(0xFF7A4FB5), AppIcons.Cached)
+            "local:webdav" -> PlaceCard(Color(0xFFC4591B), AppIcons.Folder)
+            "local:smb" -> PlaceCard(Color(0xFF55667E), AppIcons.Storage)
             else -> {
                 Box(
                     modifier = Modifier

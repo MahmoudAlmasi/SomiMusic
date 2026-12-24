@@ -16,7 +16,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,7 +44,6 @@ import coil3.PlatformContext
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
@@ -279,53 +277,6 @@ private fun ambientColor(from: Color, to: Color?, e: Float): Color = when {
 
 /** A blob's opacity at its centre. */
 private const val BLOB_ALPHA = 0.85f
-
-/**
- * How long each palette in a [cyclingMeshPalette] is held, which is also how
- * long the fade into it takes — pass it as `colorFadeMillis` so one crossfade
- * runs straight into the next and the colour is never at rest.
- */
-const val MESH_CYCLE_MILLIS = 3_600
-
-/**
- * SomiMusic's own colours, for the surfaces that have no artwork to take them
- * from: the sign-in and the account card on Home. Amber light on a night that
- * goes from ink to blue, as if seen through the glasses in the logo.
- */
-val WelcomeMeshPalettes: List<MeshPalette> = listOf(
-    // The last light.
-    MeshPalette(listOf(Color(0xFFFF9A3C), Color(0xFF1D3F66), Color(0xFFB4541A), Color(0xFF0E1A2B))),
-    // Street lamps.
-    MeshPalette(listOf(Color(0xFFE0701F), Color(0xFF16283F), Color(0xFF6E2F2A), Color(0xFF101623))),
-    // The blue hour.
-    MeshPalette(listOf(Color(0xFF3B6EA5), Color(0xFF132A45), Color(0xFFFFB25E), Color(0xFF0F1A2E))),
-    // Embers.
-    MeshPalette(listOf(Color(0xFFFFA040), Color(0xFF8A2F2B), Color(0xFF1B3350), Color(0xFF17131F))),
-)
-
-/**
- * Steps through [palettes] for as long as the caller is composed, one every
- * [stepMillis]. "Reduce animation" would make every step a snap, so there it
- * stays on the first palette instead. While [running] is off it holds the
- * palette it is on, and carries on from there once it is back.
- */
-@Composable
-fun cyclingMeshPalette(
-    palettes: List<MeshPalette>,
-    stepMillis: Int = MESH_CYCLE_MILLIS,
-    running: Boolean = true,
-): MeshPalette {
-    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    var step by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reduceAnimation, stepMillis, running) {
-        if (reduceAnimation || !running) return@LaunchedEffect
-        while (isActive) {
-            delay(stepMillis.toLong())
-            step++
-        }
-    }
-    return palettes[step % palettes.size]
-}
 
 /**
  * Loads the artwork with Coil (software bitmap, thumbnail-sized) and pulls a
