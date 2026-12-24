@@ -291,6 +291,7 @@ import com.mahmoud.somimusic.sharedui.resources.Res as SharedRes
 import com.mahmoud.somimusic.sharedui.resources.search_hint
 import com.mahmoud.somimusic.sharedui.resources.search_addons_hint
 import com.mahmoud.somimusic.sharedui.resources.search_library_hint
+import com.mahmoud.somimusic.sharedui.resources.search_videos_hint
 import com.mahmoud.somimusic.ui.components.TopBarDownloadButton
 import com.mahmoud.somimusic.ui.components.optimizedHazeEffect
 import com.mahmoud.somimusic.ui.components.topBarContentPadding
