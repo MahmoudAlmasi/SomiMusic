@@ -1046,7 +1046,7 @@
     <string name="hide_home_videos_subtitle">Reihen, die nur aus Videos bestehen, verschwinden mit. Suche, Künstler und Playlists zeigen sie weiterhin</string>
     <string name="hide_top_picks">„Für dich ausgewählt“ ausblenden</string>
     <string name="speed_dial">Kurzwahl</string>
-    <string name="speed_dial_subtitle">YouTubes „Nochmal anhören“ als Raster oben auf der Startseite zeigen</string>
+    <string name="speed_dial_subtitle">YouTubes „Erneut anhören“ als Raster oben auf der Startseite zeigen</string>
     <string name="hide_home_chips">Kategorien ausblenden</string>
     <string name="hide_home_moods">„Finde deine Stimmung“ ausblenden</string>
     <string name="customize_home">Startseite anpassen</string>
