@@ -85,6 +85,7 @@ import com.mahmoud.somimusic.data.listentogether.ServerUrlError
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.mahmoud.somimusic.ui.components.TITLE_BESIDE_ACTIONS
+import com.mahmoud.somimusic.ui.theme.SheetBarIcons
 import java.util.Locale
 
 internal fun ServerUrlError.toMessageRes(): Int = when (this) {
@@ -337,6 +338,7 @@ fun ListenTogetherScreen(
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.background,
         ) {
+            SheetBarIcons()
             when (open) {
                 PartySheet.Create -> CreatePartySheet(
                     avatarUrl = ListenTogether.myAvatarUrl(),
