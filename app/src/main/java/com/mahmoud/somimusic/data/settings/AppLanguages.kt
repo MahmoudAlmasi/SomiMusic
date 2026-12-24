@@ -33,7 +33,7 @@ object AppLanguages {
     /** [tag] from now on, or the phone's own again when it is empty. */
     fun choose(context: Context, tag: String) = set(context, tag.ifEmpty { null }, standingIn = false)
 
-    /** Called as the app opens, once Android has said what it is set to. */
+    /** Called as the app comes on screen, once Android has said what it is set to. */
     fun settle(context: Context) {
         val phone = LocaleManagerCompat.getSystemLocales(context)
         val own = own()

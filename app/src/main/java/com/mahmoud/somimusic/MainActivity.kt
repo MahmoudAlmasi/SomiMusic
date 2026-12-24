@@ -567,6 +567,12 @@ class MainActivity : AppCompatActivity() {
      * running a second tap on the widget does not rebuild anything — it arrives
      * here, and [onCreate] never runs again.
      */
+    /** Back on screen, perhaps from the phone's settings and in another language. */
+    override fun onRestart() {
+        super.onRestart()
+        AppLanguages.settle(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Replaces what getIntent() returns, so the extra this consumes is the
