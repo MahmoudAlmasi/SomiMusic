@@ -50,7 +50,9 @@ works on one device at a time; ask for it to be unlocked when you change phones.
   learns and runs on the phone, without a key.
 - With your own Gemini or Groq key, a queue made from a sentence, and an
   equalizer curve drawn up for the track and the headphones you are using.
-- A 10-band equalizer with an automatic preamp and a limiter.
+- A 10-band equalizer with an automatic preamp and a limiter. The
+  [equalizer builder](https://mahmoudalmasi.github.io/tools/dynamicsprocessing-equalizer/)
+  shows how it works and writes the same for your own app.
 
 **Playback**
 
